@@ -11,7 +11,10 @@ remains the record of why they were advisory during migration.
 disposition of the six `route-remainder` exceedances under that authority, and
 [ADR-028](#adr-028--the-two-frame-proxies-and-the-device-criterion-no-exception-no-waiver) disposes the two
 frame proxies and the device criterion: it names no exception, keeps both breaches on the record and leaves
-the device requirement unmeasured and unwaived. Earlier ADR text remains
+the device requirement unmeasured and unwaived.
+[ADR-029](#adr-029--the-two-frame-proxies-inside-their-limits-a-recorded-sweep-not-an-acceptance) records the
+sweep that puts both frame proxies inside their limits and ends that breach state; the device criterion stays
+unmeasured, so performance acceptance is still not granted. Earlier ADR text remains
 historical; conflicting numerical budget/performance-stage requirements do not gate migration.
 
 ## ADR-001 · Distribute registry-first
@@ -805,3 +808,93 @@ its numbers; `docs/parity-plan.md` §8 keeps reporting both proxies and the devi
 This ADR stops describing the state when #189 lands and a recorded sweep puts both windows inside their
 limits on the same host, or when a real device trace exists for ≥ 55 fps. Either outcome is a new ADR:
 this one pre-approves neither, and it does not authorise lowering a limit to reach either.
+
+## ADR-029 · The two frame proxies inside their limits: a recorded sweep, not an acceptance
+
+Accepted by the sweep this ADR records (#189). [ADR-026](#adr-026--v2-performance-budgets-what-is-gated-what-is-monitored-what-is-retired)
+keeps `frame-share` at ≤ 1% of frames over 25 ms and `frame-block` at ≤ 150 ms longest long-animation-frame,
+both monitored, and [ADR-028](#adr-028--the-two-frame-proxies-and-the-device-criterion-no-exception-no-waiver)
+recorded them as kept failures with #189 as the owner and named the one outcome that would stop it describing
+the state: a recorded sweep on the same host that puts both windows inside their limits. This is that ADR.
+No limit, class, collector, tolerance, observation window or `scripts/performance-policy.mjs` entry changes.
+
+### The sweep it decides on
+
+Two builds of the same checkout, one `next build` each, served from the same machine in one session and
+measured alternately so a drift in host state cannot be read as a change in code:
+
+- **control** — `cc699b79`, the `main` merge of #194 and the tree before the second #189 slice, build
+  `sJbbrmTmAoLOpSg7ywYs4`.
+- **current** — `57f27065`, the `main` merge of #195, build `gyYufmBBQigD04fgwnDIR`.
+- **Host** — AMD Ryzen 7 5800H (16 logical), 31.9 GiB, Windows_NT 10.0.22621 x64, headless Edge
+  158.0.4370.45, `deviceScaleFactor` 1, idle rAF cadence 164 Hz read before every window.
+- **Protocol** — `scripts/measure-routes.mjs frames`, the collector F03 and S03 used: a 2 s window after
+  the scripted interaction on each of the seven interactive routes, two windows per width per build,
+  interleaved control → current → control → current. Raw windows and server logs are in the ignored
+  `.cache/189/ab-*/`.
+
+| window              | control `cc699b79`            | current `57f27065`            | limit    |
+| ------------------- | ----------------------------- | ----------------------------- | -------- |
+| `dialog`@390 share  | 0.92% (4/437) · 0.92% (4/436) | 0.69% (3/437) · 0.92% (4/435) | ≤ 1%     |
+| `dialog`@1280 share | 0.92% (4/436) · 0.69% (3/435) | 0.69% (3/436) · 0.69% (3/437) | ≤ 1%     |
+| `select`@390 block  | 135 · 139 ms                  | 136 · 148 ms                  | ≤ 150 ms |
+| `select`@1280 block | 127 · 130 ms                  | 122 · 124 ms                  | ≤ 150 ms |
+
+All four current windows are inside both limits. The margin is the instrument's, not a wide one: one more
+long frame in a 437-frame window is 1.15%, and `select`@390's second window sits 2 ms under the bar. The
+five routes that the change does not target held their level in the same pair — `accordion` 0.48% in every
+window of both builds, `animated-text` and `reveal` 0.00% with no long-animation frame, `data-table`
+0.30–0.32%, `tabs` 0.70 / 0.47% on the control and 0.23 / 0.23% on the current — which is what makes the
+pair a comparison rather than eight independent runs.
+
+### What the change did, separately from the frames
+
+Computed-style reads in the 390 click window are deterministic, identical across two repeats on both builds:
+
+| route    | control `cc699b79` | current `57f27065` |
+| -------- | ------------------ | ------------------ |
+| `select` | 15 326             | **2 853**          |
+| `dialog` | 884                | 884                |
+
+The token-scope and transition-capture slice removed 81% of `select`'s derivation reads; `dialog` had already
+been taken from 2 348 to 884 by the first slice, which is why it does not move again. That number is
+attributable to #189 in a way the frame windows are not: the **control build is also inside its limits on
+this host today** (135 / 139 ms at 390 against S03's 152.8 / 158.7 ms at `c9e24430`), a session difference
+larger than anything this change is entitled to claim on frames. So this sweep establishes that the current
+tree is not over the bar; it does not establish that #189 is what brought it under.
+
+### The pass that is not the sweep of record
+
+A first pass on the current build, started 20 s after `next build` returned, recorded `dialog` 1.14% and
+1.16%, `select` 206.3 / 206.9 ms at 390 — and, in the same windows, `accordion` 1.19 / 1.20% and `tabs`
+1.39 / 1.41%, neither of which this change touches. The same build measured 0.69 / 0.92% and 136 / 148 ms
+twelve minutes later with `accordion` back at 0.48%. The pass is kept as a host-state comparison failure,
+not as a code result and not as a deletion, and it is the reason no verdict here rests on a single window.
+
+### Disposition
+
+- `frame-share` is **inside** at 0.92% worst (`dialog`@390) on `57f27065`.
+- `frame-block` is **inside** at 148 ms worst (`select`@390) on `57f27065`.
+- The breach state ADR-028 recorded ends for these two metrics. They are no longer kept failures.
+- **Performance acceptance is still not granted.** The device criterion is unmeasured and unwaived, and
+  ADR-026 permits acceptance only with it measured. `docs/performance-acceptance.md` keeps its F03 verdict,
+  commit and numbers and gains a dated re-sweep note; nothing in its verdict table moves.
+- `route-remainder` stays ADR-027's exception record. `page-total`, `cls` and the three bundle gates are not
+  re-measured here and this ADR decides nothing about them.
+
+### What would reopen it
+
+A later sweep with either route over 1% or 150 ms at either width on this host, a change that lifts
+`select`'s click-window reads above 2 853 without a design decision, or the device measurement — the last of
+which is the only thing now standing between this record and acceptance.
+
+### What this does not claim
+
+- **Not acceptance.** The device criterion is unmeasured; ADR-026's conditions are not met in full.
+- **Not attribution on frames.** The control build is inside the same limits today; the attributable number
+  is the read count above.
+- **Not a re-decision of the other budgets.** No limit, class, tolerance or window changed, and no earlier
+  verdict on the acceptance page was edited.
+- **Not a device result.** Nothing here says how a phone would behave.
+- **Not a licence.** These are the values at `57f27065` on this host, which is what ADR-028 meant by "the
+  accepted values for this composition at `c9e24430`" moving to a new commit.
