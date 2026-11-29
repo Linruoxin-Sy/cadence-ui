@@ -974,6 +974,11 @@ Known compound adapters can supply the internal `GeometryScope` with one measure
 transaction. Descendants register their real natural regions and defer flushing to the parent after
 committed child content. The coordinator resolves natural destinations before starting the sole outer
 axis writer. Scope registration alone is not component adoption; unknown external layout stays native.
+A scope belongs to the component instance that created it, not to one commit. Releasing it ends that
+generation: every owner, prepared capture and committed revision goes, and the next registration starts
+an empty, immediate generation on the same instance. React's development remount is exactly this
+release-then-register on one instance; no number, lease or policy survives it, and an ownerless scope
+does no work.
 
 A compound content revision can capture and release its existing geometry overlays in the
 before-layout commit phase, so descendant text/readout proofs see native destination allocation.

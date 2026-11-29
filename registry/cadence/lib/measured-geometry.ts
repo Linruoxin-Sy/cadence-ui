@@ -139,16 +139,21 @@ export function naturalGeometry(element: LayoutElement): { width: number; height
   return Number.isFinite(width) && Number.isFinite(height) ? { width, height } : null;
 }
 
+/** Unregistered work is immediate; a scope starts here and returns here on re-arm. */
+const immediatePolicy = (): GeometryPolicy => ({ reduced: true, transition: { duration: 0 } });
+
 /**
  * An explicitly registered, bounded compound scope. Commit only after a semantic
  * revision is accepted. Observers/environment/input never manufacture revisions.
  * One outer host owns each same-cause axis: descendants lay out at their native
  * destinations before the outer host is measured, not at child spring frames.
+ * The scope lives with the component instance that created it, so releasing it
+ * ends one generation of owners and the next registration arms an empty one.
  */
 export function createMeasuredGeometry(transaction = createMotionTransaction()) {
   const owners = new Set<ReturnType<typeof makeOwner>>();
   const prepared = new Set<ReturnType<typeof makeOwner>>();
-  let policy: GeometryPolicy = { reduced: true, transition: { duration: 0 } };
+  let policy: GeometryPolicy = immediatePolicy();
   let closed = false;
   let flushing = false;
   let committed: { revision: MotionRevision; policy: string; instant: boolean } | null = null;
@@ -713,8 +718,20 @@ export function createMeasuredGeometry(transaction = createMotionTransaction()) 
         }
       for (const owner of group) owner.release();
     },
+    /**
+     * A scope belongs to a component instance, not to one commit: React's
+     * development remount runs a mount whose cleanup has already released this
+     * scope. Registration therefore arms the next generation of the same instance
+     * instead of failing on a scope the instance still owns. `dispose` already
+     * removed every owner, capture and committed revision, so this starts from the
+     * same empty, immediate state a fresh controller starts in.
+     */
     register(adapter: Adapter) {
-      if (closed) throw new Error("Geometry scope is closed");
+      if (closed) {
+        closed = false;
+        policy = immediatePolicy();
+        committed = null;
+      }
       const owner = makeOwner(adapter);
       owners.add(owner);
       committed = null;
@@ -732,10 +749,14 @@ export function createMeasuredGeometry(transaction = createMotionTransaction()) 
     settle() {
       flush(null, "passive");
     },
+    /** Release every owner of this generation. A later registration re-arms it. */
     dispose() {
       closed = true;
       for (const owner of [...owners]) owner.dispose();
+      owners.clear();
       prepared.clear();
+      policy = immediatePolicy();
+      committed = null;
     },
   };
 }
