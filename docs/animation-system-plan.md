@@ -250,7 +250,10 @@ shared shell, #178 dispositioned the six route remainders in
 [ADR-028](adr.md#adr-028--the-two-frame-proxies-and-the-device-criterion-no-exception-no-waiver) dispositions
 those two windows without an exception — the cause is a removable runtime cost, owned by
 [#189](https://github.com/Linruoxin-Sy/cadence-ui/issues/189) — and leaves the device criterion unmeasured and
-unwaived. Historical
+unwaived. #189 then landed in two slices, and
+[ADR-029](adr.md#adr-029--the-two-frame-proxies-inside-their-limits-a-recorded-sweep-not-an-acceptance) records
+the sweep that puts both frame windows inside their limits at `57f27065` with the pre-change build measured
+beside them; the page keeps its F03 verdict, and acceptance still turns on the device criterion. Historical
 failures and missing measurements stay source-bound: the 120 KB page bar was never met, 23 of 63 items
 exceeded the retired tier ladder, and no device frame trace exists.
 [parity-plan.md](parity-plan.md#8-next-work) records what is still open against that decision.

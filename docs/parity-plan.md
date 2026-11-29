@@ -299,9 +299,14 @@ class; monitored never means "not measured", and deployment never turns an excee
    longest block moves from 145.0/158.2 ms to 124.6/124.5 ms at 390 and from 130.2/126.4 ms to 122.9/122.0 ms at
    1280, and `dialog`'s share stays inside the instrument's ±1-frame band at 0.69–0.93% on both. Every window in
    that pair sits inside both limits, which is a measurement and not an acceptance: ADR-028's reopening clause
-   expects a new ADR to record it. The token-scope slice and the shared `transitionrun` capture have landed
-   since, but neither carries a recorded sweep of its own, so no number in this entry moved and it keeps
-   reporting both proxies on every sweep.
+   expects a new ADR to record it. The token-scope slice and the shared `transitionrun` capture landed after
+   it, and [ADR-029](adr.md#adr-029--the-two-frame-proxies-inside-their-limits-a-recorded-sweep-not-an-acceptance)
+   is that ADR: at `57f27065`, with `cc699b79` measured beside it as a control, `dialog`'s share is 0.69–0.92%
+   and `select`'s longest block 122–148 ms across two windows per width — both inside. The attributable number
+   is the read count, `select` 15 326 → 2 853 in the 390 click window; the control build is inside the same
+   limits today, so the sweep says the tree is not over the bar rather than crediting the change for the
+   frames. Acceptance is still not granted: the device criterion stays unmeasured, `route-remainder` stays
+   ADR-027's exception, and this entry keeps reporting both proxies on every sweep.
 
 Before adoption, reconcile the implementation with API/motion/SSR/accessibility/docs/distribution
 contracts, current payloads and frozen snapshots. Reuse still-applicable tests; verify actual changed

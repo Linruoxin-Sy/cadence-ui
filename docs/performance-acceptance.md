@@ -8,7 +8,10 @@ commit; it is not a functional result. The one functional defect open when the r
 **Performance status: acceptance not met.** Every hard gate passed; three monitored metrics are over their
 limits and one required measurement does not exist. ADR-026 permits acceptance only when every hard gate is
 green _and_ every monitored metric is at or under its limit (or an ADR names the exception), with the device
-criterion measured. That is not what this run found, so nothing here is a pass claim.
+criterion measured. That is not what this run found, so nothing here is a pass claim. The two frame rows
+describe this run's commit; the later sweep that puts both of them inside their limits is
+[ADR-029](adr.md#adr-029--the-two-frame-proxies-inside-their-limits-a-recorded-sweep-not-an-acceptance), and
+it changes nothing in the table below.
 
 |                        |                                                                                                      |
 | ---------------------- | ---------------------------------------------------------------------------------------------------- |
@@ -147,7 +150,8 @@ sweep independently recorded CLS 0.00000 in all 14 cells.
   `select`'s. [ADR-028](adr.md#adr-028--the-two-frame-proxies-and-the-device-criterion-no-exception-no-waiver)
   dispositions it **without naming an exception**, because an implementation can remove that cost: both windows
   stay recorded as exceedances here, and [#189](https://github.com/Linruoxin-Sy/cadence-ui/issues/189) owns the
-  work.
+  work. That work then landed: [ADR-029](adr.md#adr-029--the-two-frame-proxies-inside-their-limits-a-recorded-sweep-not-an-acceptance)
+  records a sweep at `57f27065` where both windows are inside their limits, with the control build beside them.
 - The 366 KB shell — [#177](https://github.com/Linruoxin-Sy/cadence-ui/issues/177) attributed it after this
   run, and it is the reason `page-total` sits at 503 KB while remaining inside its drift ceiling. The split is
   recorded in [parity-plan.md §8](parity-plan.md#8-next-work): 135 115 B framework baseline, 209 610 B registry
@@ -162,6 +166,35 @@ sweep independently recorded CLS 0.00000 in all 14 cells.
 
 No budget, limit, method or threshold was changed to produce this page. The only source F03 touched is
 measurement code.
+
+## The frame windows after #189
+
+[ADR-028](adr.md#adr-028--the-two-frame-proxies-and-the-device-criterion-no-exception-no-waiver) said the two
+frame proxies stop being described as breaches on the day a recorded sweep puts both inside their limits on
+the same host. That sweep is
+[ADR-029](adr.md#adr-029--the-two-frame-proxies-inside-their-limits-a-recorded-sweep-not-an-acceptance), taken
+2026-11-29 local at `57f27065` with the tree before the second #189 slice (`cc699b79`) measured beside it as a
+control, one `next build` per commit, two windows per width per build, interleaved on the same host:
+
+| window              | control `cc699b79`            | current `57f27065`            | limit    |
+| ------------------- | ----------------------------- | ----------------------------- | -------- |
+| `dialog`@390 share  | 0.92% (4/437) · 0.92% (4/436) | 0.69% (3/437) · 0.92% (4/435) | ≤ 1%     |
+| `dialog`@1280 share | 0.92% (4/436) · 0.69% (3/435) | 0.69% (3/436) · 0.69% (3/437) | ≤ 1%     |
+| `select`@390 block  | 135 · 139 ms                  | 136 · 148 ms                  | ≤ 150 ms |
+| `select`@1280 block | 127 · 130 ms                  | 122 · 124 ms                  | ≤ 150 ms |
+
+The attributable number is the read count, not the frame window: computed-style reads in the 390 click
+window are 15 326 → 2 853 on `select` and 884 → 884 on `dialog`, deterministic across two repeats on both
+builds. The control build is also inside its limits on this host today, 18–20 ms faster at `select`@390 than
+the S03-C record of the same code, so the sweep says the current tree is not over the bar; it does not say
+#189 is what brought it under. A first pass on the current build, taken 20 s after `next build` returned,
+recorded roughly double on both routes **and** on `accordion`/`tabs`; it is kept as a host-state comparison
+failure in the ADR, not as a result.
+
+**The verdict table above does not move.** This page still records the F03 run at `c232a505`, and acceptance
+is still **not** granted: the device criterion is unmeasured and unwaived, and `route-remainder` stays
+ADR-027's exception record. Only the two frame rows have a later, inside-limits record, and they have it on
+another commit.
 
 ## What this does not claim
 

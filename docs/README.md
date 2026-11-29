@@ -41,7 +41,9 @@ cost matrix. The run that was supposed to accept them is recorded in
 [performance-acceptance.md](performance-acceptance.md): hard gates green, three monitored metrics over, the
 device criterion unmeasured, so acceptance is not met. ADR-027 and
 [ADR-028](adr.md#adr-028--the-two-frame-proxies-and-the-device-criterion-no-exception-no-waiver) disposition
-those exceedances without converting any of them to a pass. Historical failures and missing measurements stay
+those exceedances without converting any of them to a pass; [ADR-029](adr.md#adr-029--the-two-frame-proxies-inside-their-limits-a-recorded-sweep-not-an-acceptance)
+records the later sweep where both frame proxies are inside their limits, with the device criterion still
+unmeasured. Historical failures and missing measurements stay
 recorded. See animation-system §7 and the rollout plan before interpreting older budget wording.
 
 Keep rules in their owning document and link to them. Update future work by replacing resolved items,

@@ -44,8 +44,11 @@ metrics are over their limits and the device criterion is unmeasured, so accepta
 names the six `route-remainder` exceptions, and
 [ADR-028](docs/adr.md#adr-028--the-two-frame-proxies-and-the-device-criterion-no-exception-no-waiver)
 disposes the two frame proxies without an exception (the cause is removable, owned by #189) and the device
-criterion as unmeasured and unwaived. None of them turns a breach into a pass, and closing the governance
-epic does not.
+criterion as unmeasured and unwaived. #189 then landed, and
+[ADR-029](docs/adr.md#adr-029--the-two-frame-proxies-inside-their-limits-a-recorded-sweep-not-an-acceptance)
+records the sweep that puts both frame proxies inside their limits on the same host with the pre-change build
+measured beside them; the acceptance page keeps its F03 verdict and acceptance still turns on the device
+criterion. None of them turns a breach into a pass, and closing the governance epic does not.
 Historical limits remain inputs, and one of them (the 120 KB page bar) is recorded as never met.
 Distinguish functional completion from performance acceptance: a merged feature is not a measured
 result. Page and device remeasurement belongs to a recorded sweep or the acceptance run, not to every
