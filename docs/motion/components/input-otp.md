@@ -1,7 +1,5 @@
 # Input OTP motion contract
 
-Status: functionally migrated. Numerical performance governance remains deferred under ADR-023.
-
 Only slots whose code characters actually change receive a local replacement cue. Typing, paste, selection and completion remain native and immediate. This contract inherits the [common contract](../README.md) and [presets](../presets.md); bindings are design references, not recipe IDs or public APIs.
 
 ## Contract references
@@ -9,8 +7,7 @@ Only slots whose code characters actually change receive a local replacement cue
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "regions": {
     "root": ["input-otp-group"],
     "slot": ["input-otp-slot"],

@@ -1,7 +1,5 @@
 # Field motion contract
 
-Status: functionally migrated. Numerical performance governance remains deferred under ADR-023.
-
 Field makes a helper or error change readable without moving the control's location or delaying the
 validation semantics the caller supplies. Inherit the [shared contract](../README.md) and
 [preset catalogue](../presets.md); bindings are internal design names.
@@ -11,8 +9,7 @@ validation semantics the caller supplies. Inherit the [shared contract](../READM
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "axes": { "content": ["height"], "separator": ["width", "height"] },
   "regions": {
     "root": ["field"],

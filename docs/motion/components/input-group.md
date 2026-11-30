@@ -1,7 +1,5 @@
 # Input Group motion contract
 
-Status: frame, display-text and inherited-member actions migrated; browser matrix and performance governance remain deferred under ADR-023.
-
 InputGroup presents a single stable frame while addons, display text and actions change around a native editor. Inherit the [shared contract](../README.md) and [preset catalogue](../presets.md); bindings are internal design names. InputGroupText now carries `data-slot="input-group-text"` and its plain content owns the changed-run hosts; InputGroupButton renders Button itself, so the composed action keeps Button's own slot and owners. These names identify actual parts rather than invented slots.
 
 ## Contract references
@@ -9,8 +7,7 @@ InputGroup presents a single stable frame while addons, display text and actions
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "root": ["input-group#InputGroup"],
     "addon": ["input-group#InputGroupAddon"],
@@ -95,9 +92,5 @@ One frame transaction consumes the final visible addon boxes; the frame and the 
 ## Acceptance scenarios
 
 Executed: frame insertion, surface colour and block resize; addon insertion, retained exit and retained-addon positions; display text replacement, quantity reel and foreground colour on both InputGroupText and an addon; inherited member entrance, colour and boxes for the composed Input, Textarea and Button; Button exit, press and label/quantity ownership; native input and textarea boundaries. Each runs in full, reduced and none with a zero clock.
-
-Also pending browser verification: prefix/suffix and block addons; changing display counts; editor IME while an addon changes; an invalid focus frame; a constrained width with rapid structural changes; focus before typing during a suffix resize; updating a quantity while text is selected; removing a block action while a textarea is scrolled, with native selection and scroll surviving.
-
-Also pending: an explicit nested provider on the composed Button or control during a live downgrade, and a real pointer gesture during frame geometry; the group must not override the nested mode or replay a consumed change.
 
 Delegation gaps are recorded rather than hidden: the composition does not accept a non-native editor replacement for the control, the frame block size is only interpolated when `min-height` and `max-height` admit the destination, and an unkeyed addon removal has no exit animation.

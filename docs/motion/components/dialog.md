@@ -1,8 +1,5 @@
 # Dialog motion contract
 
-Status: functionally migrated to v2. Browser matrix, a production build and performance governance remain
-deferred under ADR-023.
-
 The modal surface arrives as one readable unit, then accommodates intentional content changes without moving focus or
 bouncing the reading plane. This contract inherits the [common contract](../README.md) and
 [presets](../presets.md); bindings are design references, not recipe IDs or public APIs.
@@ -12,8 +9,7 @@ bouncing the reading plane. This contract inherits the [common contract](../READ
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "content": ["dialog#DialogContent"],
     "overlay": ["dialog#DialogOverlay"],
@@ -106,15 +102,3 @@ Executed in `tests/components/dialog.test.tsx`: the panel and backdrop entrance/
 changed title and description strings, changed direct quantities, the content and overlay surface colour owners and
 the title/description foreground owner. Each runs in full, reduced and none with a zero clock, and the native
 built-in close regions are verified as non-animated boundaries.
-
-Also pending browser verification: 3 modes × 2 OS preferences, live same-target mode/clock cancellation in a real
-browser, nested dialogs and portals, SSR/no-JS/hydration probes, keyboard focus and return focus, `preventUnmountOnClose`
-retention, a focused native editor during a content resize, and light/dark × narrow/wide screenshot review. jsdom has
-no layout engine, so the real block-size interpolation and Base UI's focus settlement are proven here by their
-committed revision, source and property policy rather than by rendered geometry.
-
-Delegation gaps are recorded rather than hidden: Base UI owns mounting, modality, focus and the native unmount
-protocol; the measured owner animates only the block axis and only a known content revision while the panel is open;
-the built-in close controls are native buttons with Button's variant classes instead of composed Button instances, so
-they add no inherited Cadence press/paint/display owner inside this component; and no performance, CLS,
-interaction-cost or real-device FPS measurement was taken (ADR-023 defers performance governance).

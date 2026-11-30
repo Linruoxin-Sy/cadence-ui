@@ -1,7 +1,5 @@
 # Card motion contract
 
-Status: functionally migrated; numerical performance governance remains deferred under ADR-023.
-
 Card coordinates content changes as one stable surface. A plain Card is not an interactive control and gains no automatic hover lift. Inherit the [shared contract](../README.md) and [preset catalogue](../presets.md); bindings are internal design names.
 
 ## Contract references
@@ -9,8 +7,7 @@ Card coordinates content changes as one stable surface. A plain Card is not an i
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "regions": {
     "rich": ["card-title", "card-description", "card-content"],
     "root": ["card"],
@@ -56,7 +53,7 @@ The presence.exit bindings below select the exit.fade recipe, not a popup ending
 
 The `text`/`value` regions address only the named plain display parts. `foreground` coordinates paint on the declared hosts; an inherited colour runs at its ancestor owner once, while an explicitly overridden foreground has its own disjoint controller. Structural/media children are not added to the text renderer merely because they inherit that paint.
 
-The [shared raster policy](../../animation-system.md#36-changed-text) permits changed text during
+The [shared raster policy](../../animation-system.md#3-recipe-catalogue) permits changed text during
 known ancestor background, border-colour and box-shadow transitions. Foreground, opacity, geometry
 or unknown transitions keep exact current native text and cancel active raster replacement.
 Quantity reels retain the stricter stable-ancestor-paint boundary: any such ancestor transition
@@ -66,7 +63,7 @@ owned Card paint. Verify concurrent semantics and retained Text identity, plus e
 ## Interruption and lifecycle
 
 A known plain Content/Title/Description slot inside an actual editable context follows the
-[native text boundary](../../animation-system.md#36-changed-text), even when editing is inherited
+[native text boundary](../../animation-system.md#3-recipe-catalogue), even when editing is inherited
 from an ancestor rather than supplied on Card. It receives no split text, reel or outgoing copy in
 any mode. Preserve the existing editor tree/selection/undo ownership; entering editing retires only
 conflicting decoration, and returning to display retains the native-edited buffer as its baseline without replay, until a changed caller display value resumes output. Card
@@ -79,7 +76,7 @@ Rapid content changes retarget the current card dimensions, not queued old heigh
 The separate natural region is Card's existing real content tree. Measuring its destination must
 not mount a second hidden copy of caller forms, editors or rich children. Where the actual fit/caller
 layout cannot expose a safe natural destination, use immediate native geometry for that axis under
-the [shared measurement rule](../../animation-system.md#34-measured-size-and-position), preserving
+the [shared measurement rule](../../animation-system.md#4-ownership-and-lifecycle), preserving
 children's refs, effects and resource lifetime. A skipped/unmeasurable region is not an empty card.
 
 Observe committed content, using card-flow where it exists and the equivalent owned content box otherwise. First lay out wrapping content at the destination available width, then animate the host's block size; a fit=content inline-size transition does not continuously rewrap the measured content. Clamp dimensions to external min/max constraints; do not animate a fill-parent axis or passive responsive reflow. Crop only a noninteractive measurement/reveal region when required, never focus rings or popups. One card-size transaction covers simultaneous title, action and body changes; unchanged text never replays. Nested Card commits coalesce at the surviving geometry owner, using that owner’s mode and clock. Equal semantic content/constraints and ref-only rerenders retain an in-flight handle.

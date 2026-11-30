@@ -1,9 +1,5 @@
 # Calendar motion contract
 
-Status: functionally migrated to v2. Unit action evidence and a real-browser matrix are recorded on the
-issue; production-build budgets and real-device performance governance remain deferred under
-[ADR-023](../adr.md#adr-023--effects-first-migration-performance-governance-afterwards).
-
 Scoped installed support: each rendered month-grid table owns one bounded `content.month` phase for opacity
 and permitted signed travel, and each month shell owns one clamped block-size transaction. They share the
 Calendar root's committed-change transaction, environment gate and caller-animation ceiling. Existing root
@@ -23,8 +19,7 @@ Use the [shared contract](../README.md) and [preset definitions](../presets.md).
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "grid": ["calendar#CalendarMonthGrid"],
     "month": ["calendar#CalendarMonth"],
@@ -68,7 +63,7 @@ Use the [shared contract](../README.md) and [preset definitions](../presets.md).
 
 Navigation press is not claimed: the previous/next buttons are rendered inside `react-day-picker`'s own navigation tree, so a Cadence press layer would have to wrap the library-owned button box (changing its hit, focus and anchor geometry) or duplicate the native activation feedback. The shipped navigation feedback is therefore the shared colour owner below, with native activation timing untouched. The same rule applies to any caller-replaced navigation button.
 
-Each actual day or navigation button is a separate colour owner. Under the [shared owner precedence](../presets.md#31-effective-modes-and-clock-ownership), DOM focus/focus-within or that owner's own invalid state cancels its colour clock and settles its entire declared paint, not just its focus ring. Other days/buttons may retain verified readable colour transitions; selected/range/hover state alone is not DOM focus. A caller `classNames.day_button`, `classNames.button_previous`/`button_next`, `styles.day_button` or `styles.button_previous`/`button_next` palette cannot be verified, so that owner commits its paint immediately in every mode. The focus ring itself stays immediate: this design owns background and foreground only.
+Each actual day or navigation button is a separate colour owner. Under the [shared owner precedence](../presets.md#4-resolution-order), DOM focus/focus-within or that owner's own invalid state cancels its colour clock and settles its entire declared paint, not just its focus ring. Other days/buttons may retain verified readable colour transitions; selected/range/hover state alone is not DOM focus. A caller `classNames.day_button`, `classNames.button_previous`/`button_next`, `styles.day_button` or `styles.button_previous`/`button_next` palette cannot be verified, so that owner commits its paint immediately in every mode. The focus ring itself stays immediate: this design owns background and foreground only.
 
 ## Interruption and lifecycle
 
@@ -83,7 +78,7 @@ Each actual day or navigation button is a separate colour owner. Under the [shar
 
 Measure only the rendered destination month shell, outside render, and clamp to actual content height. `react-day-picker` owns the month/day grid dimensions: the calendar never measures each month grid, each row or each date cell, and adds no height writer to the table. The month's size shell wraps the caller's own layout element, so day-cell dimensions and text do not continuously reflow during the height change. A committed month change is the only height cause; locale, font, viewport and other passive reflow settle immediately.
 
-Several displayed months, a fixed-week layout, a caller-replaced month component, a hidden or unavailable natural box, or a focused day inside an interpolating shell all fall back to immediate native geometry for that axis. The [collection bound](../presets.md#52-shared-work-limits) counts each participating actual month-grid presentation and the participating month size shell; a translated month table is one participant, not a separate animation per date cell. Caption text and day/navigation colour keep their independent ownership and applicable budgets. No decorative duplicate grid, hidden duplicate calendar or per-cell observer participates in selection, accessibility or tab order.
+Several displayed months, a fixed-week layout, a caller-replaced month component, a hidden or unavailable natural box, or a focused day inside an interpolating shell all fall back to immediate native geometry for that axis. The [collection bound](../presets.md#5-geometry-text-and-numerical-limits) counts each participating actual month-grid presentation and the participating month size shell; a translated month table is one participant, not a separate animation per date cell. Caption text and day/navigation colour keep their independent ownership and applicable budgets. No decorative duplicate grid, hidden duplicate calendar or per-cell observer participates in selection, accessibility or tab order.
 
 ## Acceptance scenarios
 
@@ -96,7 +91,3 @@ in full, reduced and none unless a row states otherwise:
 - Standalone and popup compositions, live mode downgrade, zero clock, initial SSR, no-JS and popup closure during a month transition add no stale callback.
 - Keyboard focus moving between navigation and days during colour feedback settles only the focused owner's declared paint; roving focus and selection are never delayed.
 - A changed clock or mode during grid motion while an independent caption replacement and eligible day/navigation colour run cancels only the grid's own work; none/zero or parent closure clears the corresponding one-shot work without a stale grid callback touching it.
-
-Real-browser evidence for the three modes × two OS preferences, day/navigation paint, month-grid and height
-frames, light/dark and narrow/wide captures lives in the task record; first-paint, per-frame cancellation and
-production-budget measurements stay deferred under ADR-023.

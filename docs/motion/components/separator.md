@@ -1,7 +1,5 @@
 # Separator motion contract
 
-Status: implemented contract; functional evidence is required by the per-item v2 gate.
-
 Separator quietly marks a structural boundary when that boundary is introduced or changes orientation. Inherit the [shared contract](../README.md) and [preset catalogue](../presets.md); bindings are internal design names.
 
 ## Contract references
@@ -9,8 +7,7 @@ Separator quietly marks a structural boundary when that boundary is introduced o
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "axes": { "rule": ["width", "height"] },
   "parts": {
     "rule": ["separator#Separator"]

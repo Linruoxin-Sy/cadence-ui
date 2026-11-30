@@ -1,7 +1,5 @@
 # Scroll Area motion contract
 
-Status: implemented contract; functional evidence is required by the per-item v2 gate.
-
 Scroll Area gives subtle feedback about scrollability while keeping scrolling native. `ScrollArea` and
 `ScrollBar` wrap Base UI Root/Viewport/Scrollbar/Thumb/Corner. Scroll coordinates and thumb
 position/extent remain immediate; authored motion is limited to scrollbar paint, scoped state colour and
@@ -15,8 +13,7 @@ smoothing or content animation engine.
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "scrollbar": ["scroll-area#ScrollBar"],
     "thumb": ["scroll-area#ScrollBar"],

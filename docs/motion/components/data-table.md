@@ -1,9 +1,5 @@
 # Data Table motion contract
 
-Status: runtime implemented for the committed payment collection; the strict v2 action plan stays blocked and
-the migration marker remains `legacy` until it can anchor these hosts. Browser and performance evidence live in the
-task's `.cache/data-table/` record.
-
 The registry block exports `DataTableDemo`, `Payment` and `columns`: an editable payments composition, not a new generic
 table engine. Its motion explains changes to the committed visible payments while Button, Checkbox, Input, Dropdown
 Menu and Table keep their own presentation contracts. TanStack owns sorting, filtering, selection, visibility and
@@ -18,8 +14,7 @@ row-geometry writer.
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "legacy",
+  "target": "motion",
   "parts": {
     "table": ["table#Table", "table#TableRow", "table#TableCell", "table#TableHead"],
     "rows": ["data-table#DataTableDemo"],

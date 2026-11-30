@@ -1,7 +1,5 @@
 # Badge motion contract
 
-Status: functionally migrated; numerical performance governance remains deferred under ADR-023.
-
 Badge makes a compact status or quantity change legible without bouncing the surrounding sentence. Inherit the [shared contract](../README.md) and [preset catalogue](../presets.md); the bindings are internal design names.
 
 ## Contract references
@@ -9,8 +7,7 @@ Badge makes a compact status or quantity change legible without bouncing the sur
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "regions": { "root": ["badge"], "label": ["badge-text"], "value": ["badge-number"], "rich": ["badge"] },
   "axes": { "root": ["width"] },
   "parts": {

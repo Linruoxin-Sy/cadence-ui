@@ -1,8 +1,5 @@
 # Navigation Menu motion contract
 
-Status: functionally migrated to v2. Browser matrix, a production build and performance governance remain
-deferred under ADR-023.
-
 Navigation Menu is one positioned surface that changes to accommodate the active item. The popup enters once,
 the shared shell follows the destination Base UI measured, and only the entering content travels a short distance
 toward the item the reader moved to. Anchors, focus, hover intent and unmount stay the primitive's. This contract
@@ -14,8 +11,7 @@ recipe IDs or public APIs.
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "popup": ["navigation-menu#NavigationMenuPositioner"],
     "viewport": ["navigation-menu#NavigationMenuPositioner"],

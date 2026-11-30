@@ -1,7 +1,5 @@
 # Switch motion contract
 
-Status: functionally migrated. Numerical performance governance remains deferred under ADR-023.
-
 The thumb makes the binary state legible by travelling inside the measured track while the track and thumb colour follow the same state transaction. This contract inherits the [common contract](../README.md) and [presets](../presets.md); bindings are design references, not recipe IDs or public APIs.
 
 ## Contract references
@@ -9,8 +7,7 @@ The thumb makes the binary state legible by travelling inside the measured track
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "regions": {
     "root": ["switch"],
     "thumb": ["switch-thumb"]
@@ -104,7 +101,4 @@ track and on the thumb) and the measured size transaction (an explicit `size` re
 `Text colour`, `Changed text` and `Changed numbers` boundaries, an initially checked switch with no
 sweep, both sizes, a rejected controlled toggle, an equal controlled echo, the native reset path,
 read-only/disabled behaviour, a rapid toggle reversal on one thumb host, the live full/reduced/none
-downgrade and unmount cleanup. Browser-only scenarios remain pending: a real accepted reset during
-simultaneous thumb/size motion, RTL direction, a track smaller than the thumb in a real layout engine,
-per-frame clipping of a growing track, 3 modes × 2 OS preferences, first paint/hydration probes and
-performance measurement (deferred under ADR-023).
+downgrade and unmount cleanup.

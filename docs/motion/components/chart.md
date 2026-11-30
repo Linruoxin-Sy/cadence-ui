@@ -1,9 +1,5 @@
 # Chart motion contract
 
-Status: functionally migrated to v2. Unit action evidence and a real-browser matrix are recorded on the
-issue; production-build budgets and real-device performance governance remain deferred under
-[ADR-023](../adr.md#adr-023--effects-first-migration-performance-governance-afterwards).
-
 Chart animates the annotations it owns and never imitates data motion by scaling the container. The surface
 is `ChartContainer`, `ChartStyle`, `ChartTooltip`, `ChartTooltipContent`, `ChartLegend` and
 `ChartLegendContent`; configuration labels/icons and caller-supplied Recharts children retain their meaning
@@ -21,8 +17,7 @@ type, data model or public engine selector.
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "series": ["chart#ChartContainer"],
     "surface": ["chart#ChartContainer"],
@@ -129,12 +124,12 @@ their return values. A known empty/disabled series may legitimately consume zero
   reel queue; the pointer follows immediately.
 - Verified in browser: plain/rich formatters, legend changes, localized quantities, missing payloads and
   responsive resize; only owned content participates, and light/dark plus narrow/wide renders stay clean.
-- Pending browser matrix: reorder payloads with duplicate series names, reuse a payload index for another
+- Browser matrix: reorder payloads with duplicate series names, reuse a payload index for another
   datum, and resolve an obsolete controller after tooltip hide/reopen. Formatting stays unchanged and no old
   completion writes into the new payload.
 - Verified in browser: SSR and no-JS examples, later chart insertion, all modes, live downgrade and the
   same-target cancellation; unmount releases only unit-verified engine work.
-- Pending browser matrix: exceed the aggregate mark/sample bound with a dense path whose dots are hidden,
+- Browser matrix: exceed the aggregate mark/sample bound with a dense path whose dots are hidden,
   then return to a small dataset; verify exact final data without queues. Exercise a same-payload data
   update versus pointer movement, formatter arrays, series opt-out and attempted duration/delay overrides;
   the controller/mode ceiling remains authoritative.

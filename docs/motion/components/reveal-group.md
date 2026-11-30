@@ -1,15 +1,14 @@
 # RevealGroup motion contract
 
 One explicit viewport enhancement scope, with visible native content as the baseline. Inherit the
-[shared contract](../README.md) and [presets](../presets.md). The catalogue migration marker stays legacy.
+[shared contract](../README.md) and [presets](../presets.md).
 
 ## Contract references
 
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "legacy",
+  "target": "motion",
   "parts": {
     "scope": ["reveal-group#RevealGroup"],
     "target": ["reveal#Reveal"]
@@ -63,4 +62,4 @@ Actual public and installed source: visible SSR/noJS/hydration/print, native CSS
 intermediate entrance samples; full/reduced/none and OS policy, live downgrade/zero/restore, once/repeat,
 focus/hash/keyboard/activation/input and React render/ref/events, nested consumption, root/policy changes,
 keyed reorder/insert/unmount, disjoint press/layout/geometry owners and cleanup. Measure provider,
-dedicated installed primitive and complete production page separately; global device/budget gates remain open.
+dedicated installed primitive and complete production page separately.

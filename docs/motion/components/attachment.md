@@ -1,7 +1,5 @@
 # Attachment motion contract
 
-Status: functionally migrated; numerical performance governance and real-device measurement remain deferred under ADR-023.
-
 Attachment communicates its supplied idle/uploading/processing/error/done state while keeping filename, preview and independent actions stable. It does not upload, retry or delete files itself. Inherit the [shared contract](../README.md) and [preset catalogue](../presets.md); bindings are internal design names.
 
 ## Contract references
@@ -9,8 +7,7 @@ Attachment communicates its supplied idle/uploading/processing/error/done state 
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "regions": {
     "root": ["attachment"],
     "part": ["attachment-actions", "attachment-media"],
@@ -95,5 +92,3 @@ The group consumes native tile destinations only, so its scrolling never writes 
 ## Acceptance scenarios
 
 Executed in the component suite on one live instance per mode: insertion, later media/action insertion and exit, a supplied preview replacement, a supplied state change on the tile and preview, filename and description diffs with retained substrings, a direct display quantity, the busy title loop and its cancellation, the owned tile box on both axes, and the inherited Button action host. The same suite exercises rapid state reversal, removal and reopen, unmount cleanup, keyboard focus on a named action and on the overlay trigger, and the shared three-mode contract with a zero recipe clock.
-
-Also required and deferred: real-device ≥55 fps and page/CLS measurement under ADR-023, dual-theme narrow/wide screenshots in a real browser, and a preview whose supplied media is a live video or canvas subtree, where immediate replacement is the eligible fallback rather than an animation. Uploading, decoding and playback remain outside the component; no measurement, exit or handoff path may mount a second preview instance, restart playback or duplicate a form/id registration, and no obsolete pulse may restart after error/done.

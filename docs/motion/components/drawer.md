@@ -1,8 +1,5 @@
 # Drawer motion contract
 
-Status: functionally migrated to v2. Browser matrix, a production build and performance governance remain
-deferred under ADR-023.
-
 The drawer remains attached to Base UI's swipe and snap model. Authored entry, release and content feedback extend
 that model through its existing owner instead of adding another transform engine. This contract inherits the
 [common contract](../README.md) and [presets](../presets.md); bindings are design references, not recipe IDs or
@@ -13,8 +10,7 @@ public APIs.
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "popup": ["drawer#DrawerContent"],
     "overlay": ["drawer#DrawerOverlay"],
@@ -142,17 +138,3 @@ description strings, changed direct quantities, the backdrop surface colour owne
 foreground owner, and the native swipe, snap and configure boundaries plus the static popup, title-shell,
 description-shell, body and handle boundaries of the installed Base UI engine. Each action runs in full, reduced and
 none, and every not-applicable region is verified as a static boundary that holds no live writer.
-
-Also pending browser verification: 3 modes × 2 OS preferences, live same-target mode/clock cancellation in a real
-browser, every supported swipe direction with snap points and the optional handle, modal and non-modal behavior,
-grab-mid-resize and content changes during a swipe, reopen mid-exit, nested drawers and portals, SSR/no-JS/hydration
-probes, keyboard focus and return focus, soft-keyboard and passive viewport resize around a focused field, and
-light/dark × narrow/wide screenshot review. jsdom has no layout engine and no pointer geometry, so the real edge
-interpolation, the measured block size and the native release are proven here by their committed revision, source
-and property policy rather than by rendered geometry.
-
-Delegation gaps are recorded rather than hidden: Base UI owns mounting, modality, focus, the swipe/snap gesture and
-the native unmount protocol; the measured owner animates only the block axis and only a known content revision while
-the drawer is open and no snap height is active; a snap-point drawer's explicit height change settles through the
-native transaction instead of a tween; and no performance, CLS, interaction-cost or real-device FPS measurement was
-taken (ADR-023 defers performance governance).

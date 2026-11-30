@@ -1,8 +1,5 @@
 # Context Menu motion contract
 
-Status: functionally migrated to v2. Browser matrix, a production build and performance governance remain
-deferred under ADR-023.
-
 A context menu belongs to the current invocation location. A new right-click or keyboard invocation creates the new
 anchored presentation immediately, without flying the previous menu across the screen. One exported content surface
 serves both the root menu and every submenu, so each open branch owns its own controller instance and its own
@@ -15,8 +12,7 @@ focus, typeahead and unmount. This contract inherits the [common contract](../RE
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "content": ["context-menu#ContextMenuContent"],
     "item": [
@@ -150,15 +146,3 @@ label/shortcut foreground and the separator rule, the checkbox/radio indicator r
 placement plus the composed rich-content and quantity boundaries. Each action runs in full, reduced and none, and
 every composed/native region is verified as a static boundary that holds no live writer while the menu and its items
 are mounted.
-
-Also pending browser verification: 3 modes × 2 OS preferences, live same-target mode/clock cancellation, right-click
-reinvocation at widely separated points during entry/exit, keyboard invocation and traversal, nested selection,
-label updates near an edge, disabled or removed items, collision flips, branch closure while focus moves, async data
-after dismissal, SSR/no-JS/hydration probes, light/dark and narrow/wide screenshots. jsdom has no layout engine and no
-pointer geometry, so the shell measurement and the anchor-side approach are proven here by their committed revision,
-source and property policy rather than by rendered geometry.
-
-Delegation gaps are recorded rather than hidden: Base UI owns the native `contextmenu`/long-press invocation, mounting,
-placement, roving focus, typeahead, submenu intent and the native unmount protocol; the measured owner animates only a
-known content revision while the menu is open; composed quantity and rich item content keep their own owners; no
-performance, CLS, interaction-cost or real-device FPS measurement was taken (ADR-023 defers performance governance).

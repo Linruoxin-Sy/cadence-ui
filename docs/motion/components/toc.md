@@ -1,8 +1,5 @@
 # Table of Contents motion contract
 
-Status: functionally migrated to v2. Browser matrix, a production build and performance governance remain
-deferred under ADR-023.
-
 Toc separates reading feedback from navigation. The persistent rail indicator follows the active heading; only an explicit link activation may animate the document's real scroll position. The existing `Toc` API owns items, the label string, optional controlled active id and scroll offset, with `toc-track`, `toc-rail`, `toc-indicator` and link slots.
 
 Use the [shared contract](../README.md) and [preset definitions](../presets.md). These bindings do not create another scrolling API.
@@ -12,8 +9,7 @@ Use the [shared contract](../README.md) and [preset definitions](../presets.md).
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "indicator": ["toc#Toc"],
     "surface": ["toc#Toc"],
@@ -57,7 +53,7 @@ The `indicator.colour` binding covers only the track's rail/indicator paint host
 foreground belongs to `link.colour`. A colour/theme revision alone cannot start navigation or replay
 indicator travel. Static rail paint does not become a per-link background sweep.
 
-Each link and the separate rail/indicator paint region follow the [shared owner precedence](../presets.md#31-effective-modes-and-clock-ownership). DOM focus/focus-within or an owner's own invalid state cancels its colour clock and settles all its declared paint. Reading-active/hover state is not DOM focus; a focused link does not gate the separate nonfocusable rail/indicator or unrelated links, which may retain verified colour feedback.
+Each link and the separate rail/indicator paint region follow the [shared owner precedence](../presets.md#4-resolution-order). DOM focus/focus-within or an owner's own invalid state cancels its colour clock and settles all its declared paint. Reading-active/hover state is not DOM focus; a focused link does not gate the separate nonfocusable rail/indicator or unrelated links, which may retain verified colour feedback.
 
 ### Document navigation
 
@@ -119,9 +115,3 @@ bounded scenes with exactly one host per owned slot:
 
 Document navigation, direct-input cancellation, history/hash and focus completion are exercised in a
 real engine by `tests/e2e/toc.spec.ts` and the three-mode browser matrix, not by structural Markdown.
-
-Deferred under ADR-023: a production build, real-device frame rate and CLS, RTL and wrapped-path
-screenshots and any performance acceptance. `geometry.resize/measured` and `layout.shared/selection`
-are proven here through their parameter form, revision and committed-target evidence; jsdom has no
-layout, so the test supplies explicit native endpoints and their real interpolation is browser work
-that remains unmeasured.

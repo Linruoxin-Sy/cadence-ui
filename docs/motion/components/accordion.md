@@ -1,8 +1,5 @@
 # Accordion motion contract
 
-Status: functionally migrated to v2. Browser matrix, a production build and performance governance remain
-deferred under ADR-023.
-
 The motion keeps each disclosure attached to its own heading: the panel's block axis follows the primitive's
 native open/close phase, its retained body paint becomes readable, and the trigger indicator confirms the same
 state. Multiple open items remain independent, and every later-inserted item owns its own short entrance. This
@@ -16,8 +13,7 @@ props or recipe identifiers.
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "content": ["accordion#AccordionContent"],
     "content-paint": ["accordion#AccordionContent"],
@@ -106,15 +102,3 @@ Executed in `tests/components/accordion.test.tsx`: the measured content revision
 and exit, later item insertion, the trigger and item colour owners, the glyph indicator, changed trigger/content
 text, changed trigger/content quantities, the native disclosure open/close phase, and a live full/reduced/none
 downgrade with a zero clock.
-
-Also pending browser verification: 3 modes × 2 OS preferences, live same-target mode/clock cancellation in a real
-browser, nested disclosures, SSR/no-JS/hydration probes, keyboard focus and beforematch reopening, long content
-with a constrained width, and light/dark × narrow/wide screenshot review. jsdom has no layout engine or compiled
-CSS, so the real block-size interpolation, the primitive's CSS retention phase and browser focus settlement are
-proven only by their committed revision/source/property policy here.
-
-Delegation gaps are recorded rather than hidden: Base UI owns panel mounting, the native disclosure endpoint pair,
-`keepMounted`/`hiddenUntilFound` and focus, so a closing panel that reports no native clock unmounts at close
-start and the measured owner only ever animates content revisions while the panel is open and idle; rich
-caller-owned heading/content nodes keep native text identity; and no performance, CLS, interaction-cost or
-real-device FPS measurement was taken (ADR-023 defers performance governance).

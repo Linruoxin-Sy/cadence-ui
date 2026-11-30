@@ -1,7 +1,5 @@
 # Resizable motion contract
 
-Status: implemented contract; functional evidence is required by the per-item v2 gate.
-
 Resizable communicates which separator can be manipulated while leaving panel geometry directly under `react-resizable-panels`. The current parts are `ResizablePanelGroup`, `ResizablePanel` and `ResizableHandle`, with the optional grip enabled by `withHandle`. Motion never makes the divider trail the pointer or invents momentum, overshoot or a reset command.
 
 Use the [shared contract](../README.md) and [preset definitions](../presets.md). The existing Group/Panel/Separator props and callbacks remain the API.
@@ -11,8 +9,7 @@ Use the [shared contract](../README.md) and [preset definitions](../presets.md).
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "panels": ["resizable#ResizablePanelGroup", "resizable#ResizablePanel"],
     "handle": ["resizable#ResizableHandle"],
@@ -75,4 +72,4 @@ Panel children keep their exact element tree, so caller layout, refs, editing an
 
 ## Bounds
 
-Direct size output, constraint solving and separator hit expansion remain finite library work. Panel content is never measured, cloned or re-laid out by this wrapper, so its own per-frame work stays constant regardless of how much text a panel holds. No numeric budget is claimed as satisfied here: [ADR-023](../../adr.md#adr-023--effects-first-migration-performance-governance-afterwards) keeps measurement advisory during functional migration.
+Direct size output, constraint solving and separator hit expansion remain finite library work. Panel content is never measured, cloned or re-laid out by this wrapper, so its own per-frame work stays constant regardless of how much text a panel holds.

@@ -2,15 +2,14 @@
 
 The standalone independently committed quantity owns changed-place numeric paint, with one native
 Text value. Inherit the [shared contract](../README.md) and [presets](../presets.md). It introduces
-no appearance, geometry, colour or affix animation owner. The global migration marker stays legacy.
+no appearance, geometry, colour or affix animation owner.
 
 ## Contract references
 
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "legacy",
+  "target": "motion",
   "parts": { "number": ["animated-number#AnimatedNumber"] }
 }
 ```
@@ -71,5 +70,4 @@ Actual public source and payload copies: SSR/noJS/hydration, raw and Intl, origi
 99↔100, negative/cross-zero/-0, equal/format-only, all directions, real interrupted continuity,
 zero/live downgrade, native selection/copy/find/IME/undo/ref/events/focus, hidden/unmount and fallback
 mapping. Internal finite compositions prove mixed/aggregate bounds and geometry/readout fallback.
-Measure dedicated installed addition, provider cost and full production routes separately; global
-budgets and real midrange device evidence remain independently gated.
+Measure dedicated installed addition, provider cost and full production routes separately, and report a missing measurement as missing.

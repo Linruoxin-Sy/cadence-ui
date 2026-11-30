@@ -1,11 +1,5 @@
 # Date Picker motion contract
 
-Status: functionally migrated to v2 as a composition. Unit action evidence is recorded in
-`tests/components/date-picker.test.tsx`, and the three-mode × two-preference browser matrix with light/dark
-and narrow/wide captures runs in `tests/e2e/date-picker.spec.ts`. A production build was verified locally;
-performance governance remains deferred under
-[ADR-023](../adr.md#adr-023--effects-first-migration-performance-governance-afterwards).
-
 The actual block is `DatePickerDemo`: a Button trigger, Popover and Calendar composition for a single date or
 a range. Every animated property in that tree belongs to the dependency that renders the physical host —
 Button owns the trigger's measured size and paint, Popover owns the panel's presence, size and
@@ -25,8 +19,7 @@ callbacks, formatter/locale configuration and trigger/content overrides.
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "trigger": ["button#Button"],
     "popup": ["popover#PopoverContent"],
@@ -174,6 +167,3 @@ Executed in `tests/components/date-picker.test.tsx` in full, reduced and none un
 - Move native focus from the trigger into a day and back while placeholder, panel and navigation colours
   change; each focused-containing owner settles its own declared paint and independent owners keep eligible
   feedback.
-
-A real-browser matrix across the three modes and both OS preferences, light/dark and narrow/wide captures,
-remains outstanding in the task record; performance governance is deferred under ADR-023.

@@ -1,7 +1,5 @@
 # Kbd motion contract
 
-Status: functionally migrated. Numerical performance governance remains deferred under ADR-023.
-
 Kbd updates a shortcut hint while preserving the identity of keys that remain in the chord. It is a display component, not a global keyboard listener. Inherit the [shared contract](../README.md) and [preset catalogue](../presets.md); bindings are internal names.
 
 ## Contract references
@@ -9,8 +7,7 @@ Kbd updates a shortcut hint while preserving the identity of keys that remain in
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "root": ["kbd#KbdGroup"],
     "key": ["kbd#Kbd"],

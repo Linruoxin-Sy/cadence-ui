@@ -5,7 +5,7 @@
  *   - every item has a fresh payload with embedded content, docs and its own content hash
  *   - the untracked llms files exist (build output); the full one matches the expanded docs
  *   - UI and block items declare `meta.tier`, `meta.batch`, `meta.upstream`, `meta.motion`, `meta.intensity`
- *   - the per-item source gzip is reported, not compared: ADR-026 retired the tier ladder
+ *   - the per-item source gzip is reported, not compared
  *   - no component imports a validation library or an alias, and every animated file has a reduced branch
  *   - intra-registry dependencies are namespaced (`@cadence/<id>`) and exist
  *   - the three copies of the CSS motion tokens agree (globals.css, cadence-theme, animation-system.md §2.3)
@@ -35,7 +35,6 @@ import {
 import { checkMotionTargets } from "./motion-targets.mjs";
 import { authoredCssTokens, loadMotionSource } from "./motion-token-source.mjs";
 import { compareTokenSources, parseCss, parseDocTokens, parseRegistryTheme } from "./motion-tokens.mjs";
-import { PERFORMANCE_BUDGETS, PERFORMANCE_POLICY } from "./performance-policy.mjs";
 import { duplicateItemProblems, registryOrderProblems } from "./registry-order.mjs";
 import { verifySnapshots } from "./registry-snapshots.mjs";
 
@@ -409,12 +408,12 @@ if (problems.length) {
 
 const componentCount = registry.items.filter(isComponent).length;
 console.log(
-  `Registry OK: ${registry.items.length} items (${componentCount} components), ${docFiles.size} docs, ${previewFiles.size} previews, targets and payloads in sync, performance ${PERFORMANCE_POLICY.enforcement} (acceptance ${PERFORMANCE_POLICY.performanceAcceptance}, ${PERFORMANCE_POLICY.authority}), P11 clean.`,
+  `Registry OK: ${registry.items.length} items (${componentCount} components), ${docFiles.size} docs, ${previewFiles.size} previews, targets and payloads in sync, cost limits recorded (measured by a release sweep, not this check), P11 clean.`,
 );
 const sourceGzip = sourceBytes.map((item) => item.gzip);
 console.log(
-  `Source gzip reported, not compared (${PERFORMANCE_BUDGETS["tier-source"].class}, ADR-026): ${sourceBytes.length} items, ${Math.min(...sourceGzip)}–${Math.max(...sourceGzip)} B.`,
+  `Source gzip reported, not compared: ${sourceBytes.length} items, ${Math.min(...sourceGzip)}–${Math.max(...sourceGzip)} B.`,
 );
 console.log(
-  `Motion targets: ${targets.contracts.size} reference graphs checked; legacy enforcement, no v2 runtime certification.`,
+  `Motion targets: ${targets.contracts.size} reference graphs checked; declarations and references only, no runtime certification.`,
 );

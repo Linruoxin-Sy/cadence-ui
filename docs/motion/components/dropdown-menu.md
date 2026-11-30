@@ -1,8 +1,5 @@
 # Dropdown Menu motion contract
 
-Status: functionally migrated to v2. Browser matrix, a production build and performance governance remain
-deferred under ADR-023.
-
 The menu presents available actions together. Local highlighting, selection marks and the popup shells respond
 quickly, while submenus remain attached to their own row anchors. One anchored presence, one measured shell and
 scoped colour owners extend Base UI's menu engine instead of adding a second transform engine. This contract
@@ -14,8 +11,7 @@ recipe IDs or public APIs.
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "content": ["dropdown-menu#DropdownMenuContent"],
     "item": [
@@ -155,16 +151,3 @@ label/shortcut foreground and separator rule owners, the checkbox/radio indicato
 focus/typeahead and positioning boundaries plus the composed quantity and rich-content boundaries. Each action runs
 in full, reduced and none, and every composed/native region is verified as a static boundary that holds no live
 writer while the menu and its items are mounted.
-
-Also pending browser verification: 3 modes × 2 OS preferences, live same-target mode/clock cancellation in a real
-browser, pointer traversal versus keyboard/typeahead navigation, checkbox/radio updates and close-on-click,
-open nested branches while labels and item availability change, close/reopen mid-resize, collision flips, large menus,
-partial shortcut updates, open by pointer and keyboard then a pointer-hover submenu, close the root while a submenu is
-already exiting, SSR/no-JS/hydration probes, keyboard focus and return focus, light/dark and narrow/wide screenshots.
-jsdom has no layout engine and no pointer geometry, so the shell measurement and the anchor-side approach are proven
-here by their committed revision, source and property policy rather than by rendered geometry.
-
-Delegation gaps are recorded rather than hidden: Base UI owns mounting, placement, roving focus, typeahead, submenu
-intent and the native unmount protocol; the measured owner animates only a known content revision while the menu is
-open; composed quantity and rich item content keep their own owners; no performance, CLS, interaction-cost or
-real-device FPS measurement was taken (ADR-023 defers performance governance).

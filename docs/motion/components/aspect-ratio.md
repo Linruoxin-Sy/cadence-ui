@@ -1,7 +1,5 @@
 # Aspect Ratio motion contract
 
-Status: functionally migrated; numerical performance governance remains deferred under ADR-023.
-
 AspectRatio maintains reserved media space and smooths an intentional ratio change without distorting the media. Inherit the [shared contract](../README.md) and [preset catalogue](../presets.md); bindings are internal design names.
 
 ## Contract references
@@ -9,8 +7,7 @@ AspectRatio maintains reserved media space and smooths an intentional ratio chan
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "axes": { "root": ["width", "height"] },
   "parts": {
     "root": ["aspect-ratio#AspectRatio"],

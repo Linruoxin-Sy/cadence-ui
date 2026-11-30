@@ -1,8 +1,5 @@
 # Tooltip motion contract
 
-Status: functionally migrated to v2. Browser matrix, a production build and performance governance remain
-deferred under ADR-023.
-
 A tooltip reveals a short hint promptly, preserving the provider's existing delay semantics and the trigger's accessible relationship. It should not become a second animated reading surface. This contract inherits the [common contract](../README.md) and [presets](../presets.md); bindings are design references, not recipe IDs or public APIs.
 
 ## Contract references
@@ -10,8 +7,7 @@ A tooltip reveals a short hint promptly, preserving the provider's existing dela
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "content": ["tooltip#TooltipContent"],
     "text": ["tooltip#TooltipContent"],
@@ -95,9 +91,6 @@ Dispatch a direct Content string to the text owner and a supported direct numeri
 - A destination-layout size animation must not newly crop required text, an active descendant or a focused control. Use existing legal scroll/overflow to keep them immediately reachable; otherwise settle that axis before paint. Do not add temporary truncation or hide required content to make the shell animate.
 
 ## Acceptance scenarios
-
-Unit evidence covers these against real mounted parts in all three modes; the browser matrix, live
-OS-preference switching in a real engine and the production build remain deferred under ADR-023.
 
 - Close before the first animation frame, use a caller override that makes the owned opacity endpoints
   equal, and cancel during an exit. Native visibility/completion with no end event still ends the hint;

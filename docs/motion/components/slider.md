@@ -1,7 +1,5 @@
 # Slider motion contract
 
-Status: functionally migrated. Numerical performance governance remains deferred under ADR-023.
-
 The active thumb feels attached to the user's input. Rich feedback comes from the local thumb and range, never input latency or invented elasticity. This contract inherits the [common contract](../README.md) and [presets](../presets.md); bindings are design references, not recipe IDs or public APIs.
 
 ## Contract references
@@ -9,8 +7,7 @@ The active thumb feels attached to the user's input. Rich feedback comes from th
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "regions": {
     "root": ["slider"],
     "thumb": ["slider-thumb-face"],
@@ -106,10 +103,3 @@ verified colour clock, DOM focus settling the owner's declared paint immediately
 `expectMotionContract` for all three modes, a live mode downgrade on the same instance, the same-thumb
 rapid/reversal drag and unmount cleanup. The two native bindings are verified as native/physical
 boundaries with real hosts, not as authored recipes.
-
-Browser-only scenarios remain pending: a real accepted reset during simultaneous thumb/keyboard and
-colour motion, pointer/keyboard Page/Home/End paths, vertical and RTL multi-thumb interaction with
-collision/minimum-separation, a delayed controlled echo followed by a known independent programmatic
-update, mode downgrade during a captured drag, changing thumb count/collision roles/orientation during a
-programmatic transition, 3 modes × 2 OS preferences, first paint/hydration/no-JS probes and performance
-measurement (deferred under ADR-023).

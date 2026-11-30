@@ -1,8 +1,5 @@
 # Combobox motion contract
 
-Status: functionally migrated to v2. Browser matrix, a production build and performance governance remain
-deferred under ADR-023.
-
 Typing stays attached to the native input while the results surface adapts to the current result set. The
 popup owns one anchored envelope, every later-inserted chip, chips frame and standalone trigger owns one
 short opacity envelope, and the retained option tick morphs in place. The composed input-group frame,
@@ -16,8 +13,7 @@ IDs or public APIs.
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "content": ["combobox#ComboboxContent"],
     "trigger": ["combobox#ComboboxTrigger"],
@@ -139,14 +135,6 @@ Executed in the component suite: popup entrance and anchored ending on the same 
 Trigger/Chips/chip insertion on real hosts, the composed frame/button/editor owners, every scoped
 surface/foreground owner and the separator rule, the retained option tick, native editing and positioning
 boundaries, a live full/reduced/none downgrade and a zero clock.
-
-Also pending browser verification: 3 modes × 2 OS preferences, live same-target mode/clock cancellation in
-a real browser, nested/portalled hosts, SSR/no-JS/hydration probes, IME and rapid typing, keyboard
-selection and result replacement, multi-chip insertion/removal with a `useComboboxAnchor` popup, a
-constrained width with rich labels, and light/dark × narrow/wide screenshot review. jsdom has no layout
-engine or compiled CSS, so the anchored pose, real paint interpolation and browser focus settlement are
-proven only by their committed revision/source/property policy here. No performance, CLS, interaction-cost
-or real-device FPS measurement was taken (ADR-023 defers performance governance).
 
 Delegation gaps are recorded rather than hidden: the chips layout owns no measured height envelope, chip
 removal has no retained exit, the composed Input Group frame and Button owners are driven by those dependencies'

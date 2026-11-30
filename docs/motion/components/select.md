@@ -1,7 +1,5 @@
 # Select motion contract
 
-Status: functionally migrated to v2. Performance governance remains deferred under ADR-023.
-
 Selection preserves unchanged label characters and normally replaces only changed local text. A real-origin handoff is eligible only for one safely mapped contiguous changed run; it is not a multi-run capture system. One presentation owner chooses the eligible handoff or local replacement for each revision. This contract inherits the [common contract](../README.md) and [presets](../presets.md); bindings are design references, not recipe IDs or public APIs.
 
 ## Contract references
@@ -9,8 +7,7 @@ Selection preserves unchanged label characters and normally replaces only change
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "trigger": ["select#SelectTrigger"],
     "content": ["select#SelectContent"],
@@ -111,7 +108,7 @@ current accepted presentation and follow the native callback contract.
 ## Geometry and performance
 
 The captured item run and trigger destination can belong to different scroll/portal spaces. Record
-their mapping at the accepted revision under the [shared coordinate rule](../../animation-system.md#34-measured-size-and-position).
+their mapping at the accepted revision under the [shared coordinate rule](../../animation-system.md#4-ownership-and-lifecycle).
 Native popup auto-scroll, scroll-arrow operation, ancestor scrolling or visual-viewport correction
 that changes that mapping cancels the flight and reveals the already-current destination; do not
 start a second local fade for the same consumed change. Closing the source popup alone still permits

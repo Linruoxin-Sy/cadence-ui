@@ -1,8 +1,5 @@
 # Pagination motion contract
 
-Status: functionally migrated to v2. Browser matrix, a production build and performance governance remain
-deferred under [ADR-023](../adr.md#adr-023--effects-first-migration-performance-governance-afterwards).
-
 Pagination makes the caller's current-page change visible while keeping every numbered link a stable destination. It does not implement paging, fetching or URL state. Inherit the [shared contract](../README.md) and [preset catalogue](../presets.md); bindings are internal design names. Previous/Next use the actual pagination-link part with an internal text span, not separate data-slots.
 
 ## Contract references
@@ -10,8 +7,7 @@ Pagination makes the caller's current-page change visible while keeping every nu
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "content": ["pagination#PaginationContent"],
     "active": ["pagination#PaginationContent"],
@@ -78,7 +74,7 @@ reset scroll, navigate again or measure projected links every frame. Retained li
 must not enlarge the live range's scroll extent or supply stale anchor/snap targets.
 
 The active decoration moves behind destination labels only when the
-[rendered-colour constraint](../../animation-system.md#35-colour-feedback) remains valid over both
+[rendered-colour constraint](../../animation-system.md#6-modes) remains valid over both
 track and decoration. Include immediately settled focused link paint and independently changing
 marker colours in that decision. If the path cannot stay readable, place the decoration immediately
 or use the already declared local active-colour fallback, with mutually exclusive fill ownership.
@@ -105,7 +101,3 @@ A caller-painted link (`className`/`style` colour, background, shadow or filter)
 palette: the content refuses the shared decoration for that scope and the link carries its own active
 fill. A nested ellipsis follows its item instead of writing a second transform; only a direct child
 projects. Navigation, modified clicks and URL changes stay native.
-
-Deferred under ADR-023: a real browser matrix (first paint, per-frame cancellation, actual rendered colour
-sampling, scrollable caller range), a production build and performance governance. `record.host` / action
-evidence is Unit-level; no browser or real-device performance claim is made here.

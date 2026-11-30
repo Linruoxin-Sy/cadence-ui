@@ -1,7 +1,5 @@
 # Tabs motion contract
 
-Status: functionally migrated; performance governance remains deferred under ADR-023.
-
 Tabs links a persistent selection marker to the newly active content. The marker communicates selection; a small directional panel transition explains navigation between neighbours. This covers `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent` and the decorative `tabs-indicator`, in horizontal/vertical orientations and both list variants.
 
 Use the [shared contract](../README.md) and [preset definitions](../presets.md). Binding names are local design references.
@@ -11,8 +9,7 @@ Use the [shared contract](../README.md) and [preset definitions](../presets.md).
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "indicator": ["tabs#TabsList"],
     "list": ["tabs#TabsList"],
@@ -70,7 +67,7 @@ host. The distinct list track belongs to `list.colour`; it does not add a select
 active fill. A list variant change commits its final shape/layout immediately and rebases the marker,
 then permits only the documented colour feedback; radius/thickness are not `state.color` properties.
 
-Apply the [shared owner precedence](../presets.md#31-effective-modes-and-clock-ownership) per actual trigger, list track and decorative marker region. DOM focus/focus-within or that region's own invalid state cancels its colour clock and settles its whole declared paint. A focused trigger therefore gates its own and the containing track's paint; the separately painted nonfocusable marker can retain verified colour feedback. Active selection alone is not DOM focus, and the colour gate does not itself cancel the independent marker geometry.
+Apply the [shared owner precedence](../presets.md#4-resolution-order) per actual trigger, list track and decorative marker region. DOM focus/focus-within or that region's own invalid state cancels its colour clock and settles its whole declared paint. A focused trigger therefore gates its own and the containing track's paint; the separately painted nonfocusable marker can retain verified colour feedback. Active selection alone is not DOM focus, and the colour gate does not itself cancel the independent marker geometry.
 
 Known background, border-colour and box-shadow transitions do not invalidate eligible changed-text
 paint. Foreground, opacity, geometry and unknown transitions retain the shared native text fallback
@@ -109,12 +106,12 @@ overflow or introduce new snap targets; an unsafe decorative path uses immediate
 A natural Panel measurement must use its one real content tree or a supported destination supplied
 by the existing owner. Do not mount inactive panels, render a second hidden form/editor, or clone
 caller children to discover a target height. A safe outgoing display follows the
-[paint-only retention contract](../../animation-system.md#33-presence-and-composition); unavailable
+[paint-only retention contract](../../animation-system.md#4-ownership-and-lifecycle); unavailable
 outgoing paint is omitted without changing keep-mounted semantics. Preserve any inactive original
 panel's existing form/state behavior rather than altering it to make motion possible.
 
 For a filled selected marker behind trigger text, `indicator.select` also follows the
-[rendered-colour constraint](../../animation-system.md#35-colour-feedback). Verify label readability
+[rendered-colour constraint](../../animation-system.md#6-modes). Verify label readability
 over both track and moving fill, including immediately settled focused foreground and independently
 timed marker colour. If that combination is unsafe or unknown, place the marker and affected known
 paint immediately; unchanged labels do not fade or get duplicated to mask travel. An underline-only

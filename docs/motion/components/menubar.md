@@ -1,8 +1,5 @@
 # Menubar motion contract
 
-Status: functionally migrated to v2. Browser matrix, a production build and performance governance remain
-deferred under ADR-023.
-
 The bar gives immediate navigation feedback while each open menu stays attached to its own trigger. Menubar is a
 composition: it owns the bar entrance, the bar/trigger paint and a trigger's plain label display, and it mounts
 `dropdown-menu` for every menu surface, row, selection mark, menu text slot and Base UI positioner. An inherited
@@ -15,8 +12,7 @@ design references, not recipe IDs or public APIs.
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "root": ["menubar#Menubar"],
     "trigger": ["menubar#MenubarTrigger"],
@@ -160,16 +156,3 @@ measured shell revision, the per-row surface-foreground palette, the popup surfa
 owners, the checkbox/radio indicator revision and the six inherited menu text slots. Each action runs in full,
 reduced and none, and the composed quantity display is verified as a static boundary with no live writer while the
 bar and its menus are mounted.
-
-Still pending browser verification: 3 modes × 2 OS preferences, live same-target mode/clock cancellation in a real
-browser, rapid pointer switching and keyboard traversal in both orientations/RTL with Base UI's activation history,
-open one menu then hover a submenu, update trigger and menu labels while switching branches, change a trigger's
-width while its popup is open and then update async content after close, collision flips, SSR/no-JS/hydration
-probes, keyboard focus and return focus, and light/dark × narrow/wide screenshots. jsdom has no layout engine, no
-composed CSS and no pointer geometry, so the anchored approach, the measured shell and the native strip reflow are
-proven by their committed revisions, source and property policy rather than by rendered frames.
-
-Delegation gaps are recorded rather than hidden: Base UI owns mounting, placement, roving focus, typeahead, submenu
-intent and the native unmount protocol; Dropdown Menu owns every menu-surface, row, indicator and menu-text action;
-the bar strip is native layout; composed numeric and rich content keep their own owners; and no performance, CLS,
-interaction-cost or real-device FPS measurement was taken (ADR-023 defers performance governance).

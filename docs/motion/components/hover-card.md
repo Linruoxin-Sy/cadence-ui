@@ -1,8 +1,5 @@
 # Hover Card motion contract
 
-Status: functionally migrated to v2. Browser matrix, a production build and performance governance remain
-deferred under ADR-023.
-
 A preview arrives as a coherent surface anchored to its trigger. Its richer contents can change size without
 replaying every avatar, line or action. This contract inherits the [common contract](../README.md) and
 [presets](../presets.md); bindings are design references, not recipe IDs or public APIs.
@@ -12,8 +9,7 @@ replaying every avatar, line or action. This contract inherits the [common contr
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "content": ["hover-card#HoverCardContent"],
     "text": ["hover-card#HoverCardContent"],
@@ -124,9 +120,6 @@ committed content signature, so an unrelated render is not a size revision and p
 A focused native editor also takes priority when geometry would move its caret/content box or change its scroll position, even if no text would be clipped. Settle the affected decorative size axis; unrelated paint may continue. A child size change that leaves the editor's geometry and scroll stable can retain its existing single owner.
 
 ## Acceptance scenarios
-
-Unit evidence covers these against real mounted parts in all three modes; the browser matrix, live
-OS-preference switching in a real engine and the production build remain deferred under ADR-023.
 
 - Reuse one open preview for another known record, then edit that record and deliver an old
   completion. No cross-record count trend, stale description or unwanted reopen is allowed; a reused

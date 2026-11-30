@@ -1,7 +1,5 @@
 # Checkbox motion contract
 
-Status: functionally migrated. Numerical performance governance remains deferred under ADR-023.
-
 The box acknowledges selection through its fill and its local check or mixed-state mark. Its hit area stays fixed. This contract inherits the [common contract](../README.md) and [presets](../presets.md); bindings below are design references, not recipe IDs or public APIs.
 
 ## Contract references
@@ -9,8 +7,7 @@ The box acknowledges selection through its fill and its local check or mixed-sta
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "regions": {
     "root": ["checkbox"],
     "indicator": ["checkbox-indicator"]

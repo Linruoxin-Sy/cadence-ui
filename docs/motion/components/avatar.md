@@ -1,7 +1,5 @@
 # Avatar motion contract
 
-Status: functionally migrated; numerical performance governance remains deferred under ADR-023.
-
 Avatar keeps a stable identity placeholder while the image becomes available, and lets group membership change without replaying unchanged people. Inherit the [shared contract](../README.md) and [preset catalogue](../presets.md); bindings are internal design names.
 
 ## Contract references
@@ -9,8 +7,7 @@ Avatar keeps a stable identity placeholder while the image becomes available, an
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "root": ["avatar#Avatar"],
     "badge": ["avatar#AvatarBadge"],

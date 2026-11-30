@@ -1,8 +1,5 @@
 # Skeleton motion contract
 
-Status: implemented and verified (full, reduced, none). Browser matrix and performance governance remain
-deferred under [ADR-023](../adr.md#adr-023--effects-first-migration-performance-governance-afterwards).
-
 Skeleton reserves a loading shape and keeps one restrained opacity pulse while work is pending. Its parent owns
 the decision to replace it with content; the placeholder never animates in or out, so a handoff is a native
 removal rather than a second opacity writer competing with the pulse. Inherit the [shared contract](../README.md)
@@ -13,8 +10,7 @@ and [preset catalogue](../presets.md); bindings are internal design names.
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "root": ["skeleton#Skeleton"]
   },

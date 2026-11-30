@@ -1,7 +1,5 @@
 # Textarea motion contract
 
-Status: functionally migrated. Numerical performance governance remains deferred under ADR-023.
-
 Textarea preserves the immediacy of typing and native resizing, while giving deliberate non-editing geometry changes a controlled transition. Inherit the [shared contract](../README.md) and [preset catalogue](../presets.md); bindings are internal design names.
 
 ## Contract references
@@ -9,8 +7,7 @@ Textarea preserves the immediacy of typing and native resizing, while giving del
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "regions": {
     "root": ["textarea"],
     "control": ["textarea"]
@@ -59,7 +56,7 @@ After an eligible size transition, the released effect restores the current nati
 
 ## Acceptance scenarios
 
-Pending: finish an unfocused rows change, then edit, wrap at a new parent width and use the native resize handle. Also grab that handle during a height transition and deliver its old cleanup afterward. Field-sizing and the user's actual size remain authoritative with no stale restored height.
+finish an unfocused rows change, then edit, wrap at a new parent width and use the native resize handle. Also grab that handle during a height transition and deliver its old cleanup afterward. Field-sizing and the user's actual size remain authoritative with no stale restored height.
 
 The executed suite covers a rows revision in full/reduced/none with a zero clock through the shared action and boundary contracts, the verified colour clock with focus/invalid/unverified-palette settlement, and native editing/selection/form/scroll ownership. Target acceptance remains unexecuted in a browser: IME and multiline selection, field-sizing growth, manual resize, rows and controlled non-editing updates, max-height scrolling, external updates during typing, invalid feedback, focus during an unfocused rows transition, and geometry/scroll stability across browsers with and without field-sizing.
 

@@ -1,9 +1,5 @@
 # Progress motion contract
 
-Status: implemented and verified in `full`, `reduced` and `none` by the component test matrix; browser
-matrix, SSR/hydration and performance governance remain as recorded in the task evidence and deferred
-under [ADR-023](../adr.md#adr-023--effects-first-migration-performance-governance-afterwards).
-
 Determinate progress uses one committed target for its fill and its formatted value. Indeterminate progress
 communicates activity without fabricating a percentage or a completion. This contract inherits the
 [common contract](../README.md) and [presets](../presets.md); bindings are design references, not recipe IDs
@@ -14,8 +10,7 @@ or public APIs.
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "root": ["progress#Progress"],
     "bar": ["progress#Progress"],
@@ -133,6 +128,3 @@ does not share its magnitude or direction.
 - Verified: a constant value with changed min/max, a changed formatter scale/locale, a rich
   `ProgressValue` callback and a changed direct numeric `ProgressLabel` preserve native formatted status,
   one slot writer and no false numeric direction.
-
-Not executed here: real-device frame timing and remaining performance governance, which stay deferred
-under [ADR-023](../adr.md#adr-023--effects-first-migration-performance-governance-afterwards).

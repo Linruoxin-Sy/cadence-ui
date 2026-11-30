@@ -1,7 +1,5 @@
 # Toggle motion contract
 
-Status: functionally migrated. Numerical performance governance remains deferred under ADR-023.
-
 Momentary press and persistent selection are distinct: pressing compresses the control briefly, while the selected surface remains after release. This contract inherits the [common contract](../README.md) and [presets](../presets.md); bindings are design references, not recipe IDs or public APIs.
 
 ## Contract references
@@ -9,8 +7,7 @@ Momentary press and persistent selection are distinct: pressing compresses the c
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "regions": {
     "root": ["toggle"],
     "feedback": ["toggle-feedback"],

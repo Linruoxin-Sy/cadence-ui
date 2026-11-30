@@ -1,9 +1,5 @@
 # Table motion contract
 
-Status: functionally migrated to v2. Unit action evidence and a real-browser matrix are recorded on the
-issue; production-build budgets and real-device performance governance remain deferred under
-[ADR-023](../adr.md#adr-023--effects-first-migration-performance-governance-afterwards).
-
 Table supplies readable state feedback inside a genuine HTML table. It does not own a dataset, sorting,
 filtering or pagination. `Table` retains its overflow container and native table, with
 Header/Body/Footer/Head/Row/Cell/Caption parts; collection choreography belongs to a composition such as
@@ -17,8 +13,7 @@ applicable presentation without inventing data APIs.
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "surface": ["table#Table"],
     "row": ["table#TableRow", "table#TableFooter"],
@@ -57,7 +52,7 @@ The `row.colour` binding covers the actual Row surface/foreground and the Footer
 foreground and top rule — separate physical regions, never one table-wide colour clock. A caller-painted
 row or footer (`className`/`style` colour, background, shadow or filter) commits its paint immediately
 instead of passing through an unverified intermediate. Under the
-[shared owner precedence](../presets.md#31-effective-modes-and-clock-ownership), DOM focus/focus-within
+[shared owner precedence](../presets.md#4-resolution-order), DOM focus/focus-within
 inside that row or footer cancels its clock and settles all its declared paint; unrelated rows/regions may
 retain verified colour transitions. Native selection/hover alone does not imply DOM focus.
 
@@ -68,7 +63,7 @@ one clock per cell.
 
 ## Interruption and lifecycle
 
-- The [native editing boundary](../../animation-system.md#36-changed-text) is untouched: because cells
+- The [native editing boundary](../../animation-system.md#3-recipe-catalogue) is untouched: because cells
   render the caller's own content, editability inherited from a row/table/ancestor keeps the actual
   editing tree, selection and undo ownership in full, reduced and none. Table never splits an editor.
 
@@ -105,7 +100,3 @@ Executed in `tests/components/table.test.tsx`, in full, reduced and none, unless
 - A focused editor/control inside a row during row colour changes, and an invalidated actual paint owner:
   the affected containing owner settles its whole paint while an unrelated row may keep eligible feedback;
   native focus, selection and editor content remain immediate.
-
-Real-browser evidence for the three modes × two OS preferences, the settled native table, row paint
-frames, focus/selection, light/dark and narrow/wide captures lives in the task record; first-paint,
-per-frame cancellation and production-budget measurements stay deferred under ADR-023.
