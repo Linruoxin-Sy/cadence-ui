@@ -1,13 +1,13 @@
 # Contributing to Cadence
 
-Motion v2 budgets follow [ADR-026](docs/adr.md#adr-026--v2-performance-budgets-what-is-gated-what-is-monitored-what-is-retired),
-which fixed them on the S02-A cost matrix after [ADR-023](docs/adr.md#adr-023--effects-first-migration-performance-governance-afterwards)
-finished the migration: four hard gates run inside `pnpm check` (own compiled code, the per-id install
-addition ratchet, the Motion runtime union, CLS), two page metrics are monitored per recorded sweep, and
-the tier source ladder is retired. Retain historical comparisons, bounded work and all behavior,
-API/native, accessibility, mode/cancellation/ownership and source/action proof. A change that moves a
-bundle gate updates the recorded value in the same commit and says why in the pull request; page and
-device remeasurement belongs to a recorded acceptance run, not to every change.
+The library is in **rapid iteration**: verification is one browser pass, and migration cost is not a
+constraint ([docs/testing.md](docs/testing.md)). The motion v2 budgets of
+[ADR-026](docs/adr.md#adr-026--v2-performance-budgets-what-is-gated-what-is-monitored-what-is-retired) and
+[ADR-023](docs/adr.md#adr-023--effects-first-migration-performance-governance-afterwards) are **suspended,
+not met**: the four hard gates (own compiled code, per-id install addition, Motion runtime union, CLS) are
+no longer run by `pnpm check`, and a green run says nothing about them. Nothing here turns a breach into a
+pass; [performance-acceptance.md](docs/performance-acceptance.md) keeps its F03 verdict. Restore the gates
+only when the API stabilises.
 
 
 Thanks for helping. Cadence mirrors shadcn's component API and adds a motion contract. Motion has to
@@ -207,15 +207,10 @@ A pull request is ready when the component has:
    not guarantees of the unchanged runtime. Run the [motion conformance check](AGENTS.md#motion-conformance-check)
    and the checks for the implemented migration step before the PR.
 6. **Accessibility**: roles, keyboard, focus, and a screen-reader story.
-7. **Tests** in `tests/components/<id>.test.tsx` covering the API, the slot, the keyboard path, the `reduced`
-   branch, and the `none` mode. Animated suites must execute `expectMotionContract(mode)` from
-   `tests/motion-contract.tsx` after rendering/exercising the real parts in all three modes. Vitest's
-   mandatory reporter requires successful runtime evidence; importing the helper or skipping its tests
-   fails. Keep behavior assertions for engine/native WAAPI writers and existing interactions. A component
-   with no implemented animated capability needs no provider/helper solely because of a tier label.
-   The current helper's legacy exceptions, including reduced-mode Spinner rotation, remain until the
-   implementation plan migrates them. Passing it does not certify v2 colour, loop or reveal behaviour;
-   retain the design's browser evidence requirements.
+7. **A smoke line, if the component is a new primitive.** One case in `tests/smoke/interactions.test.tsx`
+   that renders it and performs its primary action in Chromium. There is no per-component test file and no
+   motion-contract helper ([docs/testing.md](docs/testing.md)). A component that composes covered
+   primitives adds nothing.
 8. **A preview** in `components/site/previews/<id>.tsx`, with its own generated
    `app/(site)/components/<id>/page.tsx` entry. The scaffold writes the entry;
    `registry:check` verifies its single preview import and shared page template.
@@ -223,15 +218,13 @@ A pull request is ready when the component has:
 Then run:
 
 ```bash
-pnpm registry:build && pnpm check
+pnpm check
 ```
 
-which runs typecheck, Biome (lint, formatting, and import order), the registry checks (targets, payload
-freshness, docs, export names, the reported per-item source gzip, P11), the install matrix (every plan resolves only
-declared relative/namespaced/package dependencies), and the unit tests. `registry:check` verifies recipe
-declarations and requires animated test files; the test reporter
-requires three-mode helper adoption. Neither replaces the animation review or browser evidence for
-running cancellation, first paint, nested providers and measured geometry.
+which typechecks the shipped source, runs Biome (lint, formatting, import order) over it, and runs one
+Chromium smoke pass over `tests/smoke/**` (~17 s). It does **not** run `registry:check`, the install
+matrix, the motion contract or the budgets; run `pnpm check:static` before a release. Neither replaces
+looking at the three modes when the change is animated.
 
 Commit the payload files the build changed — normally just your component's — and never edit them by
 hand. `public/llms.txt` and `public/llms-full.txt` are not in Git: `registry:build` writes them for the
@@ -241,61 +234,32 @@ merge problem. The full rule, including how to resolve a payload conflict, is
 
 ## Verification loop
 
-`pnpm check` is the gate and CI runs it on every pull request. Do not run it after every edit: most of
-its wall clock is `cli-gates`, which cold-starts `check-registry.mjs` and installs real consumers into
-temporary projects. Choose the layer that can still fail:
+The library is in rapid iteration and verification is **one pass**. `pnpm check` is `pnpm verify`:
+it typechecks the shipped source, lints it, and runs one Chromium pass over `tests/smoke/**` in about
+17 seconds. CI runs the same command in one job.
 
-| Layer   | Command                                                           | When                                                                                                          |
-| ------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Static  | `pnpm check:static`                                               | After editing source, metadata or docs, before staging anything                                               |
-| Scoped  | `pnpm test:local tests/components/<id>.test.tsx`                  | While iterating on one component                                                                              |
-| Shared  | `pnpm exec vitest run <file>` for each `grep -rl <id> tests/` hit | Once, when the component's own suite is green, to catch shared-gate assumptions                               |
-| Gates   | `pnpm test:gate`                                                  | Only when the change touches contracts, presets, metadata, MDX templates or the gate scripts                  |
-| Full    | `pnpm test`                                                       | Once per change set, in the background, while the pull request description is written                         |
-| Browser | `pnpm exec playwright test tests/e2e/<id>.spec.ts`                | When a component's motion changed; CI's `browser` job uploads the same run as the `browser-evidence` artifact |
+Run it once when the change is complete, fix what it names, and stop. Do not re-run to nurse an
+assertion: delete the assertion or fix the component. The convention is [docs/testing.md](docs/testing.md).
 
-[`.github/workflows/check.yml`](.github/workflows/check.yml) runs the gate on `ubuntu-latest`. It fans
-the commands out into parallel jobs — typecheck, lint, parity, registry check, runtime tests and one
-job per `cli-gates` file — plus `plan`, which checks the issue a pull request closes and its `Blocked by`
-references, and `branch-policy`, which checks the head branch name. It aggregates them into a single
-`check` job. Only `check` is a required status on `main`; it fails when any fan-out job fails, is
-cancelled or is skipped.
+| Layer  | Command             | When                                                       |
+| ------ | ------------------- | ---------------------------------------------------------- |
+| Gate   | `pnpm check`        | Once, when the change is complete                          |
+| Scoped | `pnpm test:smoke`   | While iterating, when only the browser lane is interesting |
+| Audits | `pnpm check:static` | Before a release, never before a commit                    |
 
-A separate `browser` job produces evidence instead of a verdict, and is deliberately not a dependency of
-`check`: a `push` run skips it, a diff that names no component with a `tests/e2e/<id>.spec.ts` skips its
-install and its build, and a red engine run reports on its own check without blocking the merge. When it
-does run it builds the site once, replays only the specs of the components the pull request touched
-(`registry/cadence/<id>/**`, `content/components/<id>.mdx`, `components/site/previews/<id>.tsx`) and
-uploads `browser-evidence` for seven days: one screenshot per test in every mode the suite exercised,
-`playwright-report/` with the traces of retried tests, and the batch proof sheets under `.cache/`. Link
-that artifact in the pull request; do not describe screenshots from your own ignored `.cache/`.
+[`.github/workflows/check.yml`](.github/workflows/check.yml) has one `verify` job plus `branch-policy`
+(the head branch name) and aggregates them into a single `check` job. Only `check` is a required status on
+`main`; it fails when either job fails, is cancelled or is skipped.
 
-Rules that came out of timing two migration sessions on this repository:
+The contract suite — component tests, the browser `runtime` pilots, the Playwright route specs, the
+eight-file gate matrix and their fixtures — was **deleted**, not archived in-tree
+([ADR-030](docs/adr.md#adr-030--tests-are-a-browser-smoke-lane-and-the-contract-suite-is-deleted)). The
+payload build, static matrix, runtime, gate and browser-evidence jobs went with it. If you need one of them
+back, restore the file and the job from Git history in the same commit and say why in the pull request.
 
-- **Locate a red full run in 30 seconds.** Read the first failing stack's file path, not the summary
-  line. Run that one file with `pnpm exec vitest run <file>`. If it passes, the full-run failure was
-  host or sandbox noise: record it in [the quarantine list](docs/testing-quarantine.md) and stop
-  re-running neighbours. If it fails, fix that file. Re-running a long suite because its name looks
-  related is the most expensive way to learn nothing.
-- One full run per change set, not one before and one after the last fix. Quote the counts that run
-  produced, and list the assertions repaired afterwards as repaired-but-not-covered-by-that-count. A
-  second full run only to refresh a number is the largest avoidable cost in a migration task.
-- `vitest --changed` is local feedback, never a merge gate: it cannot see the cross-file assumptions
-  the gate suites assert.
-- Long-tail suites are not a local loop. `tests/lib/doc-template.test.tsx` alone takes minutes because
-  it installs real consumers; run it when you changed what it installs, not to confirm a colour owner.
-- Gate fixtures must stay declarative. Never use a live registry component as a "static" sample in a
-  fixture: when that component migrates, unrelated suites turn red and the migration is forced to edit
-  someone else's test. Add the shape you need under `tests/fixtures/` instead.
+A new component needs no test file. If it is a primitive others build on, add one line to
+`tests/smoke/interactions.test.tsx`; if it composes covered primitives, add nothing.
 
-Known or currently unexplained failures in the full run are recorded in
-[the quarantine list](docs/testing-quarantine.md); everything not listed there must pass.
-
-Record five numbers in the pull request description, not a total wall clock: full runs (target 1), longest single wait
-while iterating (target ≤ 6 min), retreats caused by a binding the gate could not certify (target 0),
-new implicit gate rules (target 0; each one becomes an evidence recipe), and pre-commit gate time
-(target ≤ 5 min). Total wall clock mostly describes the host; these five describe whether the loop
-actually changed.
 
 ## Style
 

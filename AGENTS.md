@@ -18,10 +18,34 @@ The current runtime,
 registry metadata, MDX and test helpers remain the compatibility surface until migrated together; this design
 update does not make v2 complete or make planned recipes and public helpers installable.
 
+## Development mode: rapid iteration (2026-11)
+
+The project is in rapid iteration. A component has to work; it is not required to hold a stable
+appearance, a motion contract or a measured budget. [docs/testing.md](docs/testing.md) is the
+convention; [docs/testing-feasibility.md](docs/testing-feasibility.md) is the analysis behind it.
+This section overrides the verification requirements below for as long as the period lasts.
+
+- **Verification is one pass.** `pnpm check` == `pnpm verify` == `typecheck:src` + `lint` + `test:smoke`,
+  and it is one Chromium run over `tests/smoke/**`. Run it once when the change is complete, fix what it
+  names, stop. Do not loop runs to nurse an assertion.
+- **Tests are smoke, not contracts.** A changed or new component needs to render and perform its primary
+  interaction in a browser. Per-property motion ownership, per-mode branches, budget evidence, payload
+  audits and screenshots are not required and are no longer gated.
+- **Migration cost is not a constraint.** Test files, fixtures, helpers, gates, budgets and scripts that no
+  longer serve the current component are deleted outright rather than ported. Git history is the archive;
+  there is no deprecation window and no parity debt to repay. The 90 000-line contract suite is already gone
+  ([ADR-030](docs/adr.md#adr-030--tests-are-a-browser-smoke-lane-and-the-contract-suite-is-deleted)).
+- **Vitest browser mode is the only runtime for new tests.** Do not add jsdom tests or new stubs for
+  layout, `PointerEvent`, `getComputedStyle` or observer APIs; the existing ones are legacy.
+- **Suspended is not passed.** The ADR-023/ADR-026 budgets, registry/install/parity audits, the motion
+  contract and the docs template are not run by the gate. A green `pnpm check` says nothing about them
+  and must never be quoted as acceptance.
+
 ## Motion v2 priorities (ADR-023) and budgets (ADR-026)
 
 The functional migration is complete; [ADR-026](docs/adr.md#adr-026--v2-performance-budgets-what-is-gated-what-is-monitored-what-is-retired)
-now decides the budgets on the S02-A cost matrix. Four hard gates run in `pnpm check` — own compiled
+now decides the budgets on the S02-A cost matrix. Four hard gates **were** gated in the pre-iteration
+`pnpm check` — own compiled
 code ≤ 8 KB per id, the per-id install addition ratchet, the Motion runtime union ≤ 48 KB, and CLS
 < 0.02 — while page total, route remainder and the desktop frame proxies are monitored and accepted
 only in F03. The tier source ladder is retired and its per-item figure is still reported.
@@ -63,11 +87,12 @@ themselves are [ADR-026](docs/adr.md#adr-026--v2-performance-budgets-what-is-gat
 
 ## Read the design record first
 
-The `docs/` directory contains current concepts, contracts and future work for contributors, not site content. Start at [docs/README.md](docs/README.md). Completed work belongs in Git history, and the live plan, its dependencies and the handoff for an open task belong in its issue; generated reports go to `.cache/`, and executable regression inputs go to `tests/fixtures/`.
+The `docs/` directory contains current concepts, contracts and future work for contributors, not site content. Start at [docs/README.md](docs/README.md). Completed work belongs in Git history, and the live plan, its dependencies and the handoff for an open task belong in its issue; generated reports go to `.cache/`; there is no regression-fixture directory any more (it went with the contract suite, ADR-030).
 
 | Document                                                                                   | Read it before                                                                                                                                                                    |
 | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [docs/onboarding.md](docs/onboarding.md)                                                   | Setting up the checkout, claiming an issue, or opening a first pull request.                                                                                                      |
+| [docs/testing.md](docs/testing.md)                                                         | Running any test, adding a test, changing CI, or deciding whether a claim is verified. One pass, browser mode, smoke only; the old suite is deleted.                              |
 | [docs/parity-plan.md](docs/parity-plan.md)                                                 | Adding a component, choosing compatibility metadata/a batch, or selecting future work.                                                                                            |
 | [docs/overall-design.md](docs/overall-design.md)                                           | Changing the repo layout, registry model, install paths, theming, component API, or build pipeline.                                                                               |
 | [docs/animation-system.md](docs/animation-system.md)                                       | Writing or editing any animation: tokens, recipes, Base UI popup integration, reduced-motion strategy, performance budgets, motion tests.                                         |
@@ -87,9 +112,9 @@ Supporting material outside `docs/`:
 The schedule is the [issue tracker](https://github.com/Linruoxin-Sy/cadence-ui/issues?q=is%3Aissue%20label%3Amotion-v2),
 not a file in this repository. A task is claimed by assigning yourself and swapping `status:ready` for
 `status:claimed`; it is delivered by one pull request per issue with exactly one `Closes #<n>` in the body; the
-merge closes the issue. `scripts/plan/check.mjs` fails the `plan` job when the link, the `task` label, the
-claimed/in-review status, or a still-open `Blocked by` reference does not hold, and
-`.github/workflows/issue-status.yml` writes the status label from the pull request's events. No board, queue or
+merge closes the issue. The `plan` job that enforced the link, the `task` label and the claimed/in-review
+status was removed for the iteration period (ADR-030); `.github/workflows/issue-status.yml` still writes the
+status label from the pull request's events. No board, queue or
 rolling handoff file carries state: a second contributor reads the same issue, and the ignored `.workbuddy/`
 and `.cache/` directories are scratch space, not a plan. First change: [docs/onboarding.md](docs/onboarding.md).
 
@@ -131,7 +156,7 @@ These follow from the documents above; the documents are authoritative if they d
 - **Intra-registry dependencies are namespaced.** Use `@cadence/<id>` in `registryDependencies`; a bare name resolves against the default shadcn registry and installs the wrong file.
 - **Docs are data.** `content/components/<id>.mdx` frontmatter must match `registry.json` (title, description, deps, registryDeps, motion, motionCoverage, motionProfile, intensity, complexity, since, tier); the build fails when docs or metadata are missing. Installed coverage records every reached integration owner per exact recipe/form; the internal six-capability target and legacy marker remain separate. Authored profiles describe extent/travel/coordination, never runtime parameters or animation permission.
 - **Docs have a fixed section order, not a fixed section count.** `## Installation` then `## Usage` open every body; everything after them is a flat `##` — one section per example, no `## Examples` wrapper (only `## API` may group props under `### \`Part\``). Order and membership come from §2 of [docs/documentation-site-and-distribution.md](docs/documentation-site-and-distribution.md); how many examples you write is yours. `scripts/new-item.mjs` scaffolds this order.
-- **Docs code blocks are the `code-block` item.** `components/site/mdx.tsx` maps `pre` to `components/site/code-fence.tsx`, which highlights at build time; never hand-roll a `<pre>` in site chrome, and add a new fenced language to `code-highlight/highlight.tsx` (`tests/site/fence.test.tsx` fails otherwise).
+- **Docs code blocks are the `code-block` item.** `components/site/mdx.tsx` maps `pre` to `components/site/code-fence.tsx`, which highlights at build time; never hand-roll a `<pre>` in site chrome, and add a new fenced language to `code-highlight/highlight.tsx` (nothing checks it now; verify by rendering a new language).
 
 ## Motion conformance check
 
@@ -164,15 +189,12 @@ accurate while implementing the target; a passing legacy check alone does not es
    width/height through `geometry.resize` (clamped, instant under `reduced`/`none`). Applicable colour,
    border and shadow feedback must use scoped properties and the v2 mode contract when migrated. Capabilities
    do not permit two engines to own the same property. Numerical budgets follow ADR-026.
-6. **Tests prove the modes.** Every animated `tests/components/<id>.test.tsx` must execute the shared
-   `expectMotionContract(mode)` after rendering/exercising the actual parts in full, reduced and none.
-   The mandatory Vitest reporter counts successful runtime calls, never imports, dead calls or skipped
-   tests; `registry:check` requires the test file. Keep meaningful interactions and engine/native WAAPI
-   behavior assertions. Shared colour/loop adoption requires its executed policy evidence; matching caller
-   CSS or a yielded connection cannot certify it. Legacy component assertions retain Spinner's reduced-mode
-   rotation exception only while its migration state is explicitly legacy; the overall v2 marker stays gated.
-   A component with no implemented animated capability needs no helper/provider solely for its tier label.
-   Adding an animated capability requires mode evidence. Unit adoption does not prove browser first paint,
+6. **Tests prove the mode by looking, not by asserting.** The motion-contract helper and its reporter are
+   deleted ([ADR-030](docs/adr.md#adr-030--tests-are-a-browser-smoke-lane-and-the-contract-suite-is-deleted)):
+   no per-component file, no `expectMotionContract`, no executed-policy evidence, and `registry:check` no
+   longer requires a suite. A new primitive gets one line in `tests/smoke/interactions.test.tsx`; an animated
+   change is checked by rendering full/reduced/none on the docs page and describing what you saw.
+   Unit adoption does not prove browser first paint,
    per-frame cancellation, v2 colour/loop guarantees or the cross-library live audit.
 
 This applies to a new component and to any component you touch — do not copy an existing component's
@@ -219,9 +241,9 @@ reaching for `npx`.
 4. Write `content/components/<id>.mdx` with matching frontmatter: tier-specific membership and order from documentation-site-and-distribution §2,
    including responsiveness/performance at every tier and input data ownership; no fixed heading count.
 5. Add `components/site/previews/<id>.tsx`; the scaffold creates `app/(site)/components/<id>/page.tsx` with its single preview import. Keep that generated entry in sync with `scripts/component-routes.mjs`.
-6. Add `tests/components/<id>.test.tsx`: render, `data-slot`, keyboard path, `reduced` and `none` modes.
-7. Run the [motion conformance check](#motion-conformance-check) above and fix every failed item.
-8. Rebuild payloads, run `pnpm check`, and paste dual-theme screenshots in the PR.
+6. Add one line to `tests/smoke/interactions.test.tsx` only if the component is a new primitive.
+7. Run the [motion conformance check](#motion-conformance-check) above only for a component that animates.
+8. Run `pnpm check` once, and describe the full/reduced/none behaviour you observed in the PR.
 
 ## shadcn tooling boundary
 

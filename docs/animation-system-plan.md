@@ -1,5 +1,10 @@
 # Animation system implementation plan
 
+> **Verification note (2026-11-30).** The per-component suites and the motion evidence this plan
+> depends on were deleted with the contract suite
+> ([ADR-030](adr.md#adr-030--tests-are-a-browser-smoke-lane-and-the-contract-suite-is-deleted)). Treat it as a
+> design record, not a checklist backed by gates. See [testing.md](testing.md).
+
 This page holds the contract the migration is judged by. The execution plan — what is left, in what
 order, with which dependencies and acceptance — lives in the [issue tracker](https://github.com/Linruoxin-Sy/cadence-ui/issues?q=is%3Aissue%20label%3Amotion-v2),
 one epic per phase, each listing child issues:

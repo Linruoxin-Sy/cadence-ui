@@ -14,8 +14,11 @@ frame proxies and the device criterion: it names no exception, keeps both breach
 the device requirement unmeasured and unwaived.
 [ADR-029](#adr-029--the-two-frame-proxies-inside-their-limits-a-recorded-sweep-not-an-acceptance) records the
 sweep that puts both frame proxies inside their limits and ends that breach state; the device criterion stays
-unmeasured, so performance acceptance is still not granted. Earlier ADR text remains
-historical; conflicting numerical budget/performance-stage requirements do not gate migration.
+unmeasured, so performance acceptance is still not granted.
+[ADR-030](#adr-030--tests-are-a-browser-smoke-lane-and-the-contract-suite-is-deleted) is current authority for
+what verification runs: one browser smoke lane, no contract suite, budgets suspended rather than met.
+Earlier ADR text remains historical; conflicting numerical budget/performance-stage requirements do not gate
+migration.
 
 ## ADR-001 · Distribute registry-first
 
@@ -898,3 +901,52 @@ which is the only thing now standing between this record and acceptance.
 - **Not a device result.** Nothing here says how a phone would behave.
 - **Not a licence.** These are the values at `57f27065` on this host, which is what ADR-028 meant by "the
   accepted values for this composition at `c9e24430`" moving to a new commit.
+
+## ADR-030 · Tests are a browser smoke lane, and the contract suite is deleted
+
+Accepted 2026-11-30. [docs/testing.md](testing.md) is the convention; [testing-feasibility.md](testing-feasibility.md)
+is the measurement record.
+
+### Context
+
+Verification had become the dominant cost of a component change. The catalogue carried 438 test files,
+~90 000 lines and 1 494 cases across four runtimes — jsdom compatibility, an esbuild+browser `runtime`
+pilot harness, a Playwright route suite and eight subprocess gate files — and CI fanned them into eight
+jobs behind a shared payload artifact. `vitest.config.ts` had raised the global per-test ceiling to 240 s
+because one component's first v2 action paid a cold full-library audit, measured at 90–93 s.
+
+The suite was also not telling the truth. On the reference host `pnpm typecheck` failed with five errors in
+component tests and `pnpm lint` with nineteen diagnostics, and `docs/testing-quarantine.md` already existed
+to explain away environmental failures. A gate that is slow and red does not buy correctness; it buys the
+habit of ignoring it.
+
+### Decision
+
+- **One pass.** `pnpm check` is `pnpm verify`: typecheck of shipped source, lint of shipped source, and a
+  single Chromium pass over `tests/smoke/**`. Measured at ~17 s; the browser pass is ~3 s for 70 checks.
+- **Vitest browser mode is the only runtime.** The jsdom setup, its stubs and the execution-instrumentation
+  plugin are deleted. The lane imports `app/globals.css` because a control's box comes from its utilities.
+- **The contract suite is deleted, not archived in-tree.** Component tests, the runtime pilots, the
+  Playwright specs, the gate files, their fixtures and the per-component test requirement in
+  `scripts/check-registry.mjs` are gone. Git history is the archive.
+- **CI is one `verify` job** plus `branch-policy`. The `plan` job (pull request must close a ready issue)
+  is removed for the iteration period; the payload build, static matrix, runtime, gate matrix and browser
+  evidence jobs are removed with the suites they ran.
+- **Budgets are suspended, not met.** ADR-026's gates, the parity/registry/install audits, the motion
+  contract and the docs template are not run. A green `pnpm check` says nothing about them.
+
+### Consequences
+
+A component change now costs seconds instead of an hour, and the result is reproducible locally with the
+command CI runs. The price is real: animation regressions, budget breaches, payload staleness, docs-template
+drift and a11y regressions have no automatic detector. Motion must be judged by looking at the three modes;
+distribution must be checked with `pnpm registry:build && pnpm check:static` before a release.
+
+### What this does not claim
+
+- **Not acceptance.** ADR-026's verdict and `performance-acceptance.md` are untouched; suspension is not a
+  pass and no historical limit is met by this decision.
+- **Not permanent.** When the component API stabilises, the budgets return as a release-only lane first,
+  then per-property motion coverage, then the distribution audits — in that order.
+- **Not a reduction of required effects.** No runtime effect was removed to fit a budget; the budgets simply
+  stopped being measured every change.
