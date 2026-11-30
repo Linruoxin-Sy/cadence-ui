@@ -11,7 +11,7 @@ Closes #
 ## Branch
 
 - [ ] The branch uses one of `feature/`, `bugfix/`, `hotfix/`, `release/`, `chore/`, `docs/` or
-  `refactor/`, as defined in [CONTRIBUTING.md](CONTRIBUTING.md#branch-and-merge-policy).
+  `refactor/`, as defined in [CONTRIBUTING.md](../CONTRIBUTING.md#branch-and-merge-policy).
 
 ## Motion contract review
 
@@ -21,9 +21,9 @@ Answer these for every action row you add or change, before writing source:
 - **Owner:** which execution instance owns it (`local`, `inherited`, `composed`, `native`)?
 - **Relationship:** is that local or cross-instance, and does the contract say so?
 
-`node scripts/motion-probe.mjs --id <id>` prints the plan the gates will derive; a `(no plan)` on a
-non-native binding means the host is unresolved. See
-[docs/motion/evidence-recipes.md](docs/motion/evidence-recipes.md) when a record will not join.
+The contract in `docs/motion/components/<id>.md` must name the same owner and binding; if the host is
+unresolved, fix the contract before writing source. See
+[docs/motion/README.md](../docs/motion/README.md) for the required structure.
 
 ## Verification
 
