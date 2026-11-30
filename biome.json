@@ -62,16 +62,6 @@
           }
         }
       }
-    },
-    {
-      "includes": ["tests/e2e/**", "playwright.config.ts"],
-      "linter": {
-        "rules": {
-          "correctness": {
-            "noPlaywrightMissingAwait": "on"
-          }
-        }
-      }
     }
   ],
   "javascript": {

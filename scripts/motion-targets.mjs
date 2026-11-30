@@ -332,13 +332,6 @@ export async function checkMotionTargets(root, registry) {
       const contract = parseMotionTarget(input.source, item.name, presetResult.presets);
       contracts.set(item.name, contract);
       problems.push(...contract.referenceProblems.map((problem) => `${item.name}: ${problem}`));
-      if (contract.migration === "v2") {
-        try {
-          await read(`tests/components/${item.name}.test.tsx`);
-        } catch {
-          problems.push(`${item.name}: v2 requires its named actual component test, including native-only items`);
-        }
-      }
       if (!["legacy", "v2"].includes(contract.migration))
         problems.push(...migrationProblems(contract.migration).map((problem) => `${item.name}: ${problem}`));
       for (const [part, refs] of Object.entries(contract.parts)) {

@@ -1,0 +1,10 @@
+/**
+ * The smoke lane renders real utilities, so the page needs the real stylesheet.
+ *
+ * Without it a switch's box does not exist: `w-8 h-4` *is* the geometry, and an
+ * element with no box is not clickable. That is the single most important reason
+ * this lane is a browser and not jsdom: jsdom would have needed a stub for every
+ * one of those measurements, and the stub would have agreed with whatever the
+ * test wanted to believe.
+ */
+@import "../../app/globals.css";

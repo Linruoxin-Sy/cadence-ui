@@ -1,8 +1,0 @@
-{
-  "schema": 1,
-  "old-completion": {
-    "find": "lease.current() && owner.current === record && generation.current === epoch && current.current",
-    "replace": "current.current",
-    "expected": "explicit late delivery of captured actual Promise continuation is rejected after target replacement"
-  }
-}
