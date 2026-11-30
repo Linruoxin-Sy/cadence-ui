@@ -7,7 +7,6 @@ intensity: subtle
 motionProfile: {"scope":"local","travel":"none","coordination":"independent","reason":"One group entrance, per-slot state paint and changed-character replacements keep the single native input and its caret untouched."}
 motionCoverage: {"schema":1,"effects":{"data.transition/one-shot":[{"relationship":"default","owner":"input-otp","reason":"Input OTP owns one opacity entrance on a later-inserted slot group; hidden, inert and unusable groups keep native paint."}],"state.color/css-transition":[{"relationship":"default","owner":"input-otp","reason":"Each slot owns its own border, background and character foreground; invalid state, DOM focus-within and unverified palettes settle that paint immediately."}],"text.change/changed-runs":[{"relationship":"default","owner":"input-otp","reason":"Only the character whose code position changed is replaced inside its fixed box; the real input keeps caret, selection, composition and paste."}]}}
 complexity: M
-tier: T1
 since: 0.3.0
 deps: ["input-otp", "lucide-react", "motion"]
 registryDeps: ["@cadence/cadence-motion", "@cadence/cadence-provider", "@cadence/cadence-text", "@cadence/cadence-utils"]
@@ -464,8 +463,7 @@ before shrinking the slots below 32px.
 One changed-run writer per visible slot, opacity only, plus one scoped colour owner on
 the slot itself; a group owns a single insertion opacity. No per-keystroke layout read:
 the caret position comes from the input, not from measurement, and an unchanged code
-creates no new revision. Numeric source budgets remain advisory under ADR-023 and are
-not a performance pass.
+creates no new revision.
 
 ## Notes for AI
 

@@ -7,7 +7,6 @@ intensity: medium
 motionProfile: {"scope": "collection", "travel": "compact", "coordination": "group", "reason": "One group entrance and measured strip coordinate shared or local selection, retained item reflow, primitive changed runs and independent press feedback."}
 motionCoverage: {"schema": 1, "effects": {"data.transition/one-shot": [{"relationship": "default", "owner": "toggle-group", "reason": "Toggle Group integrates this form at its root, committed item, selected decoration or owned primitive label."}], "layout.shared/selection": [{"relationship": "default", "owner": "toggle-group", "reason": "Toggle Group integrates this form at its root, committed item, selected decoration or owned primitive label."}], "state.morph/one-shot": [{"relationship": "default", "owner": "toggle-group", "reason": "Toggle Group integrates this form at its root, committed item, selected decoration or owned primitive label."}], "feedback.press/one-shot": [{"relationship": "default", "owner": "toggle-group", "reason": "Toggle Group integrates this form at its root, committed item, selected decoration or owned primitive label."}], "geometry.resize/measured": [{"relationship": "default", "owner": "toggle-group", "reason": "Toggle Group integrates this form at its root, committed item, selected decoration or owned primitive label."}], "layout.move/one-shot": [{"relationship": "default", "owner": "toggle-group", "reason": "Toggle Group integrates this form at its root, committed item, selected decoration or owned primitive label."}], "state.color/css-transition": [{"relationship": "default", "owner": "toggle-group", "reason": "Toggle Group integrates this form at its root, committed item, selected decoration or owned primitive label."}], "text.change/changed-runs": [{"relationship": "default", "owner": "toggle-group", "reason": "Toggle Group integrates this form at its root, committed item, selected decoration or owned primitive label."}]}}
 complexity: M
-tier: T3
 since: 0.3.0
 deps: ["@base-ui/react", "class-variance-authority", "motion"]
 registryDeps: ["@cadence/cadence-motion", "@cadence/cadence-provider", "@cadence/cadence-utils", "@cadence/toggle", "@cadence/cadence-selection"]
@@ -565,8 +564,7 @@ only after commit, with one ResizeObserver for the group/selected target and
 bounded environment invalidation. Changed-text paint uses the shared finite-work
 transaction, preserving one current accessible/copyable value. Rich or unsupported
 layouts retain native exact content. No timers, per-glyph observers or render-time
-layout reads. Performance governance is deferred under ADR-023; historical budget
-exceedances and unmeasured device performance remain unresolved.
+layout reads.
 
 ## Notes for AI
 

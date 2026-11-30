@@ -509,14 +509,12 @@ Alerts fill their parent and reserve separate columns for icon, text and optiona
 action labels short or adapt the composition for narrow containers; the caller owns long-content
 wrapping.
 
-T0 is a compatibility/documentation tier. Alert uses the shared motion runtime and bounded
-known-slot work. Passive wrapping and unsupported geometry settle natively; required content and
+Alert uses the shared motion runtime and bounded known-slot work. Passive wrapping and unsupported geometry settle natively; required content and
 action focus rings remain visible. The initial SSR/no-JS message is visible; hydrated handlers
 require JavaScript. The demo uses Courier New with normal font features to expose the supported
 text path; consumers keep their existing typography and native fallback for unknown features.
 
-The historical 4 KiB gzip own-source reference and component/page/runtime/FPS/CLS budgets are
-advisory during functional migration under ADR-023. This migration makes no performance acceptance
+This migration makes no performance acceptance
 claim; separate performance governance remains pending.
 
 ## Notes for AI

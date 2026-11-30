@@ -650,9 +650,7 @@ The root and trigger are unstyled; use caller classes or compose Button for visu
 
 ## Performance
 
-T3 budget: 12 KB gzip. One ResizeObserver per mounted content panel, disconnected on unmount.
-Closed content unmounts by default. Initially open server content uses natural height before hydration.
-No timers or render-time measurements drive animation.
+One ResizeObserver per mounted content panel, disconnected on unmount. Closed content unmounts by default. Initially open server content uses natural height before hydration. No timers or render-time measurements drive animation.
 
 ## Notes for AI
 

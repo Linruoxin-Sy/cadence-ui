@@ -707,10 +707,8 @@ long lists. Passive reflow uses current native selected paint until the next saf
 
 ## Performance
 
-T3 source budget: 12 KB gzip. Only bounded registered triggers and the active natural panel are measured; bounded style ancestry
-checks avoid guessing transformed coordinates. Resize/mutation observations invalidate passive work.
-The marker has one writer at a time: selection or the coordinated strip projection. Panel opacity and translation share one finite scalar phase. Numerical budgets remain advisory/deferred under ADR-023; this migration does not certify performance.
-The native selected background/underline remains readable in SSR without JavaScript. The aggregate
+Only bounded registered triggers and the active natural panel are measured; bounded style ancestry
+checks avoid guessing transformed coordinates. Resize/mutation observations invalidate passive work. The marker has one writer at a time: selection or the coordinated strip projection. Panel opacity and translation share one finite scalar phase. The native selected background/underline remains readable in SSR without JavaScript. The aggregate
 50-visual transaction limit includes marker and content participants, with immediate fallback.
 
 ## Notes for AI

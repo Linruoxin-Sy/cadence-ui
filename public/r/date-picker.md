@@ -813,7 +813,7 @@ components. A custom render must retain a focusable button and the supplied prop
 
 Authored intensity is **medium**: Installed Button, Popover and Calendar own the trigger size and paint, the panel presence and size, and the month-grid and day paint; this block composes them and swaps the formatted label natively.
 
-T2 describes existing control motion. No date label animation, layout tween,
+No date label animation, layout tween,
 selection-keyed remount, new recipe or runtime is added. Every declared form
 below belongs to the dependency that renders the physical host; the block
 declares inherited ownership rather than a second writer. The trigger declares no

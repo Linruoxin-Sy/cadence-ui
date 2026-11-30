@@ -466,7 +466,6 @@ export function SourceExample() {
   );
 }
 
-
 export function FoldingExample() {
   return (
     <div className="grid gap-4">
@@ -889,7 +888,6 @@ export function SourceExample() {
   );
 }
 
-
 export function ContentTabsExample() {
   return (
     <CodeBlock defaultTab="pnpm" language="bash">
@@ -907,7 +905,6 @@ export function ContentTabsExample() {
     </CodeBlock>
   );
 }
-
 
 export function WithoutMotionExample() {
   return (

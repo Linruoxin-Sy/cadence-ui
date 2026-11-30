@@ -7,7 +7,6 @@ export interface DocFrontmatter {
   title: string;
   description: string;
   category?: string;
-  tier?: "T0" | "T1" | "T2" | "T3" | "T4" | "T5";
   motion?: (string | { recipe: string; form: string })[];
   intensity?: "subtle" | "medium" | "expressive";
   motionProfile?: {

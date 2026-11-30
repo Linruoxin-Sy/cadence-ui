@@ -604,18 +604,12 @@ floating disclosure list avoids moving the article when opened.
 
 Automatic tracking uses passive window scroll events,
 resize events, and a ResizeObserver, with cleanup on unmount. It reads heading positions in those callbacks,
-updates state only when the active id changes, and selects the final heading at the page bottom.
-It tracks headings present when mounted; remount after dynamically replacing the document or pass new items.
-The server renders the first entry as current; hydration corrects it for a deep link or restored scroll position.
-Before measurement, a static border marks the current link, including without JavaScript. The first
-measured position is immediate. The indicator remains mounted through selection and mode changes.
-The indicator's two edge values animate; the list's layout does not interpolate. Section navigation
-measures its destination once on activation, then writes native offsets without per-frame layout reads.
-A ResizeObserver tracks
+updates state only when the active id changes, and selects the final heading at the page bottom. It tracks headings present when mounted; remount after dynamically replacing the document or pass new items. The server renders the first entry as current; hydration corrects it for a deep link or restored scroll position. Before measurement, a static border marks the current link, including without JavaScript. The first
+measured position is immediate. The indicator remains mounted through selection and mode changes. The indicator's two edge values animate; the list's layout does not interpolate. Section navigation
+measures its destination once on activation, then writes native offsets without per-frame layout reads. A ResizeObserver tracks
 wrapped labels, font changes, and a mobile disclosure becoming visible. Motion and the shared
 Cadence provider/runtime are installed dependencies; a provider is optional and system reduced
-motion is respected standalone. The T3 source budget is 12 KB gzip; dependency and page budgets
-are measured separately.
+motion is respected standalone.
 
 ## Notes for AI
 

@@ -1090,7 +1090,7 @@ The list scrolls independently so the search input stays reachable on short scre
 ## Performance
 
 Filtering and list height changes are instant. No layout animation, row stagger, or application
-request orchestration is added. T2 source budget: 10 KB gzip; cmdk is a declared dependency.
+request orchestration is added.
 
 ## Notes for AI
 

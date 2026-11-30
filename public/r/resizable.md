@@ -711,8 +711,8 @@ dragging keeps the freshly measured offsets instead of reading layout again.
 Keep expensive persistence work in `onLayoutChanged`, not every live update. Percentage defaults
 can shift slightly during SSR hydration; provide stable ids and consistent initial layout. Static
 panel text and the initial draft render without JavaScript; pointer/keyboard resizing and public
-refs require hydration. The tier's gzip figure excludes the declared third-party dependency and
-remains an advisory reference under ADR-023, not a functional limit or total bundle claim.
+refs require hydration. The per-item source figure excludes the declared third-party dependency and is
+not a total bundle claim.
 
 ## Notes for AI
 

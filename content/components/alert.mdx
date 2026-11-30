@@ -7,7 +7,6 @@ intensity: medium
 motionProfile: {"scope":"surface","travel":"compact","coordination":"group","reason":"One live alert surface coordinates opacity, readable height, changed message text, quantity reels and keyed decorative icon replacement; composed actions keep native ownership."}
 motionCoverage: {"schema":1,"effects":{"enter.pop/one-shot":[{"relationship":"default","owner":"alert","reason":"Alert integrates its stable root, named readouts and bounded inert icon visual; arbitrary rich content and action controls retain their native owners."}],"exit.fade/one-shot":[{"relationship":"default","owner":"alert","reason":"Alert integrates its stable root, named readouts and bounded inert icon visual; arbitrary rich content and action controls retain their native owners."}],"state.color/css-transition":[{"relationship":"default","owner":"alert","reason":"Alert integrates its stable root, named readouts and bounded inert icon visual; arbitrary rich content and action controls retain their native owners."}],"geometry.resize/measured":[{"relationship":"default","owner":"alert","reason":"Alert integrates its stable root, named readouts and bounded inert icon visual; arbitrary rich content and action controls retain their native owners."}],"text.change/changed-runs":[{"relationship":"default","owner":"alert","reason":"Alert integrates its stable root, named readouts and bounded inert icon visual; arbitrary rich content and action controls retain their native owners."}],"number.roll/reels":[{"relationship":"default","owner":"alert","reason":"Alert integrates its stable root, named readouts and bounded inert icon visual; arbitrary rich content and action controls retain their native owners."}],"data.transition/one-shot":[{"relationship":"default","owner":"alert","reason":"Alert integrates its stable root, named readouts and bounded inert icon visual; arbitrary rich content and action controls retain their native owners."}]}}
 complexity: S
-tier: T0
 since: 0.2.0
 deps: ["class-variance-authority","motion"]
 registryDeps: ["@cadence/cadence-motion","@cadence/cadence-utils","@cadence/cadence-provider","@cadence/cadence-geometry","@cadence/cadence-text","@cadence/cadence-number","@cadence/cadence-surface-presence"]
@@ -287,14 +286,12 @@ Alerts fill their parent and reserve separate columns for icon, text and optiona
 action labels short or adapt the composition for narrow containers; the caller owns long-content
 wrapping.
 
-T0 is a compatibility/documentation tier. Alert uses the shared motion runtime and bounded
-known-slot work. Passive wrapping and unsupported geometry settle natively; required content and
+Alert uses the shared motion runtime and bounded known-slot work. Passive wrapping and unsupported geometry settle natively; required content and
 action focus rings remain visible. The initial SSR/no-JS message is visible; hydrated handlers
 require JavaScript. The demo uses Courier New with normal font features to expose the supported
 text path; consumers keep their existing typography and native fallback for unknown features.
 
-The historical 4 KiB gzip own-source reference and component/page/runtime/FPS/CLS budgets are
-advisory during functional migration under ADR-023. This migration makes no performance acceptance
+This migration makes no performance acceptance
 claim; separate performance governance remains pending.
 
 ## Notes for AI

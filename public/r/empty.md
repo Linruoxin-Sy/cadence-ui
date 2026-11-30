@@ -609,8 +609,7 @@ Empty uses the shared client motion runtime and observers after commitment. Init
 SSR/no-JS content stays readable; hydrated state handlers need JavaScript. Height
 animates only when natural, readable and locally owned; fixed/flex/ratio sizing,
 responsive reflow, native editing and unsafe clipping settle immediately. Recovery
-actions remain reachable throughout the transition. The historical T0 4 KiB own-source
-comparison excludes dependencies and is advisory under ADR-023. Runtime/page/device
+actions remain reachable throughout the transition. Runtime/page/device
 performance acceptance remains deferred; functional adoption is not performance acceptance.
 
 ## Notes for AI

@@ -1490,8 +1490,7 @@ of scrolling horizontally, and the popup widens to the chips container.
 - The popup width and height remain Base UI's anchor/available-space owners; Combobox writes no independent
   box, so no measurement transaction competes with the positioner.
 - The filter is synchronous over whatever `items` holds; a remote list is a debounce in the caller, not a
-  behaviour of this component. Tier source budgets are advisory under ADR-023; performance governance is
-  deferred until functional migration completes.
+  behaviour of this component.
 
 ## Notes for AI
 

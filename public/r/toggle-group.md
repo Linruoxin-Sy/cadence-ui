@@ -789,8 +789,7 @@ only after commit, with one ResizeObserver for the group/selected target and
 bounded environment invalidation. Changed-text paint uses the shared finite-work
 transaction, preserving one current accessible/copyable value. Rich or unsupported
 layouts retain native exact content. No timers, per-glyph observers or render-time
-layout reads. Performance governance is deferred under ADR-023; historical budget
-exceedances and unmeasured device performance remain unresolved.
+layout reads.
 
 ## Notes for AI
 

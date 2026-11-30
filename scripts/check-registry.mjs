@@ -4,7 +4,7 @@
  *   - every file listed in registry.json exists and has the canonical target
  *   - every item has a fresh payload with embedded content, docs and its own content hash
  *   - the untracked llms files exist (build output); the full one matches the expanded docs
- *   - UI and block items declare `meta.tier`, `meta.batch`, `meta.upstream`, `meta.motion`, `meta.intensity`
+ *   - UI and block items declare `meta.batch`, `meta.upstream`, `meta.motion`, `meta.intensity`
  *   - the per-item source gzip is reported, not compared
  *   - no component imports a validation library or an alias, and every animated file has a reduced branch
  *   - intra-registry dependencies are namespaced (`@cadence/<id>`) and exist
@@ -92,13 +92,12 @@ async function docFrontmatter(name) {
   }
 }
 
-const TIERS = ["T0", "T1", "T2", "T3", "T4", "T5"];
 const NAMESPACE = "@cadence/";
 const VALIDATION_DEPS = ["zod", "react-hook-form", "@hookform/resolvers", "yup", "valibot", "joi", "superstruct"];
 const VALIDATION_IMPORT =
   /from\s+["'](zod|react-hook-form|@hookform\/resolvers|yup|valibot|joi|superstruct)(\/[^"']*)?["']/;
 /**
- * Real animation code, not the word "motion" in a comment: a T0 component is
+ * Real animation code, not the word "motion" in a comment: a static component is
  * allowed to explain why it stays still. Matches the Motion entry points, the
  * animated JSX elements, and the imperative `animate()` helper.
  */
@@ -116,7 +115,7 @@ const exists = async (file) => {
 
 const expectedTarget = (file) => `@components/cadence/${file.slice("registry/cadence/".length)}`;
 const isComponent = (item) => item.type === "registry:ui" || item.type === "registry:block";
-/** @type {{id: string, tier: string, gzip: number}[]} */
+/** @type {{id: string, gzip: number}[]} */
 const sourceBytes = [];
 
 for (const item of registry.items) {
@@ -167,21 +166,15 @@ for (const item of registry.items) {
   }
 
   if (isComponent(item)) {
-    const tier = item.meta?.tier;
-    if (!TIERS.includes(tier)) {
-      problems.push(`${item.name}: meta.tier must be one of ${TIERS.join(", ")}`);
-    }
-    if (isComponent(item)) {
-      if (!Array.isArray(item.meta?.motion)) problems.push(`${item.name}: meta.motion must be an array`);
-      if (!item.meta?.intensity) problems.push(`${item.name}: missing meta.intensity`);
+    if (!Array.isArray(item.meta?.motion)) problems.push(`${item.name}: meta.motion must be an array`);
+    if (!item.meta?.intensity) problems.push(`${item.name}: missing meta.intensity`);
 
-      for (const { recipe, form } of normaliseMotion(item.meta?.motion)) {
-        if (!RECIPES.includes(recipe)) {
-          problems.push(`${item.name}: unknown recipe "${recipe}" — the catalogue lives in lib/motion.ts`);
-        }
-        if (!MOTION_FORMS.includes(form)) {
-          problems.push(`${item.name}: motion form "${form}" must be one of ${MOTION_FORMS.join(", ")}`);
-        }
+    for (const { recipe, form } of normaliseMotion(item.meta?.motion)) {
+      if (!RECIPES.includes(recipe)) {
+        problems.push(`${item.name}: unknown recipe "${recipe}" — the catalogue lives in lib/motion.ts`);
+      }
+      if (!MOTION_FORMS.includes(form)) {
+        problems.push(`${item.name}: motion form "${form}" must be one of ${MOTION_FORMS.join(", ")}`);
       }
     }
     // The sidebar groups components by batch, so a missing batch hides it from navigation.
@@ -254,10 +247,10 @@ for (const item of registry.items) {
     if (isComponent(item)) bytes += gzipSync(source).length;
   }
 
-  // ADR-026 retired the tier ladder: `item.files` includes the shared registry/cadence/lib
-  // helpers an item copies, so the figure answers "what this item's file list weighs", not
-  // "what this component costs". It stays reported; the compiled budgets bound the cost.
-  if (isComponent(item)) sourceBytes.push({ id: item.name, tier: item.meta?.tier ?? "T0", gzip: bytes });
+  // `item.files` includes the shared registry/cadence/lib helpers an item copies, so this
+  // figure answers "what this item's file list weighs", not "what this component costs".
+  // It stays reported and is never compared; the compiled limits bound the cost.
+  if (isComponent(item)) sourceBytes.push({ id: item.name, gzip: bytes });
 
   if (isComponent(item)) {
     // Declared = documented. The frontmatter is what readers and agents see.
@@ -268,7 +261,6 @@ for (const item of registry.items) {
       const pairs = [
         ["title", item.title],
         ["description", item.description],
-        ["tier", item.meta?.tier],
         ["since", item.meta?.since],
         ["complexity", item.meta?.complexity],
         ["intensity", item.meta?.intensity],

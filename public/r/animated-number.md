@@ -344,16 +344,10 @@ Ancestor paint transitions retain the numeric renderer’s stable-paint safety b
 
 ## Responsiveness and performance
 
-Native typography, wrapping and whitespace are preserved; no tabular-nums or containing block is added.
-The surrounding composition owns any size animation. Resize, scroll, font or uncertain layout changes
+Native typography, wrapping and whitespace are preserved; no tabular-nums or containing block is added. The surrounding composition owns any size animation. Resize, scroll, font or uncertain layout changes
 cancel paint. A shared internal composition with an external size/fill engine shares the semantic revision
-and uses immediate readout when a common reel phase cannot be proven; matching tokens alone do not synchronize engines.
-There is no per-frame React formatting, layout read, second width controller or historical target queue.
-Each display and known transaction permits at most 12 moving columns, including still-active identities.
-Mixed text/numeric work retains separate transaction ceilings. Decomposition caps at 2048 UTF-16 units;
+and uses immediate readout when a common reel phase cannot be proven; matching tokens alone do not synchronize engines. There is no per-frame React formatting, layout read, second width controller or historical target queue. Each display and known transaction permits at most 12 moving columns, including still-active identities. Mixed text/numeric work retains separate transaction ceilings. Decomposition caps at 2048 UTF-16 units;
 exact oversized output is never truncated. Raster proof/paint caps at 262144 pixels and a 4096-pixel axis.
-Compiled dependency and complete-page budgets remain under active work; this primitive does not certify
-overall Motion v2 or real-device performance acceptance.
 
 ## Notes for AI
 

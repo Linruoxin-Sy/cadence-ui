@@ -594,10 +594,9 @@ remeasured when wrapping changes; there is no fixed maximum height or breakpoint
 
 ## Performance
 
-T3 source ceiling: 12 KB gzip, an advisory reference under ADR-023 rather than a functional gate. One geometry
+One geometry
 owner and one presence owner per mounted panel; closed panels unmount by default. Measurements run after commit
-and on a direct plain-string content revision, never during render. No timers drive motion.
-Server-rendered initially open content keeps its natural size before hydration.
+and on a direct plain-string content revision, never during render. No timers drive motion. Server-rendered initially open content keeps its natural size before hydration.
 
 ## Notes for AI
 

@@ -7,7 +7,6 @@ intensity: medium
 motionProfile: {"scope":"surface","travel":"extended","coordination":"independent","reason":"Each disclosure panel owns one measured block size, its retained content paint and an in-place glyph indicator; trigger and item paint stay local to their own region."}
 motionCoverage: {"schema":1,"effects":{"data.transition/one-shot":[{"relationship":"default","owner":"accordion","reason":"Accordion integrates one opacity entrance at its retained content paint and at each later-inserted item host."}],"exit.fade/one-shot":[{"relationship":"default","owner":"accordion","reason":"Accordion retains the closing content body while Base UI still owns the panel and fades its own paint."}],"state.morph/one-shot":[{"relationship":"default","owner":"accordion","reason":"The trigger crossfades its two existing glyphs in place through the shared indicator control."}],"geometry.resize/measured":[{"relationship":"default","owner":"accordion","reason":"The panel owns one measured block-size transaction over its natural inner body while open and idle."}],"state.color/css-transition":[{"relationship":"default","owner":"accordion","reason":"Trigger surface/foreground and item border paint transition under one focus-aware colour owner each."}],"text.change/changed-runs":[{"relationship":"default","owner":"accordion","reason":"Directly owned plain trigger and content strings replace only their changed graphemes."}],"number.roll/reels":[{"relationship":"default","owner":"accordion","reason":"A supported direct numeric trigger or content quantity rolls only its changed places."}]}}
 complexity: M
-tier: T3
 since: 0.4.0
 deps: ["@base-ui/react","motion","lucide-react"]
 registryDeps: ["@cadence/cadence-motion","@cadence/cadence-utils","@cadence/cadence-provider","@cadence/cadence-geometry","@cadence/cadence-text","@cadence/cadence-number"]
@@ -376,10 +375,9 @@ remeasured when wrapping changes; there is no fixed maximum height or breakpoint
 
 ## Performance
 
-T3 source ceiling: 12 KB gzip, an advisory reference under ADR-023 rather than a functional gate. One geometry
+One geometry
 owner and one presence owner per mounted panel; closed panels unmount by default. Measurements run after commit
-and on a direct plain-string content revision, never during render. No timers drive motion.
-Server-rendered initially open content keeps its natural size before hydration.
+and on a direct plain-string content revision, never during render. No timers drive motion. Server-rendered initially open content keeps its natural size before hydration.
 
 ## Notes for AI
 

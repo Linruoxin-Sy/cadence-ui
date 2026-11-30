@@ -828,13 +828,12 @@ the primitive is interpolated. Reduced and none never tween width or height.
 
 ## Performance
 
-T3: one shared popup, one measured shell writer and Base UI's own post-commit measurements and
+one shared popup, one measured shell writer and Base UI's own post-commit measurements and
 mutation/resize tracking. No timer, layout animation loop or persistent `will-change`; the chevron only
 marks will-change while full motion owns its angle. Two scoped child-list observers repair newly
 inserted focus sentinels; they disconnect on unmount. Geometry is limited to the popup's width and
 height; nothing interpolates `top`/`left`. Inactive content unmounts by default; `keepMounted`
-deliberately retains caller state and its DOM cost, without a Cadence writer. The numerical budgets
-stay advisory under ADR-023 until functional migration completes.
+deliberately retains caller state and its DOM cost, without a Cadence writer.
 
 ## Notes for AI
 

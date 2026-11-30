@@ -7,7 +7,6 @@ intensity: subtle
 motionProfile: {"scope": "local", "travel": "compact", "coordination": "independent", "reason": "Independent opacity, content sizing and changed label runs accompany scoped selection colours and an inner press layer."}
 motionCoverage: {"schema": 1, "effects": {"feedback.press/one-shot": [{"relationship": "default", "owner": "toggle", "reason": "Toggle integrates this executor on its exact root or safe owned label region; native and composed boundaries retain immediate fallbacks."}], "data.transition/one-shot": [{"relationship": "default", "owner": "toggle", "reason": "Toggle integrates this executor on its exact root or safe owned label region; native and composed boundaries retain immediate fallbacks."}], "exit.fade/one-shot": [{"relationship": "default", "owner": "toggle", "reason": "Toggle integrates this executor on its exact root or safe owned label region; native and composed boundaries retain immediate fallbacks."}], "state.color/css-transition": [{"relationship": "default", "owner": "toggle", "reason": "Toggle integrates this executor on its exact root or safe owned label region; native and composed boundaries retain immediate fallbacks."}], "geometry.resize/measured": [{"relationship": "default", "owner": "toggle", "reason": "Toggle integrates this executor on its exact root or safe owned label region; native and composed boundaries retain immediate fallbacks."}], "text.change/changed-runs": [{"relationship": "default", "owner": "toggle", "reason": "Toggle integrates this executor on its exact root or safe owned label region; native and composed boundaries retain immediate fallbacks."}]}}
 complexity: S
-tier: T1
 since: 0.3.0
 deps: ["@base-ui/react", "class-variance-authority", "motion"]
 registryDeps: ["@cadence/cadence-motion", "@cadence/cadence-provider", "@cadence/cadence-utils", "@cadence/cadence-geometry", "@cadence/cadence-text"]
@@ -417,7 +416,6 @@ scaling the button with a transform, which would blur the icon.
 ## Performance
 
 One bounded label transaction and one measured shell; no recursive rich-child rewriting.
-Numerical performance acceptance is deferred under ADR-023.
 
 ## Notes for AI
 

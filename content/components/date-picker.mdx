@@ -7,7 +7,6 @@ intensity: medium
 motionProfile: {"scope":"surface","travel":"compact","coordination":"independent","reason":"Installed Button, Popover and Calendar own the trigger size and paint, the panel presence and size, and the month-grid and day paint; this block composes them and swaps the formatted label natively."}
 motionCoverage: {"schema":1,"effects":{"geometry.resize/measured":[{"relationship":"inherited","owner":"button","reason":"The formatted trigger label sizes Button's own measured inline box; Button's installed geometry owner remains authoritative."},{"relationship":"inherited","owner":"popover","reason":"Calendar month and range content changes size the mounted Popover panel; Popover's installed measured shell remains authoritative."},{"relationship":"inherited","owner":"calendar","reason":"A committed week-row change resizes Calendar's own month shell; Calendar's installed clamped height owner remains authoritative."}],"state.color/css-transition":[{"relationship":"inherited","owner":"button","reason":"Empty/selected/disabled state paint stays Button's own surface and foreground clock, including the caller data-empty class."},{"relationship":"inherited","owner":"popover","reason":"The mounted panel's scoped surface paint stays Popover's own colour owner; the block adds no second background writer."},{"relationship":"inherited","owner":"calendar","reason":"Selection and navigation paint stay each Calendar cell or navigation button colour owner; the block never paints them itself."}],"popup.anchored/one-shot":[{"relationship":"inherited","owner":"popover","reason":"Date Picker mounts Popover for panel opening; Popover's installed anchored presence remains the integration owner, and it settles the entry because the composed Calendar focuses a day inside the panel."}],"data.transition/month-grid":[{"relationship":"inherited","owner":"calendar","reason":"A displayed month change paints Calendar's own month-grid table; that installed content transition remains the owner and stays native while keyboard focus sits inside the table."}]}}
 complexity: "M"
-tier: "T2"
 since: "0.5.0"
 deps: ["date-fns@4.1.0", "lucide-react"]
 registryDeps: ["@cadence/button", "@cadence/calendar", "@cadence/popover", "@cadence/cadence-utils", "@cadence/cadence-provider"]
@@ -575,7 +574,7 @@ components. A custom render must retain a focusable button and the supplied prop
 
 Authored intensity is **medium**: Installed Button, Popover and Calendar own the trigger size and paint, the panel presence and size, and the month-grid and day paint; this block composes them and swaps the formatted label natively.
 
-T2 describes existing control motion. No date label animation, layout tween,
+No date label animation, layout tween,
 selection-keyed remount, new recipe or runtime is added. Every declared form
 below belongs to the dependency that renders the physical host; the block
 declares inherited ownership rather than a second writer. The trigger declares no

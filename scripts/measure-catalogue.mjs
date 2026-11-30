@@ -36,7 +36,7 @@ const out = path.resolve(outIndex > 0 ? args[outIndex + 1] : ".cache/s02-a");
 const commit = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
 const gzip = (value) => gzipSync(value, { level: 6 }).length;
 const registry = JSON.parse(await readFile(path.join(root, "registry.json"), "utf8"));
-const items = registry.items.filter((item) => item.meta?.tier);
+const items = registry.items.filter((item) => ["registry:ui", "registry:block"].includes(item.type));
 
 /** Value imports of motion/react in one file, as the bundler would see them. */
 function motionValueImports(filePath, text) {
@@ -85,7 +85,6 @@ if (metric === "source") {
     }
     rows.push({
       id: item.name,
-      tier: item.meta.tier,
       files: perFile.length,
       raw: perFile.reduce((sum, file) => sum + file.raw, 0),
       rawGzip: perFile.reduce((sum, file) => sum + file.rawGzip, 0),
@@ -193,7 +192,6 @@ if (metric === "installed") {
     }
     rows.push({
       id: item.name,
-      tier: item.meta.tier,
       planFiles: plan.files.length,
       planItems: plan.items.map((entry) => entry.name),
       dependencies: plan.dependencies,
@@ -267,7 +265,6 @@ if (metric === "caps") {
     const ownReferenced = names.filter((name) => new RegExp(`motionLimits\\.${name}\\b`).test(ownText));
     rows.push({
       id: item.name,
-      tier: item.meta.tier,
       ownFiles: own.map((entry) => entry.file.path),
       ownLimits: Object.fromEntries(ownReferenced.map((name) => [name, limits[name]])),
       reachableLimits: Object.fromEntries(referenced.map((name) => [name, limits[name]])),

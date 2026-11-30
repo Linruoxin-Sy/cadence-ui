@@ -540,8 +540,7 @@ an action row on small screens. Icon-only buttons need an accessible name. Base 
 activation and Motion press feedback require hydration; native button/link semantics
 remain browser-owned in server markup. Press feedback transforms only its safe internal label visual. Owned size changes use measured geometry;
 passive reflow, focus and unsafe constraints settle immediately. Text/reel work is bounded by the shared
-limits and introduces one current selectable native value, with decorative paint outside layout. The T1 check budgets this item's own
-shipped source at 6 KiB gzip, excluding installed dependencies and application code.
+limits and introduces one current selectable native value, with decorative paint outside layout.
 
 ## Notes for AI
 

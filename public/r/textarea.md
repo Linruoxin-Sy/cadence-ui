@@ -516,9 +516,7 @@ text when needed. There is no JavaScript auto-grow fallback.
 The motion runtime adds one opacity entrance, a scoped colour clock on the paint the
 component declares, and one measured block-height owner for an eligible `rows` or
 authored-height revision. Active typing, passive resizing and `field-sizing` growth do
-no measurement, and no transition runs behind the caret. This item's own shipped source
-budget remains advisory under ADR-023; dependencies and application bundles are measured
-separately.
+no measurement, and no transition runs behind the caret.
 
 ## Notes for AI
 

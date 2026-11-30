@@ -99,13 +99,13 @@ export const PERFORMANCE_BUDGETS = Object.freeze({
     protects: "no visible main-thread stall during motion",
     method: "longest long-animation-frame entry in the same window as frame-share",
   }),
-  "tier-source": Object.freeze({
+  "source-gzip": Object.freeze({
     limit: null,
     unit: "bytes gzip",
     comparison: null,
     class: "retired",
-    protects: "nothing: the ladder measured shared helpers as component source (ADR-026)",
-    method: "gzip6 of every file the item lists; still reported per item by registry:check",
+    protects: "nothing: it measures the item's file list, not the component",
+    method: "gzip6 of every file the item lists; reported per item by registry:check, never compared",
   }),
 });
 

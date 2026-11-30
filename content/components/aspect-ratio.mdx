@@ -7,7 +7,6 @@ intensity: subtle
 motionProfile: {"scope":"local","travel":"none","coordination":"independent","reason":"Aspect Ratio fades its own reserved wrapper, interpolates the one physical dimension a ratio change moved and transitions an authored wrapper surface; media decode and parent resizing keep native ownership."}
 motionCoverage: {"schema":1,"effects":{"enter.pop/one-shot":[{"relationship":"default","owner":"aspect-ratio","reason":"Aspect Ratio integrates its wrapper entrance on the retained reserved host; caller media and containing regions keep their own entrances."}],"exit.fade/one-shot":[{"relationship":"default","owner":"aspect-ratio","reason":"Aspect Ratio fades the same retained wrapper on exit without cloning media, overlays or their resources."}],"geometry.resize/measured":[{"relationship":"default","owner":"aspect-ratio","reason":"Aspect Ratio owns the one ratio-dependent physical axis after a committed ratio change; parent constraints and image decode stay native."}],"state.color/css-transition":[{"relationship":"default","owner":"aspect-ratio","reason":"Aspect Ratio owns the wrapper surface palette it paints; descendant text and caller interactive children keep their own colour owners."}]}}
 complexity: S
-tier: T0
 since: 0.2.0
 deps: ["motion"]
 registryDeps: ["@cadence/cadence-motion","@cadence/cadence-utils","@cadence/cadence-provider","@cadence/cadence-geometry","@cadence/cadence-surface-presence"]
@@ -240,13 +239,10 @@ owners; the wrapper only transitions the surface palette it paints.
 The frame derives height from its available width and ratio. Give it a constrained parent and size
 media to fill the frame; the caller owns breakpoint-specific ratios and image loading.
 
-Server-rendered markup reserves the final box, so the media cannot shift the layout while it loads.
-The wrapper contributes one bounded measurement, one size writer and one border-box observer; it
+Server-rendered markup reserves the final box, so the media cannot shift the layout while it loads. The wrapper contributes one bounded measurement, one size writer and one border-box observer; it
 never measures descendants or intercepts image decode. Interactive children and application handlers
 still need their own client code, and server-rendered markup does not imply that every interaction
-works without JavaScript. Source and bundle limits remain advisory during the Motion v2 functional
-migration (ADR-023) and are reassessed separately; this item renders no interpolating property in
-reduced or none mode.
+works without JavaScript.
 
 ## Notes for AI
 

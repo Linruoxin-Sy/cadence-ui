@@ -7,7 +7,6 @@ intensity: subtle
 motionProfile: {"scope":"local","travel":"none","coordination":"independent","reason":"Textarea fades its own later insertion, transitions only the chrome and foreground it paints, and interpolates one explicit rows or authored-height revision while the editor is unfocused; typing, field-sizing growth, selection and pointer resizing keep native ownership."}
 motionCoverage: {"schema":1,"effects":{"data.transition/one-shot":[{"relationship":"default","owner":"textarea","reason":"Textarea owns its independent insertion opacity on the native control; a presenting Field or group entrance is inherited and parent removal keeps native focus cleanup."}],"geometry.resize/measured":[{"relationship":"default","owner":"textarea","reason":"Textarea owns only an explicit rows or authored block revision while the editor is unfocused; field-sizing growth, value reflow, pointer resizing and parent sizing stay native."}],"state.color/css-transition":[{"relationship":"default","owner":"textarea","reason":"Textarea owns the background, foreground, border and ring paint it declares; focus-within, invalid state and unverified palettes settle that paint immediately."}]}}
 complexity: S
-tier: T0
 since: 0.2.0
 deps: ["motion"]
 registryDeps: ["@cadence/cadence-utils","@cadence/cadence-motion","@cadence/cadence-provider","@cadence/cadence-geometry"]
@@ -315,9 +314,7 @@ text when needed. There is no JavaScript auto-grow fallback.
 The motion runtime adds one opacity entrance, a scoped colour clock on the paint the
 component declares, and one measured block-height owner for an eligible `rows` or
 authored-height revision. Active typing, passive resizing and `field-sizing` growth do
-no measurement, and no transition runs behind the caret. This item's own shipped source
-budget remains advisory under ADR-023; dependencies and application bundles are measured
-separately.
+no measurement, and no transition runs behind the caret.
 
 ## Notes for AI
 

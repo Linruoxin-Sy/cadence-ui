@@ -527,7 +527,7 @@ Avatar sizes are explicit rather than breakpoint-driven. Groups overlap avatars;
 the visible count and supplies overflow text. Base UI owns image loading and fallback state after
 hydration.
 
-T0 adds a measured size adapter and a short presence/palette runtime; unchanged avatars
+A measured size adapter and a short presence/palette runtime; unchanged avatars
 interpolate nothing. Base UI behavior requires hydration; native HTML behavior remains
 browser-owned. Server-rendered markup does not imply that every interaction works without
 JavaScript. The registry enforces a 4 KiB gzip budget for this item's own shipped source;

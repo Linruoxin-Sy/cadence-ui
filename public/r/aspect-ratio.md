@@ -445,13 +445,10 @@ owners; the wrapper only transitions the surface palette it paints.
 The frame derives height from its available width and ratio. Give it a constrained parent and size
 media to fill the frame; the caller owns breakpoint-specific ratios and image loading.
 
-Server-rendered markup reserves the final box, so the media cannot shift the layout while it loads.
-The wrapper contributes one bounded measurement, one size writer and one border-box observer; it
+Server-rendered markup reserves the final box, so the media cannot shift the layout while it loads. The wrapper contributes one bounded measurement, one size writer and one border-box observer; it
 never measures descendants or intercepts image decode. Interactive children and application handlers
 still need their own client code, and server-rendered markup does not imply that every interaction
-works without JavaScript. Source and bundle limits remain advisory during the Motion v2 functional
-migration (ADR-023) and are reassessed separately; this item renders no interpolating property in
-reduced or none mode.
+works without JavaScript.
 
 ## Notes for AI
 

@@ -32,7 +32,6 @@
       ],
       "meta": {
         "since": "0.4.0",
-        "tier": "T3",
         "batch": "B6",
         "motion": [
           {
@@ -163,7 +162,6 @@
       ],
       "meta": {
         "since": "0.2.0",
-        "tier": "T0",
         "batch": "B2",
         "motion": [
           "enter.pop",
@@ -281,7 +279,6 @@
       ],
       "meta": {
         "since": "0.3.0",
-        "tier": "T2",
         "batch": "B4",
         "motion": [
           {
@@ -422,7 +419,6 @@
         }
       ],
       "meta": {
-        "tier": "T1",
         "batch": "B2",
         "motion": [
           {
@@ -474,7 +470,6 @@
         }
       ],
       "meta": {
-        "tier": "T1",
         "batch": "B2",
         "motion": [
           {
@@ -539,7 +534,6 @@
       ],
       "meta": {
         "since": "0.2.0",
-        "tier": "T0",
         "batch": "B1",
         "motion": [
           "enter.pop",
@@ -626,7 +620,6 @@
       ],
       "meta": {
         "since": "0.5.0",
-        "tier": "T5",
         "batch": "B9",
         "motion": [
           "data.transition",
@@ -786,7 +779,6 @@
       ],
       "meta": {
         "since": "0.2.0",
-        "tier": "T0",
         "batch": "B1",
         "motion": [
           "data.transition",
@@ -894,7 +886,6 @@
       ],
       "meta": {
         "since": "0.2.0",
-        "tier": "T0",
         "batch": "B1",
         "motion": [
           "data.transition",
@@ -1021,7 +1012,6 @@
       ],
       "meta": {
         "since": "0.2.0",
-        "tier": "T0",
         "batch": "B2",
         "motion": [
           "data.transition",
@@ -1136,7 +1126,6 @@
       ],
       "meta": {
         "since": "0.5.0",
-        "tier": "T5",
         "batch": "B9",
         "motion": [
           "data.transition",
@@ -1252,7 +1241,6 @@
       ],
       "meta": {
         "since": "0.2.0",
-        "tier": "T1",
         "batch": "B1",
         "motion": [
           "feedback.press",
@@ -1388,7 +1376,6 @@
       ],
       "meta": {
         "since": "0.2.0",
-        "tier": "T0",
         "batch": "B2",
         "motion": [
           "data.transition",
@@ -2020,7 +2007,6 @@
       ],
       "meta": {
         "since": "0.5.0",
-        "tier": "T4",
         "batch": "B7",
         "motion": [
           {
@@ -2113,7 +2099,6 @@
       ],
       "meta": {
         "since": "0.2.0",
-        "tier": "T0",
         "batch": "B1",
         "motion": [
           "enter.pop",
@@ -2222,7 +2207,6 @@
       ],
       "meta": {
         "since": "0.4.0",
-        "tier": "T4",
         "batch": "B6",
         "motion": [
           "data.transition",
@@ -2326,7 +2310,6 @@
       ],
       "meta": {
         "since": "0.4.0",
-        "tier": "T4",
         "batch": "B7",
         "motion": [
           {
@@ -2394,7 +2377,6 @@
       ],
       "meta": {
         "since": "0.3.0",
-        "tier": "T1",
         "batch": "B3",
         "motion": [
           "data.transition",
@@ -2476,7 +2458,6 @@
       ],
       "meta": {
         "since": "0.5.0",
-        "tier": "T5",
         "batch": "B9",
         "motion": [
           { "recipe": "enter.pop", "form": "one-shot" },
@@ -2655,7 +2636,6 @@
       ],
       "meta": {
         "since": "0.4.0",
-        "tier": "T3",
         "batch": "B6",
         "motion": [
           {
@@ -2773,7 +2753,6 @@
       ],
       "meta": {
         "since": "0.4.0",
-        "tier": "T2",
         "batch": "B5",
         "motion": [
           {
@@ -2883,7 +2862,6 @@
       ],
       "meta": {
         "since": "0.3.0",
-        "tier": "T2",
         "batch": "B5",
         "motion": [
           {
@@ -3006,7 +2984,6 @@
       ],
       "meta": {
         "since": "0.4.0",
-        "tier": "T2",
         "batch": "B5",
         "motion": [
           {
@@ -3139,7 +3116,6 @@
       ],
       "meta": {
         "since": "0.5.0",
-        "tier": "T2",
         "batch": "B8",
         "motion": [
           "feedback.press",
@@ -3336,7 +3312,6 @@
       ],
       "meta": {
         "since": "0.5.0",
-        "tier": "T2",
         "batch": "B8",
         "motion": [
           {
@@ -3452,7 +3427,6 @@
       ],
       "meta": {
         "since": "0.2.0",
-        "tier": "T2",
         "batch": "B4",
         "motion": [
           {
@@ -3567,7 +3541,6 @@
       ],
       "meta": {
         "since": "0.3.0",
-        "tier": "T2",
         "batch": "B4",
         "motion": [
           {
@@ -3692,7 +3665,6 @@
       ],
       "meta": {
         "since": "0.4.0",
-        "tier": "T2",
         "batch": "B5",
         "motion": [
           {
@@ -3812,7 +3784,6 @@
       ],
       "meta": {
         "since": "0.2.0",
-        "tier": "T0",
         "batch": "B2",
         "motion": [
           "enter.pop",
@@ -3934,7 +3905,6 @@
       ],
       "meta": {
         "since": "0.2.0",
-        "tier": "T0",
         "batch": "B2",
         "motion": [
           "data.transition",
@@ -4063,7 +4033,6 @@
       ],
       "meta": {
         "since": "0.3.0",
-        "tier": "T2",
         "batch": "B4",
         "motion": [
           {
@@ -4180,7 +4149,6 @@
       ],
       "meta": {
         "since": "0.2.0",
-        "tier": "T0",
         "batch": "B1",
         "motion": [
           "data.transition",
@@ -4273,7 +4241,6 @@
       ],
       "meta": {
         "since": "0.2.0",
-        "tier": "T0",
         "batch": "B2",
         "motion": [
           "data.transition",
@@ -4466,7 +4433,6 @@
       ],
       "meta": {
         "since": "0.3.0",
-        "tier": "T1",
         "batch": "B3",
         "motion": [
           "data.transition",
@@ -4549,7 +4515,6 @@
       ],
       "meta": {
         "since": "0.2.0",
-        "tier": "T0",
         "batch": "B2",
         "motion": [
           "data.transition",
@@ -4665,7 +4630,6 @@
       ],
       "meta": {
         "since": "0.2.0",
-        "tier": "T0",
         "batch": "B1",
         "motion": [
           "data.transition",
@@ -4779,7 +4743,6 @@
       ],
       "meta": {
         "since": "0.2.0",
-        "tier": "T0",
         "batch": "B1",
         "motion": [
           "data.transition",
@@ -4878,7 +4841,6 @@
       ],
       "meta": {
         "since": "0.4.0",
-        "tier": "T2",
         "batch": "B5",
         "motion": [
           {
@@ -5017,7 +4979,6 @@
       ],
       "meta": {
         "since": "0.5.0",
-        "tier": "T3",
         "batch": "B7",
         "motion": [
           {
@@ -5169,7 +5130,6 @@
       ],
       "meta": {
         "since": "0.2.0",
-        "tier": "T0",
         "batch": "B2",
         "motion": [
           "data.transition",
@@ -5286,7 +5246,6 @@
       ],
       "meta": {
         "since": "0.3.0",
-        "tier": "T2",
         "batch": "B4",
         "motion": [
           {
@@ -5405,7 +5364,6 @@
       ],
       "meta": {
         "since": "0.3.0",
-        "tier": "T4",
         "batch": "B3",
         "motion": [
           "data.transition",
@@ -5514,7 +5472,6 @@
       ],
       "meta": {
         "since": "0.3.0",
-        "tier": "T1",
         "batch": "B3",
         "motion": [
           "data.transition",
@@ -5585,7 +5542,6 @@
       ],
       "meta": {
         "since": "0.4.0",
-        "tier": "T0",
         "batch": "B7",
         "motion": [
           "data.transition",
@@ -5644,7 +5600,6 @@
         }
       ],
       "meta": {
-        "tier": "T1",
         "batch": "B2",
         "motion": [
           {
@@ -5696,7 +5651,6 @@
         }
       ],
       "meta": {
-        "tier": "T1",
         "batch": "B2",
         "motion": [
           {
@@ -5756,7 +5710,6 @@
       ],
       "meta": {
         "since": "0.4.0",
-        "tier": "T0",
         "batch": "B6",
         "motion": [
           "data.transition",
@@ -5855,7 +5808,6 @@
       ],
       "meta": {
         "since": "0.4.0",
-        "tier": "T3",
         "batch": "B5",
         "motion": [
           {
@@ -5989,7 +5941,6 @@
       ],
       "meta": {
         "since": "0.2.0",
-        "tier": "T0",
         "batch": "B1",
         "motion": [
           "data.transition",
@@ -6077,7 +6028,6 @@
       ],
       "meta": {
         "since": "0.3.0",
-        "tier": "T2",
         "batch": "B4",
         "motion": [
           {
@@ -6243,7 +6193,6 @@
       ],
       "meta": {
         "since": "0.5.0",
-        "tier": "T3",
         "batch": "B7",
         "motion": [
           {
@@ -6486,7 +6435,6 @@
       ],
       "meta": {
         "since": "0.2.0",
-        "tier": "T4",
         "batch": "B1",
         "motion": [
           {
@@ -6565,7 +6513,6 @@
       ],
       "meta": {
         "since": "0.3.0",
-        "tier": "T1",
         "batch": "B3",
         "motion": [
           "data.transition",
@@ -6642,7 +6589,6 @@
       ],
       "meta": {
         "since": "0.2.0",
-        "tier": "T4",
         "batch": "B2",
         "motion": [
           "enter.pop",
@@ -6742,7 +6688,6 @@
       ],
       "meta": {
         "since": "0.3.0",
-        "tier": "T1",
         "batch": "B3",
         "motion": [
           "data.transition",
@@ -6830,7 +6775,6 @@
       ],
       "meta": {
         "since": "0.4.0",
-        "tier": "T0",
         "batch": "B6",
         "motion": [
           "enter.pop",
@@ -6909,7 +6853,6 @@
       ],
       "meta": {
         "since": "0.4.0",
-        "tier": "T3",
         "batch": "B6",
         "motion": [
           {
@@ -7037,7 +6980,6 @@
       ],
       "meta": {
         "since": "0.2.0",
-        "tier": "T0",
         "batch": "B1",
         "motion": [
           "data.transition",
@@ -7116,7 +7058,6 @@
       ],
       "meta": {
         "since": "0.3.0",
-        "tier": "T2",
         "batch": "B5",
         "motion": [
           {
@@ -7279,7 +7220,6 @@
       ],
       "meta": {
         "since": "0.5.0",
-        "tier": "T3",
         "batch": "B7",
         "motion": [
           "data.transition",
@@ -7379,7 +7319,6 @@
       ],
       "meta": {
         "since": "0.3.0",
-        "tier": "T1",
         "batch": "B3",
         "motion": [
           "feedback.press",
@@ -7503,7 +7442,6 @@
       ],
       "meta": {
         "since": "0.3.0",
-        "tier": "T3",
         "batch": "B3",
         "motion": [
           {
@@ -7648,7 +7586,6 @@
       ],
       "meta": {
         "since": "0.3.0",
-        "tier": "T2",
         "batch": "B4",
         "motion": [
           {

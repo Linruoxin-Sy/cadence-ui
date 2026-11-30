@@ -30,7 +30,9 @@ const readJson = (file) =>
     .catch(() => null);
 
 const registry = JSON.parse(await readFile(path.join(root, "registry.json"), "utf8"));
-const ids = registry.items.filter((item) => item.meta?.tier).map((item) => item.name);
+const ids = registry.items
+  .filter((item) => ["registry:ui", "registry:block"].includes(item.type))
+  .map((item) => item.name);
 const docs = (await readdir(path.join(root, "content/docs"))).filter((file) => file.endsWith(".mdx"));
 const expectedRoutes = ids.length + 2 + docs.length;
 const interactiveIds = ["accordion", "tabs", "select", "dialog", "animated-text", "reveal", "data-table"];
@@ -258,14 +260,14 @@ if (frameRows.length) {
   for (const metric of ["frame-share", "frame-block"]) unmeasured(metric, "no frame window was captured");
 }
 
-// ADR-026 retires the tier ladder as a budget but keeps the per-item figure on the record.
+// The per-item source figure is reported, never compared.
 observations.push({
-  metric: "tier-source",
+  metric: "source-gzip",
   status: "reported",
   actual: null,
   reference: null,
   detail:
-    "retired by ADR-026: no comparison exists, so no verdict is possible; the per-item figure is reported by `pnpm registry:check`, not by this sweep",
+    "no comparison exists, so no verdict is possible; the per-item figure is reported by `pnpm registry:check`, not by this sweep",
 });
 
 // The device criterion is a separate line in ADR-026 with no collector in this repository.

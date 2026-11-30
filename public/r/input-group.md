@@ -594,8 +594,8 @@ The frame adds one opacity channel, one block-size owner and one transform proje
 retained addon; it duplicates no editor, value mirror or per-keystroke measurement. Composed
 controls retain their own dependencies and motion contracts, and interactive children and
 application handlers still need their own client code. Server-rendered markup does not imply
-that every interaction works without JavaScript. The tier's gzip figure is an advisory
-reference under ADR-023, not a functional limit.
+that every interaction works without JavaScript. Cost is reported per item, separately from the
+application bundle.
 
 ## Notes for AI
 

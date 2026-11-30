@@ -104,7 +104,7 @@ for (const item of registry.items) {
   // The frontmatter is the human copy of `meta`; compare every field, not just the
   // ones that happen to be convenient. `check-registry` repeats this check so the
   // gate also runs without a rebuild.
-  for (const key of ["tier", "since", "complexity", "intensity"]) {
+  for (const key of ["since", "complexity", "intensity"]) {
     if (doc.data[key] !== item.meta?.[key]) {
       problems.push(
         `${item.name}: doc ${key} "${doc.data[key]}" != registry ${key} "${item.meta?.[key] ?? "missing"}"`,

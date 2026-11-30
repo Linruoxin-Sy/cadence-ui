@@ -97,7 +97,7 @@ export function validateDocTemplate(body, item, label, exampleCatalog = {}) {
       if (!optionalSecond || names.includes(second)) requireOne(second);
     }
   };
-  pair("Keyboard and accessibility", "Accessibility", "Keyboard interactions", ["T0", "T1"].includes(item.meta?.tier));
+  pair("Keyboard and accessibility", "Accessibility", "Keyboard interactions", true);
   pair("Responsiveness and performance", "Responsive behavior", "Performance");
   const ai = names.filter((name) => ["Notes for AI", "AI usage notes"].includes(name));
   if (ai.length !== 1) fail("expected one AI advice section (Notes for AI or AI usage notes)");

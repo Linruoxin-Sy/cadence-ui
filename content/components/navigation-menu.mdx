@@ -7,7 +7,6 @@ intensity: medium
 motionProfile: {"scope":"surface","travel":"compact","coordination":"group","reason":"Navigation Menu owns one positioned surface: its popup presence, the measured shared viewport that follows the committed destination size, the entering content paint, the trigger chevron, the scoped trigger and surface palettes, and the trigger, link and content display slots, while Base UI keeps placement, hover intent, focus and unmount."}
 motionCoverage: {"schema":1,"effects":{"popup.anchored/one-shot":[{"relationship":"default","owner":"navigation-menu","reason":"The positioned popup owns one opacity and distance.xs approach on the shared surface; Base UI still owns mounting, placement, focus and unmount completion."}],"exit.fade/one-shot":[{"relationship":"default","owner":"navigation-menu","reason":"The same popup fades out on its own opacity channel while Base UI completes the native close protocol and releases the portal."}],"geometry.resize/measured":[{"relationship":"default","owner":"navigation-menu","reason":"One shell owns width and height around the committed destination Base UI supplies; the positioner keeps its coordinates and collision results immediate."}],"data.transition/directional-content":[{"relationship":"default","owner":"navigation-menu","reason":"Only the entering active content paints an opacity and directional travel revision inside the shared viewport; Cadence retains no outgoing menu content."}],"state.morph/one-shot":[{"relationship":"default","owner":"navigation-menu","reason":"The trigger chevron turns by rotation.halfTurn between closed and open without opacity, scale or a second selection marker."}],"state.color/css-transition":[{"relationship":"default","owner":"navigation-menu","reason":"The trigger and link own disjoint background surfaces and the popup owns its background, border, shadow and foreground; focus or an unprovable caller palette settles that region immediately."}],"text.change/changed-runs":[{"relationship":"default","owner":"navigation-menu","reason":"Direct plain trigger, link and content strings replace only their changed graphemes; rich menu content keeps its own owners."}],"number.roll/reels":[{"relationship":"default","owner":"navigation-menu","reason":"A directly supplied numeric content quantity rolls only its changed places; numeric-looking navigation labels, item values and route identifiers remain text."}]}}
 complexity: L
-tier: T3
 since: 0.5.0
 deps: ["@base-ui/react", "motion", "class-variance-authority", "lucide-react"]
 registryDeps: ["@cadence/cadence-motion", "@cadence/cadence-utils", "@cadence/cadence-provider", "@cadence/cadence-geometry", "@cadence/cadence-content", "@cadence/cadence-text", "@cadence/cadence-number", "@cadence/cadence-anchored-presence"]
@@ -602,13 +601,12 @@ the primitive is interpolated. Reduced and none never tween width or height.
 
 ## Performance
 
-T3: one shared popup, one measured shell writer and Base UI's own post-commit measurements and
+one shared popup, one measured shell writer and Base UI's own post-commit measurements and
 mutation/resize tracking. No timer, layout animation loop or persistent `will-change`; the chevron only
 marks will-change while full motion owns its angle. Two scoped child-list observers repair newly
 inserted focus sentinels; they disconnect on unmount. Geometry is limited to the popup's width and
 height; nothing interpolates `top`/`left`. Inactive content unmounts by default; `keepMounted`
-deliberately retains caller state and its DOM cost, without a Cadence writer. The numerical budgets
-stay advisory under ADR-023 until functional migration completes.
+deliberately retains caller state and its DOM cost, without a Cadence writer.
 
 ## Notes for AI
 

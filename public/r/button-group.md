@@ -498,8 +498,6 @@ and immediate collection geometry. No toolbar arrow-key model is added.
 
 Authored intensity is **medium**: A single joined-group destination coordinates segment opacity, compact reflow, changed labels and quantity reels without selection state or duplicate child press feedback.
 
-T0 remains the historical source/profile category.
-
 | Recipe / form | Properties | Preset | Interruptible |
 | --- | --- | --- | --- |
 | `data.transition/one-shot` | Independent group/new segment opacity; inherited rule entry/orientation replacement | `presence.inline` | Yes; initial SSR/hydration stays visible |
@@ -542,9 +540,7 @@ the shared controllers. Automatic collection work is bounded before member measu
 retained outgoing visuals and the group shell, and keeps only the latest target. Rich content,
 editing and dependent geometry preserve native layout rather than measurement clones.
 
-The historical T0 4 KiB own-source comparison, shared runtime/page costs, CLS and device FPS remain
-advisory/deferred under ADR-023. Functional migration does not establish performance acceptance.
-Composed controls retain their own dependencies; complete installation files are required.
+Functional migration does not establish performance acceptance. Composed controls retain their own dependencies; complete installation files are required.
 
 ## Notes for AI
 

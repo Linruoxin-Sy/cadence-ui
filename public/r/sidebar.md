@@ -2320,8 +2320,7 @@ values survive desktop state and motion-mode updates. Render only the navigation
 
 ## Notes for AI
 
-Keep the provider, navigation landmark and main content together. Use `render`, never `asChild`.
-Do not assume the cookie is read or desktop `open` controls the mobile sheet. Use an icon plus a plain final span for MenuButton labels to enable the safe expansion envelope and changed runs; a changed label settles while that lane is hidden. Rich labels and rich badges retain immediate native expansion and a caller-owned numeric owner. Other v2 capabilities remain pending, so the component is not marked as fully migrated.
+Keep the provider, navigation landmark and main content together. Use `render`, never `asChild`. Do not assume the cookie is read or desktop `open` controls the mobile sheet. Use an icon plus a plain final span for MenuButton labels to enable the safe expansion envelope and changed runs; a changed label settles while that lane is hidden. Rich labels and rich badges retain immediate native expansion and a caller-owned numeric owner.
 
 ---
 

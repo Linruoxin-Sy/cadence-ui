@@ -670,7 +670,7 @@ Long descriptions wrap. Keep messages short so stacked notifications do not fill
 
 ## Performance
 
-T2, 10 KB gzip source budget. Only opacity, scale and native swipe transform transition. Stack geometry
+Only opacity, scale and native swipe transform transition. Stack geometry
 and content sizing update instantly; no measurement occurs during render and no height tween runs.
 
 ## Notes for AI

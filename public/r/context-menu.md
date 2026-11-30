@@ -925,7 +925,7 @@ contain unusually wide content; the RTL example caps width at `--available-width
   label string replaces changed graphemes in place. The check/radio mark animates two properties on a
   14px span.
 - Base UI owns target and item event handling; the example adds no per-frame positioning loop.
-- Budget: T2 (10 KB gzip). The item and submenu parts share their classes with
+- The item and submenu parts share their classes with
   `dropdown-menu` but not its file, so the two install independently.
 
 ## Notes for AI

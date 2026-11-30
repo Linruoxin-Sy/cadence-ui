@@ -628,7 +628,6 @@ scaling the button with a transform, which would blur the icon.
 ## Performance
 
 One bounded label transaction and one measured shell; no recursive rich-child rewriting.
-Numerical performance acceptance is deferred under ADR-023.
 
 ## Notes for AI
 

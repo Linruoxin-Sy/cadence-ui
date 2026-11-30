@@ -7,7 +7,6 @@ intensity: medium
 motionProfile: {"scope":"surface","travel":"compact","coordination":"independent","reason":"Toast owns its own surface presence, its scoped surface and foreground paint, the title/description display slots and the built-in icon's loading clock; Base UI keeps the stack geometry, swipe, timers and dismissal, and Button-backed actions keep their button owners."}
 motionCoverage: {"schema":1,"effects":{"enter.pop/one-shot":[{"relationship":"default","owner":"toast","reason":"A later manager add fades and scales its own root in at the stack position Base UI placed it."}],"exit.fade/one-shot":[{"relationship":"default","owner":"toast","reason":"The root keeps one opacity envelope until Base UI's own completion removes the toast; no extra timer or hold is added."},{"relationship":"inherited","owner":"button","reason":"ToastAction and ToastClose render Button, which keeps its own retained exit, paint, label, quantity and press owners."}],"data.transition/continuous":[{"relationship":"default","owner":"toast","reason":"The loading glyph runs the theme-clock spin only while that type is current and visible."}],"state.color/css-transition":[{"relationship":"default","owner":"toast","reason":"The root's supplied surface and border tokens transition as one scoped family, and title/description own their foreground region; an unprovable caller palette settles immediately."},{"relationship":"inherited","owner":"button","reason":"ToastAction and ToastClose render Button, which keeps its own retained exit, paint, label, quantity and press owners."}],"text.change/changed-runs":[{"relationship":"default","owner":"toast","reason":"A primitive title or description string replaces only its changed runs on the same display slot."},{"relationship":"inherited","owner":"button","reason":"ToastAction and ToastClose render Button, which keeps its own retained exit, paint, label, quantity and press owners."}],"number.roll/reels":[{"relationship":"default","owner":"toast","reason":"A directly supplied supported numeric title or description reels only its changed places."},{"relationship":"inherited","owner":"button","reason":"ToastAction and ToastClose render Button, which keeps its own retained exit, paint, label, quantity and press owners."}],"feedback.press/one-shot":[{"relationship":"inherited","owner":"button","reason":"ToastAction and ToastClose render Button, which keeps its own press layer and native activation."}]}}
 complexity: M
-tier: T2
 since: 0.3.0
 deps: ["@base-ui/react", "lucide-react", "motion"]
 registryDeps: ["@cadence/cadence-utils", "@cadence/cadence-provider", "@cadence/cadence-motion", "@cadence/cadence-text", "@cadence/cadence-number", "@cadence/cadence-modal-presence", "@cadence/button"]
@@ -445,7 +444,7 @@ Long descriptions wrap. Keep messages short so stacked notifications do not fill
 
 ## Performance
 
-T2, 10 KB gzip source budget. Only opacity, scale and native swipe transform transition. Stack geometry
+Only opacity, scale and native swipe transform transition. Stack geometry
 and content sizing update instantly; no measurement occurs during render and no height tween runs.
 
 ## Notes for AI

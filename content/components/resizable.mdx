@@ -7,7 +7,6 @@ intensity: subtle
 motionProfile: {"scope":"local","travel":"none","coordination":"independent","reason":"A genuinely inserted handle or grip fades in and the rule transitions its own scoped paint while native panel allocation stays immediate."}
 motionCoverage: {"schema":1,"effects":{"data.transition/one-shot":[{"relationship":"default","owner":"resizable","reason":"Resizable integrates one opacity entrance per handle and its independently inserted decorative grip; panel insertion is inherited from the enclosing composition."}],"state.color/css-transition":[{"relationship":"default","owner":"resizable","reason":"Resizable owns the handle rule's declared hover/active surface and foreground paint; focus/invalid state settles it immediately and hit regions stay native."}]}}
 complexity: S
-tier: T0
 since: 0.4.0
 deps: ["react-resizable-panels@4.16.0", "lucide-react"]
 registryDeps: ["@cadence/cadence-utils", "@cadence/cadence-motion", "@cadence/cadence-provider"]
@@ -518,8 +517,8 @@ dragging keeps the freshly measured offsets instead of reading layout again.
 Keep expensive persistence work in `onLayoutChanged`, not every live update. Percentage defaults
 can shift slightly during SSR hydration; provide stable ids and consistent initial layout. Static
 panel text and the initial draft render without JavaScript; pointer/keyboard resizing and public
-refs require hydration. The tier's gzip figure excludes the declared third-party dependency and
-remains an advisory reference under ADR-023, not a functional limit or total bundle claim.
+refs require hydration. The per-item source figure excludes the declared third-party dependency and is
+not a total bundle claim.
 
 ## Notes for AI
 

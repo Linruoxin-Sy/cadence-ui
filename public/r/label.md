@@ -435,12 +435,10 @@ There is no floating label or input event handler.
 Labels use flex layout and inherit their available width. Keep long labels readable beside controls;
 the caller owns stacking and responsive field layout.
 
-Label uses the shared motion, text/number, colour and optional measurement runtime.
-One primitive display is enhanced; mixed rich content and unknown typography retain native
+Label uses the shared motion, text/number, colour and optional measurement runtime. One primitive display is enhanced; mixed rich content and unknown typography retain native
 paint without changing caller font features. Labels rewrap at final width, and growth that
 could hide the name settles immediately. A native label/control association works without
-JavaScript; application rename controls need hydration. The historical T0 4 KiB gzip source
-reference excludes dependencies and remains advisory under ADR-023. Functional migration
+JavaScript; application rename controls need hydration. Functional migration
 does not certify page cost, device FPS or performance governance.
 
 ## Notes for AI

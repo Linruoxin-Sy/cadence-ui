@@ -1031,7 +1031,7 @@ is as wide as its widest item.
 - Items carry no entrance of their own: a row owns only its scoped colour family, and a plain row or
   label string replaces changed graphemes in place. The check/radio mark animates two properties on a
   14px span.
-- Budget: T2 (10 KB gzip). A page with a dozen closed menus pays for one component's source,
+- A page with a dozen closed menus pays for one component's source,
   no mounted popups, and no timers.
 
 ## Notes for AI
