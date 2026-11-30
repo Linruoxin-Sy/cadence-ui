@@ -14,7 +14,22 @@
  */
 
 import { readFile } from "node:fs/promises";
-import { parseClosingIssue } from "./check.mjs";
+
+/** Reads the single `Closes #<n>` a pull request body carries. Inlined when the `plan`
+ * check was removed with the contract suite; the label workflow still needs it. */
+function parseClosingIssue(body) {
+  const matches = [...String(body ?? "").matchAll(/\bcloses\s+#(\d+)\b/gi)];
+  const found = matches.map((match) => Number(match[1]));
+  if (found.length === 1) return { ok: true, number: found[0], found, problem: null };
+  const detail =
+    found.length === 0 ? "found 0" : `found ${found.length} (${found.map((number) => `#${number}`).join(", ")})`;
+  return {
+    ok: false,
+    number: null,
+    found,
+    problem: `PR body must contain exactly one "Closes #<n>"; ${detail}.`,
+  };
+}
 
 const STATUS_LABELS = ["status:ready", "status:claimed", "status:blocked", "status:in-review", "status:done"];
 
