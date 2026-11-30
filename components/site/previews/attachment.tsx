@@ -106,7 +106,6 @@ function Images() {
       {(["done", "processing"] as const).map((state) => (
         <Attachment key={state} state={state} orientation="vertical" aria-busy={state === "processing"}>
           <AttachmentMedia variant="image">
-            {/* biome-ignore lint/performance/noImgElement: Native images are the public AttachmentMedia composition. */}
             <img src={imageUrl} width={80} height={80} alt="Interface diagram" />
           </AttachmentMedia>
           <AttachmentContent>

@@ -19,7 +19,7 @@ function AnimatedText({ value, locale, granularity = "auto", className, ref: ext
   const text = useTextPresentation(node, value, cm, node, {
     locale,
     granularity,
-    characterStagger: cm.reduced ? false : true,
+    characterStagger: !cm.reduced,
   });
   return (
     <span {...props} ref={ref} className={cn(className)} data-slot="animated-text" data-motion={cm.mode}>

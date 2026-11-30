@@ -52,7 +52,7 @@ export function ratioGeometry(
   axis: RatioAxis | null,
   origin: number | null,
 ): GeometryDestination | null {
-  if (!axis || !host || !host.isConnected) return null;
+  if (!axis || !host?.isConnected) return null;
   if (host.closest("[hidden],[inert]")) return null;
   const box = ratioFrame(host);
   const css = host.ownerDocument.defaultView?.getComputedStyle(host);
