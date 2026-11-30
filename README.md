@@ -130,7 +130,7 @@ pnpm format           # rewrite files with Biome
 pnpm registry:build   # rebuild public/r from registry.json + content
 pnpm upstream:sync    # re-pin shadcn's source and refresh upstream/manifest.json
 pnpm parity:check     # compare exports and data-slot values with that pin
-pnpm check            # typecheck + lint + registry check + parity + tests
+pnpm check            # the gate: typecheck + lint shipped source + browser smoke (~17s)
 node scripts/new-item.mjs --name tooltip --tier T2   # scaffold a component
 ```
 

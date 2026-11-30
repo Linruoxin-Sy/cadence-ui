@@ -5,6 +5,12 @@ interactions. Components report changes; shared policy coordinates them; recipes
 their presentation; CSS, Motion and existing engine adapters execute it. T0–T5 no longer grant or
 deny animation capabilities. Numerical budgets and their classes are decided in §7 (ADR-026).
 
+> **Verification note (2026-11-30).** The motion test helpers this document names —
+> `expectMotionContract`, the v2 action plan, the `tests/components/*.test.tsx` suites and the Playwright
+> specs — were deleted with the contract suite ([ADR-030](adr.md#adr-030--tests-are-a-browser-smoke-lane-and-the-contract-suite-is-deleted)).
+> The design below still describes the intended behaviour; nothing in it is gated any more. See
+> [testing.md](testing.md).
+
 This is the accepted target design, replacing the tier-gated animation design. It is not a claim that
 v2 has shipped. The [implementation plan](animation-system-plan.md) owns rollout dependencies and
 acceptance. ADR-020 records the architectural change. Component source, registry metadata and

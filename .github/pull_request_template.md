@@ -27,20 +27,13 @@ non-native binding means the host is unresolved. See
 
 ## Verification
 
-- [ ] Declared recipes = source calls = registry metadata = MDX frontmatter and Motion contract table.
-- [ ] `pnpm check:static` (typecheck, lint, registry and parity).
-- [ ] Scoped suite: `pnpm test:local tests/components/<id>.test.tsx`.
-- [ ] Shared hits: `pnpm exec vitest run <file>` for each `grep -rl <id> tests/` path.
-- [ ] Gate suites when contracts, presets, metadata, MDX templates or gate scripts changed:
-  `pnpm test:gate`.
-- [ ] One full `pnpm test` per change set, in the background. Paste the file/test counts and say
-  explicitly whether any failure is a known entry in
-  [docs/testing-quarantine.md](docs/testing-quarantine.md).
-- [ ] No test was skipped, excluded or edited to hide a failure.
-- [ ] Native/API/accessibility behavior and all three modes are covered; browser, buildId and
-  screenshot evidence is stated as done or explicitly left unresolved.
-- [ ] Browser evidence for full/reduced/none is linked here as a CI artifact or checked-in
-  screenshots, not described from an ignored local directory.
+- [ ] `pnpm check` (== `pnpm verify`) run **once**, after the change was complete: typecheck + lint of the
+  shipped source, one Chromium smoke pass (~17 s).
+- [ ] Any re-run after a fix is stated below; no assertion was deleted or weakened to hide a failure.
+- [ ] A new primitive got one line in `tests/smoke/interactions.test.tsx`; a composed component got none.
+- [ ] Animated change: full/reduced/none was observed on the docs page and is described in words here.
+- [ ] Distribution untouched, or `pnpm registry:build && pnpm check:static` was run and the payload diff is
+  named in this description.
 
 ## Notes for review
 

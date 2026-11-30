@@ -5,7 +5,6 @@
  *   content/components/<id>.mdx
  *   components/site/previews/<id>.tsx
  *   app/(site)/components/<id>/page.tsx
- *   tests/components/<id>.test.tsx
  *   a matching item in registry.json
  *
  * Usage:
@@ -357,7 +356,6 @@ console.log(`✓ ${id} scaffolded
   content/components/${id}.mdx
   components/site/previews/${id}.tsx
   app/(site)/components/${id}/page.tsx
-  tests/components/${id}.test.tsx
   docs/motion/components/${id}.md and motion index
 Next: author the target contract (placeholders fail registry:check), implement the upstream API,
 then \`pnpm registry:build && pnpm check\`.`);

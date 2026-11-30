@@ -5,19 +5,20 @@ This directory contains current concepts and contracts. User-facing documentatio
 `registry.json`. The execution plan and its acceptance evidence live in the issue tracker; Git
 history records completed work and measurements, and each issue records how its task ended.
 
-| Read                                                            | Before                                                                               |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| [Onboarding](onboarding.md)                                     | Setting up the repository, claiming an issue, or opening a first pull request        |
-| [Overall design](overall-design.md)                             | Changing architecture, install paths, shared code, APIs, themes or the build         |
-| [Animation system](animation-system.md)                         | Changing tokens, recipes, modes, engine integration or motion tests                  |
-| [Individual component motion](motion/README.md)                 | Designing or reviewing one component's parts, choreography and six capabilities      |
-| [Motion evidence recipes](motion/evidence-recipes.md)           | Writing source that the gates can certify, or diagnosing a record that will not join |
-| [Motion presets and bindings](motion/presets.md)                | Selecting component rhythm or changing shared parameter assignments                  |
-| [Where the rollout plan lives](animation-system-plan.md)        | Choosing a v2 migration task: the phase epics point at the issue for each one        |
-| [Site and distribution](documentation-site-and-distribution.md) | Changing MDX, previews, site controls, registry HTTP or snapshots                    |
-| [Architecture decisions](adr.md)                                | Revisiting a foundational decision                                                   |
-| [Scope and next work](parity-plan.md)                           | Choosing work, a tier or a batch, or checking unresolved requirements                |
-| [Performance acceptance](performance-acceptance.md)             | Reading a budget verdict, or rerunning the sweep behind one                          |
+| Read                                                            | Before                                                                                |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| [Onboarding](onboarding.md)                                     | Setting up the repository, claiming an issue, or opening a first pull request         |
+| [Overall design](overall-design.md)                             | Changing architecture, install paths, shared code, APIs, themes or the build          |
+| [Animation system](animation-system.md)                         | Changing tokens, recipes, modes, engine integration or motion tests                   |
+| [Individual component motion](motion/README.md)                 | Designing or reviewing one component's parts, choreography and six capabilities       |
+| [Motion evidence recipes](motion/evidence-recipes.md)           | Writing source that the gates can certify, or diagnosing a record that will not join  |
+| [Motion presets and bindings](motion/presets.md)                | Selecting component rhythm or changing shared parameter assignments                   |
+| [Where the rollout plan lives](animation-system-plan.md)        | Choosing a v2 migration task: the phase epics point at the issue for each one         |
+| [Site and distribution](documentation-site-and-distribution.md) | Changing MDX, previews, site controls, registry HTTP or snapshots                     |
+| [Testing convention](testing.md)                                | Running, adding or deleting a test; changing CI; deciding whether a claim is verified |
+| [Architecture decisions](adr.md)                                | Revisiting a foundational decision                                                    |
+| [Scope and next work](parity-plan.md)                           | Choosing work, a tier or a batch, or checking unresolved requirements                 |
+| [Performance acceptance](performance-acceptance.md)             | Reading a budget verdict, or rerunning the sweep behind one                           |
 
 The animation system defines the accepted v2 target, and the implementation now delivers it for every
 motion id; [animation-system-plan.md](animation-system-plan.md) records what that completion covers and

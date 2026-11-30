@@ -54,11 +54,11 @@
   },
   "overrides": [
     {
-      "includes": ["tests/e2e/**", "playwright.config.ts"],
+      "includes": ["components/site/previews/**"],
       "linter": {
         "rules": {
-          "correctness": {
-            "noPlaywrightMissingAwait": "on"
+          "performance": {
+            "noImgElement": "off"
           }
         }
       }

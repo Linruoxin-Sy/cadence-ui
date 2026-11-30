@@ -14,7 +14,7 @@ export function avatarDestination(host: HTMLElement): GeometryDestination | null
   const box = naturalGeometry(host);
   if (!box || !(box.width > 0) || !(box.height > 0)) return null;
   const css = host.ownerDocument.defaultView?.getComputedStyle(host);
-  if (!css || css.aspectRatio !== "auto") return null;
+  if (css?.aspectRatio !== "auto") return null;
   if (host.children.length > motionLimits.collectionVisuals) return null;
   const family = css.transitionProperty.split(",").map((value) => value.trim());
   const durations = css.transitionDuration.split(",").map(Number.parseFloat);

@@ -20,7 +20,7 @@ import { useStateColor } from "../lib/css-motion";
 import { createInlineEntrance } from "../lib/inline-entrance";
 import { createInlinePresence } from "../lib/inline-presence";
 import { createMeasuredGeometry, type GeometryDestination, naturalGeometry } from "../lib/measured-geometry";
-import { bindMotionParameters, geometryCompact, layoutCompact, layoutSelection, motionLimits } from "../lib/motion";
+import { bindMotionParameters, geometryCompact, layoutSelection, motionLimits } from "../lib/motion";
 import {
   createPresentationScope,
   documentPresentation,
@@ -175,7 +175,7 @@ function createPaginationTrail(input: {
       const entries: { identity: object; member: Member; node: HTMLElement }[] = [];
       for (const [identity, member] of input.members) {
         const node = member.host.current;
-        if (!node || !node.isConnected || node.parentElement !== list) continue;
+        if (!node?.isConnected || node.parentElement !== list) continue;
         if (entries.length >= motionLimits.collectionVisuals) {
           passive = true;
           break;
@@ -203,7 +203,7 @@ function createPaginationTrail(input: {
       const only = links.length === 1 ? links[0] : null;
       const palette =
         list.getAttribute("data-cadence-palette") === "known" &&
-        (!only || only.getAttribute("data-cadence-palette") !== "caller");
+        only?.getAttribute("data-cadence-palette") !== "caller";
       const target: SelectionBox | null =
         only && palette && available && markerHost && pathSafe(only, list) ? boxWithin(only, list, rect, scale) : null;
       const readable = Boolean(target) && target !== null && target.width > 0 && target.height > 0 && target.y >= 0;

@@ -70,7 +70,7 @@ const matrix = items.map((item) => {
     source,
     upstream: upstream.items[item.name],
     imports: [...text.matchAll(/from "([^"]+)"/g)].map((match) => match[1]),
-    priorSuite: `tests/components/${item.name}.test.tsx`,
+    priorSuite: null,
     priorEvidence: "Historical suites/handoffs retained; no library-wide runtime conclusion inferred.",
     exports,
   };

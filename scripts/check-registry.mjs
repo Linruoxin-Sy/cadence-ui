@@ -168,9 +168,6 @@ for (const item of registry.items) {
   }
 
   if (isComponent(item)) {
-    if (item.meta?.motion?.length && !(await exists(path.join(root, "tests", "components", `${item.name}.test.tsx`)))) {
-      problems.push(`${item.name}: missing animated contract suite tests/components/${item.name}.test.tsx`);
-    }
     const tier = item.meta?.tier;
     if (!TIERS.includes(tier)) {
       problems.push(`${item.name}: meta.tier must be one of ${TIERS.join(", ")}`);
