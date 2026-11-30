@@ -390,8 +390,7 @@ on completion, cancellation, parent close and unmount, exposing the current call
 Horizontal separators fill available width; vertical separators need a parent with a defined height.
 Orientation is caller-owned, with no automatic breakpoint.
 
-Separator uses the shared Motion geometry and opacity executors plus scoped CSS colour policy. T0
-is a historical source-budget label. Base UI behavior requires hydration; native
+Separator uses the shared Motion geometry and opacity executors plus scoped CSS colour policy. Base UI behavior requires hydration; native
 HTML behavior remains browser-owned. Server-rendered markup does not imply that every interaction
 works without JavaScript. The registry enforces a 4 KiB gzip budget for this item's own shipped
 source; dependencies and application bundles are measured separately.

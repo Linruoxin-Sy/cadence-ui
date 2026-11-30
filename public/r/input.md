@@ -471,8 +471,7 @@ component adds no wrapper element around the control.
 
 Cadence adds one shared motion runtime for the insertion opacity, the chrome paint and the
 optional measured box; the editor itself is never duplicated or mirrored, and no per-keystroke
-measurement, observer or text layer is created. Numeric source budgets remain advisory under
-ADR-023 and are not a performance pass. Base UI behavior requires hydration; native HTML
+measurement, observer or text layer is created. Base UI behavior requires hydration; native HTML
 behavior remains browser-owned, and server-rendered markup does not imply that every
 interaction works without JavaScript.
 

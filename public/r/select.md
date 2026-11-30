@@ -837,7 +837,7 @@ touch opening disables this alignment and uses anchored placement. The value she
 - Work is bounded to one captured run and the current text/geometry revisions; new targets cancel obsolete paint rather than queueing it.
 - The real option list is not virtualised. Primitive label and scoped paint owners preserve native collection identity.
 - Temporary width/height overlays release to current native sizing on completion or cancellation. No hidden copy of consumer content is rendered for measurement.
-- Historical T3 source and page/runtime budgets are advisory under ADR-023. Functional migration does not certify numerical cost, CLS or real-device frame-rate acceptance; performance governance follows full-library migration.
+Functional migration does not certify numerical cost, CLS or real-device frame-rate acceptance; performance governance follows full-library migration.
 
 ## Notes for AI
 

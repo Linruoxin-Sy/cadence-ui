@@ -7,7 +7,6 @@ intensity: medium
 motionProfile: {"scope":"local","travel":"compact","coordination":"group","reason":"Short key opacity and changed label runs accompany bounded key sizing and identity-preserving chord reflow."}
 motionCoverage: {"schema":1,"effects":{"data.transition/one-shot":[{"relationship":"default","owner":"kbd","reason":"Kbd integrates the exact key or chord property owner; native labels, rich content and unsafe geometry preserve immediate semantic targets."}],"exit.fade/one-shot":[{"relationship":"default","owner":"kbd","reason":"Kbd integrates the exact key or chord property owner; native labels, rich content and unsafe geometry preserve immediate semantic targets."}],"layout.move/one-shot":[{"relationship":"default","owner":"kbd","reason":"Kbd integrates the exact key or chord property owner; native labels, rich content and unsafe geometry preserve immediate semantic targets."}],"geometry.resize/measured":[{"relationship":"default","owner":"kbd","reason":"Kbd integrates the exact key or chord property owner; native labels, rich content and unsafe geometry preserve immediate semantic targets."}],"state.color/css-transition":[{"relationship":"default","owner":"kbd","reason":"Kbd integrates the exact key or chord property owner; native labels, rich content and unsafe geometry preserve immediate semantic targets."}],"text.change/changed-runs":[{"relationship":"default","owner":"kbd","reason":"Kbd integrates the exact key or chord property owner; native labels, rich content and unsafe geometry preserve immediate semantic targets."}]}}
 complexity: S
-tier: T0
 since: 0.2.0
 deps: ["motion"]
 registryDeps: ["@cadence/cadence-utils","@cadence/cadence-provider","@cadence/cadence-geometry","@cadence/cadence-text"]
@@ -189,7 +188,7 @@ The group measures committed destination boxes rather than following animated ke
 Keys and key groups use intrinsic inline sizes. The caller owns wrapping or scrolling long shortcut
 descriptions; these labels do not register keyboard shortcuts.
 
-T0 remains the historical documentation/source-budget label. Kbd now uses the shared client motion runtime; its 4 KiB gzip source comparison is advisory under ADR-023. Functional migration does not certify page/runtime, CLS or device FPS budgets. Server/no-JS markup stays readable; application actions and enhanced changes need hydration. Long descriptions wrap outside the single-line chord; the caller owns constrained overflow.
+Functional migration does not certify page/runtime, CLS or device FPS budgets. Server/no-JS markup stays readable; application actions and enhanced changes need hydration. Long descriptions wrap outside the single-line chord; the caller owns constrained overflow.
 
 ## Notes for AI
 

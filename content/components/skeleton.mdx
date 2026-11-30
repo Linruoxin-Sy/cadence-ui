@@ -7,7 +7,6 @@ intensity: subtle
 motionProfile: {"scope":"local","travel":"none","coordination":"independent","reason":"The padding pulse changes local opacity only; the placeholder's own box and surface paint are separate local owners."}
 motionCoverage: {"schema":1,"effects":{"data.transition/continuous":[{"relationship":"default","owner":"skeleton","reason":"A visible busy placeholder owns the theme-clock opacity pulse on its own host; idle and downgraded modes carry no loop."}],"geometry.resize/measured":[{"relationship":"default","owner":"skeleton","reason":"An explicit placeholder shape revision interpolates its own measured box; passive responsive sizing stays native."}],"state.color/css-transition":[{"relationship":"default","owner":"skeleton","reason":"The placeholder surface owns its own background/border/shadow clock while the opacity pulse stays a separate property owner."}]}}
 complexity: S
-tier: T4
 since: 0.2.0
 deps: ["motion"]
 registryDeps: ["@cadence/cadence-motion", "@cadence/cadence-utils", "@cadence/cadence-provider", "@cadence/cadence-geometry"]

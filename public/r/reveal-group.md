@@ -334,8 +334,8 @@ Native layout and caller breakpoints determine size and overflow. ResizeObserver
 pixel insets and reachable huge-target thresholds. Matching native observers are shared. Cyclic rhythm
 uses stable slots modulo three, with at most 20 active targets and 400ms aggregate outstanding delay;
 overflow is visible immediately. No target queue, animation timer or per-frame layout polling.
-The own-source tier ceiling and dedicated installed cost exclude different things; provider/dependency
-and complete page costs must be measured separately. Overall v2 and real-device performance remain gated.
+Own-source and installed cost exclude different things; provider, dependency and page costs are
+measured separately.
 
 ## Notes for AI
 

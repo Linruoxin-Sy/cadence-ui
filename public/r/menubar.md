@@ -900,7 +900,7 @@ trigger, or a `navigation-menu`; long-pressing a menu bar is not a gesture anyon
 - One portal per open menu; a closed bar mounts only its triggers.
 - The bar owns one opacity entrance and two small scoped paint families; the open panel keeps
   the same anchored presence, measured shell and row palettes as `dropdown-menu`.
-- Budget: T2 (10 KB gzip). The item parts come from `dropdown-menu` through a
+- The item parts come from `dropdown-menu` through a
   `registryDependencies` entry, so the two install once and the menu behaviour is one file.
 
 ## Notes for AI

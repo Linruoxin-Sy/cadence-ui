@@ -725,9 +725,7 @@ native. Table adds no measured size writer, no per-cell observer and no per-cell
 controller; each cell is the caller's own content. Interactive children and application
 handlers still need their own client code, and server-rendered markup does not
 imply that every interaction works without
-JavaScript. The historical T0 source reference for this item is advisory under
-[ADR-023](/docs/adr#adr-023--effects-first-migration-performance-governance-afterwards); it is not a
-functional gate, and dependency and application bundles are measured separately.
+JavaScript.
 
 ## Notes for AI
 

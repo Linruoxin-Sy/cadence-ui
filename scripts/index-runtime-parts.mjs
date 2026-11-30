@@ -184,7 +184,6 @@ const items = registry.items
   .map((i) => ({
     id: i.name,
     recipes: i.meta.motion,
-    tier: i.meta.tier,
     targets: parts[i.name] ?? [],
     delegates: delegates[i.name] ?? [],
     disposition:

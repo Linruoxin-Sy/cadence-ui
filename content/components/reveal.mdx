@@ -7,7 +7,6 @@ intensity: medium
 motionProfile: {"scope":"surface","travel":"compact","coordination":"independent","reason":"An explicitly composed offscreen host enters with opacity and compact travel; first-screen content remains native."}
 motionCoverage: {"schema":1,"effects":{"reveal/viewport":[{"relationship":"default","owner":"reveal","reason":"Reveal integrates explicit viewport enhancement at its own parts, using the reached installed executor."}]}}
 complexity: S
-tier: T1
 since: 0.6.0
 deps: ["@base-ui/react"]
 registryDeps: ["@cadence/cadence-reveal","@cadence/cadence-utils"]
@@ -122,8 +121,8 @@ Native layout and caller breakpoints determine size and overflow. ResizeObserver
 pixel insets and reachable huge-target thresholds. Matching native observers are shared. Cyclic rhythm
 uses stable slots modulo three, with at most 20 active targets and 400ms aggregate outstanding delay;
 overflow is visible immediately. No target queue, animation timer or per-frame layout polling.
-The own-source tier ceiling and dedicated installed cost exclude different things; provider/dependency
-and complete page costs must be measured separately. Overall v2 and real-device performance remain gated.
+Own-source and installed cost exclude different things; provider, dependency and page costs are
+measured separately.
 
 ## Notes for AI
 

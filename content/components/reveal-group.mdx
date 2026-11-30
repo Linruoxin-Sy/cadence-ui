@@ -7,7 +7,6 @@ intensity: medium
 motionProfile: {"scope":"surface","travel":"compact","coordination":"group","reason":"An explicit scope coordinates registered Reveal hosts with optional bounded cycle stagger; it creates no animated wrapper."}
 motionCoverage: {"schema":1,"effects":{"reveal/viewport":[{"relationship":"composed","owner":"reveal-group","reason":"RevealGroup coordinates explicitly registered caller-composed Reveal hosts; the group adds no animated DOM."}]}}
 complexity: S
-tier: T1
 since: 0.6.0
 deps: []
 registryDeps: ["@cadence/reveal","@cadence/cadence-reveal"]
@@ -130,8 +129,8 @@ Native layout and caller breakpoints determine size and overflow. ResizeObserver
 pixel insets and reachable huge-target thresholds. Matching native observers are shared. Cyclic rhythm
 uses stable slots modulo three, with at most 20 active targets and 400ms aggregate outstanding delay;
 overflow is visible immediately. No target queue, animation timer or per-frame layout polling.
-The own-source tier ceiling and dedicated installed cost exclude different things; provider/dependency
-and complete page costs must be measured separately. Overall v2 and real-device performance remain gated.
+Own-source and installed cost exclude different things; provider, dependency and page costs are
+measured separately.
 
 ## Notes for AI
 

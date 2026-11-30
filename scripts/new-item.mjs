@@ -8,7 +8,7 @@
  *   a matching item in registry.json
  *
  * Usage:
- *   node scripts/new-item.mjs --name tooltip --tier T2 --batch B4 --title "Tooltip" \
+ *   node scripts/new-item.mjs --name tooltip --batch B4 --title "Tooltip" \
  *     --description "Hints for icon buttons, shortcuts, and truncated values." [--category overlay] \
  *     [--input] [--motion popup.anchored] [--intensity subtle] [--complexity M] [--since 0.3.0]
  */
@@ -29,7 +29,6 @@ function flag(name, fallback) {
 }
 
 const id = flag("name");
-const tier = flag("tier", "T0");
 const title = flag(
   "title",
   id ? id.replace(/(^|-)([a-z])/g, (_, dash, letter) => `${dash ? " " : ""}${letter.toUpperCase()}`) : undefined,
@@ -41,7 +40,7 @@ const motion = (flag("motion", "") || "")
   .split(",")
   .map((value) => value.trim())
   .filter(Boolean);
-// No tier or recipe-name heuristic decides authored perceptual extent.
+// No heuristic decides authored perceptual extent.
 const intensity = flag("intensity", "subtle");
 const motionProfile = {
   scope: motion.length ? "local" : "static",
@@ -64,14 +63,12 @@ const motionCoverage = {
     ]),
   ),
 };
-const complexity = flag("complexity", ["T0", "T1"].includes(tier) ? "S" : "M");
+const complexity = flag("complexity", "S");
 const since = flag("since", "0.2.0");
 const dependencies = motion.length ? ["@base-ui/react", "motion"] : [];
 const registryDependencies = motion.length
   ? ["@cadence/cadence-motion", "@cadence/cadence-utils", "@cadence/cadence-provider"]
   : ["@cadence/cadence-utils"];
-
-const TIERS = new Set(["T0", "T1", "T2", "T3", "T4", "T5"]);
 
 function fail(message) {
   console.error(`new-item: ${message}`);
@@ -81,7 +78,6 @@ function fail(message) {
 if (!id || !/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(id)) fail("--name must be kebab-case");
 if (!title) fail("--title is required");
 if (!description) fail("--description is required (it must match registry.json exactly)");
-if (!TIERS.has(tier)) fail(`--tier must be one of ${[...TIERS].join(", ")}`);
 if (!/^B[1-9]$/.test(batch ?? "")) fail("--batch is required (B1–B9, see docs/parity-plan.md §7)");
 
 const pascal = id
@@ -155,7 +151,6 @@ intensity: ${intensity}
 motionProfile: ${JSON.stringify(motionProfile)}
 motionCoverage: ${JSON.stringify(motionCoverage)}
 complexity: ${complexity}
-tier: ${tier}
 since: ${since}
 deps: ${JSON.stringify(dependencies)}
 registryDeps: ${JSON.stringify(registryDependencies)}
@@ -221,17 +216,12 @@ ${motionSection}
 
 - TODO: role, keyboard, focus, screen-reader behaviour.
 
-${
-  !["T0", "T1"].includes(tier)
-    ? `## Keyboard interactions
+## Keyboard interactions
 
 | Keys | Action |
 | --- | --- |
 | Escape | TODO |
 
-`
-    : ""
-}
 ${
   input
     ? `## Validation and data ownership
@@ -243,8 +233,7 @@ TODO: caller owns values, validation, errors and submission; render supplied inv
 ## Responsiveness and performance
 
 TODO: describe actual parent sizing, overflow, breakpoint and SSR behavior, installed runtime
-and source cost. Tier selects a documentation profile, not a size allowance: ADR-026 retired the
-source ladder as a budget. Describe only implemented motion, and compare cost against ADR-026.
+and source cost. Describe only implemented motion; cost is measured by a release sweep.
 
 ## Notes for AI
 
@@ -254,7 +243,7 @@ source ladder as a budget. Describe only implemented motion, and compare cost ag
 exampleCatalog[id] = ["composition"];
 const templateProblems = validateDocTemplate(
   matter(docs).content,
-  { name: id, meta: { tier }, input },
+  { name: id, meta: {}, input },
   docPath,
   exampleCatalog,
 );
@@ -338,7 +327,6 @@ const entry = {
   ],
   meta: {
     since,
-    tier,
     batch,
     motion,
     intensity,

@@ -7,7 +7,6 @@ intensity: medium
 motionProfile: {"scope":"surface","travel":"compact","coordination":"independent","reason":"The popup owns one anchored envelope and one scoped surface paint, each chip, standalone trigger and chips frame keeps its own insertion and paint, and the item tick morphs on a retained host without moving rows."}
 motionCoverage: {"schema":1,"effects":{"data.transition/one-shot":[{"relationship":"default","owner":"combobox","reason":"Combobox integrates this exact form at its own native popup, chips frame, chip or standalone trigger."},{"relationship":"inherited","owner":"input-group","reason":"The composed Input Group frame and Button keep their own migrated insertion owner inside this composition; the editor is Base UI's native input."},{"relationship":"inherited","owner":"button","reason":"The composed Input Group frame and Button keep their own migrated insertion owner inside this composition; the editor is Base UI's native input."}],"popup.anchored/one-shot":[{"relationship":"default","owner":"combobox","reason":"The popup surface owns one anchored entrance and its anchored ending on its own rendered host; Base UI keeps the portal, placement and dismissal."}],"state.color/css-transition":[{"relationship":"default","owner":"combobox","reason":"The popup, option row, chip pill, chips frame, standalone trigger and separator rule each own scoped paint on their own host."},{"relationship":"inherited","owner":"input-group","reason":"The composed Input Group frame and Button keep their own migrated colour owner inside this composition; the editor keeps Base UI's native paint."},{"relationship":"inherited","owner":"button","reason":"The composed Input Group frame and Button keep their own migrated colour owner inside this composition; the editor keeps Base UI's native paint."}],"state.morph/one-shot":[{"relationship":"default","owner":"combobox","reason":"Each option keeps one retained tick host that morphs from the committed selected state without moving the row."}]}}
 complexity: L
-tier: T2
 since: 0.4.0
 deps: ["@base-ui/react","lucide-react","motion"]
 registryDeps: ["@cadence/cadence-motion","@cadence/cadence-utils","@cadence/cadence-provider","@cadence/input-group","@cadence/button"]
@@ -1252,8 +1251,7 @@ of scrolling horizontally, and the popup widens to the chips container.
 - The popup width and height remain Base UI's anchor/available-space owners; Combobox writes no independent
   box, so no measurement transaction competes with the positioner.
 - The filter is synchronous over whatever `items` holds; a remote list is a debounce in the caller, not a
-  behaviour of this component. Tier source budgets are advisory under ADR-023; performance governance is
-  deferred until functional migration completes.
+  behaviour of this component.
 
 ## Notes for AI
 

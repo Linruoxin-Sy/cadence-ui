@@ -7,7 +7,6 @@ intensity: medium
 motionProfile: {"scope":"collection","travel":"none","coordination":"group","reason":"Avatar coordinates an avatar group's presence and membership extent while each avatar owns its own size, retained image paint, changed text and scoped palette."}
 motionCoverage: {"schema":1,"effects":{"data.transition/one-shot":[{"relationship":"default","owner":"avatar","reason":"Avatar integrates the avatar, badge, group and later count-tile entrances plus the current retained image paint; Base UI availability and caller media keep their native owners."}],"exit.fade/one-shot":[{"relationship":"default","owner":"avatar","reason":"Avatar fades a retained avatar, badge, group or count tile on its original host without cloning children or their resources."}],"geometry.resize/measured":[{"relationship":"default","owner":"avatar","reason":"Avatar owns an explicit size change and AvatarGroup owns the membership-driven extent; image decode and parent constraints stay native."}],"text.change/changed-runs":[{"relationship":"default","owner":"avatar","reason":"Avatar replaces changed runs in plain fallback initials, badge copy and count labels; rich caller children keep their own owners."}],"number.roll/reels":[{"relationship":"default","owner":"avatar","reason":"Avatar reels a direct numeric count value on the count display; formatted strings and identity numbers remain text."}],"state.color/css-transition":[{"relationship":"default","owner":"avatar","reason":"Avatar owns the fallback, badge and count surface-foreground palette it paints; the transparent root and caller-composed controls keep their own owners."}]}}
 complexity: M
-tier: T0
 since: 0.2.0
 deps: ["@base-ui/react","motion"]
 registryDeps: ["@cadence/cadence-motion","@cadence/cadence-utils","@cadence/cadence-provider","@cadence/cadence-geometry","@cadence/cadence-text","@cadence/cadence-number"]
@@ -308,7 +307,7 @@ Avatar sizes are explicit rather than breakpoint-driven. Groups overlap avatars;
 the visible count and supplies overflow text. Base UI owns image loading and fallback state after
 hydration.
 
-T0 adds a measured size adapter and a short presence/palette runtime; unchanged avatars
+A measured size adapter and a short presence/palette runtime; unchanged avatars
 interpolate nothing. Base UI behavior requires hydration; native HTML behavior remains
 browser-owned. Server-rendered markup does not imply that every interaction works without
 JavaScript. The registry enforces a 4 KiB gzip budget for this item's own shipped source;

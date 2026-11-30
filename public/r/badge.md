@@ -483,9 +483,7 @@ still requires hydration for application handlers. No additional item-specific C
 the installed Cadence theme/provider setup.
 
 One inline-size owner coordinates the root; text and reels share bounded transactions with current
-semantic output. Unknown geometry or text correspondence takes the immediate native path. T0 is a
-compatibility label. Historical source and bundle budgets are advisory during functional migration;
-performance governance and device acceptance remain deferred under ADR-023.
+semantic output. Unknown geometry or text correspondence takes the immediate native path.
 
 ## Notes for AI
 

@@ -21,7 +21,6 @@
       "@cadence/cadence-number"
     ],
     "since": "0.4.0",
-    "tier": "T3",
     "batch": "B6",
     "motion": [
       {
@@ -145,7 +144,6 @@
       "@cadence/cadence-surface-presence"
     ],
     "since": "0.2.0",
-    "tier": "T0",
     "batch": "B2",
     "motion": [
       "enter.pop",
@@ -261,7 +259,6 @@
       "@cadence/cadence-modal-presence"
     ],
     "since": "0.3.0",
-    "tier": "T2",
     "batch": "B4",
     "motion": [
       {
@@ -401,7 +398,6 @@
       "@cadence/cadence-number",
       "@cadence/cadence-utils"
     ],
-    "tier": "T1",
     "batch": "B2",
     "motion": [
       {
@@ -452,7 +448,6 @@
       "@cadence/cadence-text",
       "@cadence/cadence-utils"
     ],
-    "tier": "T1",
     "batch": "B2",
     "motion": [
       {
@@ -509,7 +504,6 @@
       "@cadence/cadence-surface-presence"
     ],
     "since": "0.2.0",
-    "tier": "T0",
     "batch": "B1",
     "motion": [
       "enter.pop",
@@ -595,7 +589,6 @@
       "@cadence/button"
     ],
     "since": "0.5.0",
-    "tier": "T5",
     "batch": "B9",
     "motion": [
       "data.transition",
@@ -743,7 +736,6 @@
       "@cadence/cadence-number"
     ],
     "since": "0.2.0",
-    "tier": "T0",
     "batch": "B1",
     "motion": [
       "data.transition",
@@ -850,7 +842,6 @@
       "@cadence/cadence-number"
     ],
     "since": "0.2.0",
-    "tier": "T0",
     "batch": "B1",
     "motion": [
       "data.transition",
@@ -956,7 +947,6 @@
       "@cadence/cadence-text"
     ],
     "since": "0.2.0",
-    "tier": "T0",
     "batch": "B2",
     "motion": [
       "data.transition",
@@ -1060,7 +1050,6 @@
       "@cadence/cadence-number"
     ],
     "since": "0.5.0",
-    "tier": "T5",
     "batch": "B9",
     "motion": [
       "data.transition",
@@ -1176,7 +1165,6 @@
       "@cadence/cadence-number"
     ],
     "since": "0.2.0",
-    "tier": "T1",
     "batch": "B1",
     "motion": [
       "feedback.press",
@@ -1292,7 +1280,6 @@
       "@cadence/cadence-number"
     ],
     "since": "0.2.0",
-    "tier": "T0",
     "batch": "B2",
     "motion": [
       "data.transition",
@@ -1668,7 +1655,6 @@
       "@cadence/cadence-content"
     ],
     "since": "0.5.0",
-    "tier": "T4",
     "batch": "B7",
     "motion": [
       {
@@ -1758,7 +1744,6 @@
       "@cadence/cadence-surface-presence"
     ],
     "since": "0.2.0",
-    "tier": "T0",
     "batch": "B1",
     "motion": [
       "enter.pop",
@@ -1865,7 +1850,6 @@
       "@cadence/cadence-surface-presence"
     ],
     "since": "0.4.0",
-    "tier": "T4",
     "batch": "B6",
     "motion": [
       "data.transition",
@@ -1962,7 +1946,6 @@
       "@cadence/cadence-surface-presence"
     ],
     "since": "0.4.0",
-    "tier": "T4",
     "batch": "B7",
     "motion": [
       {
@@ -2028,7 +2011,6 @@
       "@cadence/cadence-utils"
     ],
     "since": "0.3.0",
-    "tier": "T1",
     "batch": "B3",
     "motion": [
       "data.transition",
@@ -2109,7 +2091,6 @@
       "@cadence/cadence-number"
     ],
     "since": "0.5.0",
-    "tier": "T5",
     "batch": "B9",
     "motion": [
       {
@@ -2310,7 +2291,6 @@
       "@cadence/cadence-number"
     ],
     "since": "0.4.0",
-    "tier": "T3",
     "batch": "B6",
     "motion": [
       {
@@ -2422,7 +2402,6 @@
       "@cadence/button"
     ],
     "since": "0.4.0",
-    "tier": "T2",
     "batch": "B5",
     "motion": [
       {
@@ -2530,7 +2509,6 @@
       "@cadence/input-group"
     ],
     "since": "0.3.0",
-    "tier": "T2",
     "batch": "B5",
     "motion": [
       {
@@ -2652,7 +2630,6 @@
       "@cadence/cadence-anchored-presence"
     ],
     "since": "0.4.0",
-    "tier": "T2",
     "batch": "B5",
     "motion": [
       {
@@ -2768,7 +2745,6 @@
       "@cadence/cadence-provider"
     ],
     "since": "0.5.0",
-    "tier": "T2",
     "batch": "B8",
     "motion": [
       "feedback.press",
@@ -2962,7 +2938,6 @@
       "@cadence/cadence-provider"
     ],
     "since": "0.5.0",
-    "tier": "T2",
     "batch": "B8",
     "motion": [
       {
@@ -3077,7 +3052,6 @@
       "@cadence/cadence-modal-presence"
     ],
     "since": "0.2.0",
-    "tier": "T2",
     "batch": "B4",
     "motion": [
       {
@@ -3190,7 +3164,6 @@
       "@cadence/cadence-modal-presence"
     ],
     "since": "0.3.0",
-    "tier": "T2",
     "batch": "B4",
     "motion": [
       {
@@ -3314,7 +3287,6 @@
       "@cadence/cadence-anchored-presence"
     ],
     "since": "0.4.0",
-    "tier": "T2",
     "batch": "B5",
     "motion": [
       {
@@ -3428,7 +3400,6 @@
       "@cadence/cadence-surface-presence"
     ],
     "since": "0.2.0",
-    "tier": "T0",
     "batch": "B2",
     "motion": [
       "enter.pop",
@@ -3543,7 +3514,6 @@
       "@cadence/separator"
     ],
     "since": "0.2.0",
-    "tier": "T0",
     "batch": "B2",
     "motion": [
       "data.transition",
@@ -3670,7 +3640,6 @@
       "@cadence/cadence-anchored-presence"
     ],
     "since": "0.3.0",
-    "tier": "T2",
     "batch": "B4",
     "motion": [
       {
@@ -3780,7 +3749,6 @@
       "@cadence/cadence-geometry"
     ],
     "since": "0.2.0",
-    "tier": "T0",
     "batch": "B1",
     "motion": [
       "data.transition",
@@ -3856,7 +3824,6 @@
       "@cadence/cadence-number"
     ],
     "since": "0.2.0",
-    "tier": "T0",
     "batch": "B2",
     "motion": [
       "data.transition",
@@ -4043,7 +4010,6 @@
       "@cadence/cadence-utils"
     ],
     "since": "0.3.0",
-    "tier": "T1",
     "batch": "B3",
     "motion": [
       "data.transition",
@@ -4121,7 +4087,6 @@
       "@cadence/cadence-number"
     ],
     "since": "0.2.0",
-    "tier": "T0",
     "batch": "B2",
     "motion": [
       "data.transition",
@@ -4224,7 +4189,6 @@
       "@cadence/cadence-text"
     ],
     "since": "0.2.0",
-    "tier": "T0",
     "batch": "B1",
     "motion": [
       "data.transition",
@@ -4325,7 +4289,6 @@
       "@cadence/cadence-number"
     ],
     "since": "0.2.0",
-    "tier": "T0",
     "batch": "B1",
     "motion": [
       "data.transition",
@@ -4422,7 +4385,6 @@
       "@cadence/dropdown-menu"
     ],
     "since": "0.4.0",
-    "tier": "T2",
     "batch": "B5",
     "motion": [
       {
@@ -4561,7 +4523,6 @@
       "@cadence/cadence-anchored-presence"
     ],
     "since": "0.5.0",
-    "tier": "T3",
     "batch": "B7",
     "motion": [
       {
@@ -4696,7 +4657,6 @@
       "@cadence/cadence-selection"
     ],
     "since": "0.2.0",
-    "tier": "T0",
     "batch": "B2",
     "motion": [
       "data.transition",
@@ -4811,7 +4771,6 @@
       "@cadence/cadence-anchored-presence"
     ],
     "since": "0.3.0",
-    "tier": "T2",
     "batch": "B4",
     "motion": [
       {
@@ -4923,7 +4882,6 @@
       "@cadence/cadence-number"
     ],
     "since": "0.3.0",
-    "tier": "T4",
     "batch": "B3",
     "motion": [
       "data.transition",
@@ -5029,7 +4987,6 @@
       "@cadence/cadence-utils"
     ],
     "since": "0.3.0",
-    "tier": "T1",
     "batch": "B3",
     "motion": [
       "data.transition",
@@ -5102,7 +5059,6 @@
       "@cadence/cadence-provider"
     ],
     "since": "0.4.0",
-    "tier": "T0",
     "batch": "B7",
     "motion": [
       "data.transition",
@@ -5161,7 +5117,6 @@
       "@cadence/cadence-reveal",
       "@cadence/cadence-utils"
     ],
-    "tier": "T1",
     "batch": "B2",
     "motion": [
       {
@@ -5212,7 +5167,6 @@
       "@cadence/reveal",
       "@cadence/cadence-reveal"
     ],
-    "tier": "T1",
     "batch": "B2",
     "motion": [
       {
@@ -5269,7 +5223,6 @@
       "@cadence/cadence-number"
     ],
     "since": "0.4.0",
-    "tier": "T0",
     "batch": "B6",
     "motion": [
       "data.transition",
@@ -5357,7 +5310,6 @@
       "@cadence/cadence-geometry"
     ],
     "since": "0.4.0",
-    "tier": "T3",
     "batch": "B5",
     "motion": [
       {
@@ -5488,7 +5440,6 @@
       "@cadence/cadence-geometry"
     ],
     "since": "0.2.0",
-    "tier": "T0",
     "batch": "B1",
     "motion": [
       "data.transition",
@@ -5575,7 +5526,6 @@
       "@cadence/cadence-modal-presence"
     ],
     "since": "0.3.0",
-    "tier": "T2",
     "batch": "B4",
     "motion": [
       {
@@ -5741,7 +5691,6 @@
       "@cadence/tooltip"
     ],
     "since": "0.5.0",
-    "tier": "T3",
     "batch": "B7",
     "motion": [
       {
@@ -5982,7 +5931,6 @@
       "@cadence/cadence-geometry"
     ],
     "since": "0.2.0",
-    "tier": "T4",
     "batch": "B1",
     "motion": [
       {
@@ -6058,7 +6006,6 @@
       "@cadence/cadence-utils"
     ],
     "since": "0.3.0",
-    "tier": "T1",
     "batch": "B3",
     "motion": [
       "data.transition",
@@ -6133,7 +6080,6 @@
       "@cadence/cadence-surface-presence"
     ],
     "since": "0.2.0",
-    "tier": "T4",
     "batch": "B2",
     "motion": [
       "enter.pop",
@@ -6226,7 +6172,6 @@
       "@cadence/cadence-utils"
     ],
     "since": "0.3.0",
-    "tier": "T1",
     "batch": "B3",
     "motion": [
       "data.transition",
@@ -6311,7 +6256,6 @@
       "@cadence/cadence-surface-presence"
     ],
     "since": "0.4.0",
-    "tier": "T0",
     "batch": "B6",
     "motion": [
       "enter.pop",
@@ -6379,7 +6323,6 @@
       "@cadence/cadence-number"
     ],
     "since": "0.4.0",
-    "tier": "T3",
     "batch": "B6",
     "motion": [
       {
@@ -6499,7 +6442,6 @@
       "@cadence/cadence-geometry"
     ],
     "since": "0.2.0",
-    "tier": "T0",
     "batch": "B1",
     "motion": [
       "data.transition",
@@ -6577,7 +6519,6 @@
       "@cadence/button"
     ],
     "since": "0.3.0",
-    "tier": "T2",
     "batch": "B5",
     "motion": [
       {
@@ -6727,7 +6668,6 @@
       "@cadence/cadence-selection"
     ],
     "since": "0.5.0",
-    "tier": "T3",
     "batch": "B7",
     "motion": [
       "data.transition",
@@ -6826,7 +6766,6 @@
       "@cadence/cadence-text"
     ],
     "since": "0.3.0",
-    "tier": "T1",
     "batch": "B3",
     "motion": [
       "feedback.press",
@@ -6929,7 +6868,6 @@
       "@cadence/cadence-selection"
     ],
     "since": "0.3.0",
-    "tier": "T3",
     "batch": "B3",
     "motion": [
       {
@@ -7072,7 +7010,6 @@
       "@cadence/cadence-anchored-presence"
     ],
     "since": "0.3.0",
-    "tier": "T2",
     "batch": "B4",
     "motion": [
       {

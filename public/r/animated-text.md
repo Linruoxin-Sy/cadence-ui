@@ -316,11 +316,9 @@ Known ancestor background, border-colour and box-shadow transitions remain indep
 ## Responsiveness and performance
 
 Native whitespace, newlines, typography and wrapping stay intact. Resize, scrolling, font changes or uncertain
-viewport/clipping mappings cancel presentation. No independent width/height spring or extra semantic tree is added.
-Planning caps at 2048 graphemes, 4096 middle comparisons and 64 aggregate live changed graphemes. Raster proof
+viewport/clipping mappings cancel presentation. No independent width/height spring or extra semantic tree is added. Planning caps at 2048 graphemes, 4096 middle comparisons and 64 aggregate live changed graphemes. Raster proof
 and paint cap at 262144 pixels and a 4096-pixel axis; overflow displays affected content immediately. The component
-does not queue historical values. Full-page and copied-dependency performance budgets remain under active work;
-this item does not establish overall Motion v2 performance acceptance.
+does not queue historical values.
 
 ## Notes for AI
 

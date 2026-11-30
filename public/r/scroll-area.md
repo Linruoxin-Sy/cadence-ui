@@ -675,8 +675,8 @@ plain child. No per-child measurement, per-line observer or second scroll loop i
 behavior requires hydration; native HTML behavior remains browser-owned. The server renders the real
 content and bounded overflow viewport, so native scrolling remains available without JavaScript.
 Custom track measurement, pointer dragging and caller-owned update buttons require hydration. The
-registry reports this item's own shipped source against its recorded tier reference; dependencies and
-application bundles are measured separately.
+registry reports this item's own shipped source; dependencies and application bundles are measured
+separately.
 
 ## Notes for AI
 

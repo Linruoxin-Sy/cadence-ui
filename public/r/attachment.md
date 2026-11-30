@@ -926,11 +926,8 @@ The Caller-owned file selection example reports a local filename and simulates m
 Cards cap at their parent's width; long names truncate. Groups scroll horizontally
 with no document overflow when their parent can shrink. Large lists should be
 paginated or virtualized by the application. The busy opacity loop is a CSS theme
-animation with no per-frame JavaScript; reduced and none stop it on the same span.
-One committed revision measures the changed tile's own box, with no per-frame layout
-read and no second writer over native scroll or snap placement. Numerical
-performance governance and real-device frame measurement remain deferred under
-ADR-023. No @shadcn/react dependency or streaming runtime is needed for this pinned API.
+animation with no per-frame JavaScript; reduced and none stop it on the same span. One committed revision measures the changed tile's own box, with no per-frame layout
+read and no second writer over native scroll or snap placement. No @shadcn/react dependency or streaming runtime is needed for this pinned API.
 
 ## AI usage notes
 

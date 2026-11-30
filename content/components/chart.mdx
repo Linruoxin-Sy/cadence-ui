@@ -7,7 +7,6 @@ intensity: medium
 motionProfile: {"scope":"collection","travel":"extended","coordination":"independent","reason":"Recharts interpolates the plotted geometry; Cadence does not add a second data-geometry writer."}
 motionCoverage: {"schema":1,"effects":{"enter.pop/one-shot":[{"relationship":"default","owner":"chart","reason":"A later inserted ChartContainer owns one local opacity entrance on its own root; initial and hydrated surfaces stay at their first-paint state."}],"data.transition/one-shot":[{"relationship":"default","owner":"chart","reason":"Chart integrates the existing content/data/status phase at its own parts, using the reached installed executor."}]}}
 complexity: M
-tier: T4
 since: 0.4.0
 deps: ["recharts@3.10.1", "motion"]
 registryDeps: ["@cadence/cadence-motion", "@cadence/cadence-utils", "@cadence/cadence-provider", "@cadence/cadence-surface-presence"]

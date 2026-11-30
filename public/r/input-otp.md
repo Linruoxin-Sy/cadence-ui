@@ -669,8 +669,7 @@ before shrinking the slots below 32px.
 One changed-run writer per visible slot, opacity only, plus one scoped colour owner on
 the slot itself; a group owns a single insertion opacity. No per-keystroke layout read:
 the caret position comes from the input, not from measurement, and an unchanged code
-creates no new revision. Numeric source budgets remain advisory under ADR-023 and are
-not a performance pass.
+creates no new revision.
 
 ## Notes for AI
 

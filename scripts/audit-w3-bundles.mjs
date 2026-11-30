@@ -25,7 +25,7 @@ const dir = path.resolve(process.argv[2] ?? `.cache/audits/consumer-bundles-${Da
 await mkdir(path.dirname(dir), { recursive: true });
 await mkdir(dir, { recursive: false });
 const registry = JSON.parse(await readFile("registry.json", "utf8"));
-const items = registry.items.filter((item) => item.meta?.tier);
+const items = registry.items.filter((item) => ["registry:ui", "registry:block"].includes(item.type));
 assert.equal(items.length, registry.items.filter((item) => /registry:(ui|block)/.test(item.type)).length);
 const common = {
   bundle: true,
@@ -110,7 +110,7 @@ for (const [name, contents] of [
     inputs: built.metafile.inputs,
   });
 }
-// Include the real shared Cadence helpers in the baseline, not a made-up source tier allowance.
+// Include the real shared Cadence helpers in the baseline, not an invented allowance.
 const { readdir } = await import("node:fs/promises");
 async function walk(root) {
   const entries = await readdir(root, { withFileTypes: true });

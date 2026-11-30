@@ -523,7 +523,7 @@ An ancestor Card owns the same entrance and resize cause once. Independently ove
 
 Cards follow their parent grid/flex layout. The caller owns columns, overflow and narrow-screen wrapping; `size="sm"` changes spacing, not a breakpoint. Fit uses natural fit-content CSS with one existing card-flow and no cloned children or permanent pixel height. Unsupported, hidden, constrained or focus-sensitive geometry resolves natively. Temporary animation locks release to current caller CSS; later viewport changes stay responsive.
 
-Card includes client motion, colour, measured geometry and bounded text/quantity helpers. Observers and active writers are retired on cleanup; rich body content is not traversed into animated display parts. Shared workload limits bound decoration and latest-target fallback. The historical T0 4 KiB own-source gzip reference is advisory under ADR-023; shared runtime and page costs are separate and performance governance remains deferred. No-JavaScript HTML stays readable, while example controls require hydration.
+Card includes client motion, colour, measured geometry and bounded text/quantity helpers. Observers and active writers are retired on cleanup; rich body content is not traversed into animated display parts. Shared workload limits bound decoration and latest-target fallback. No-JavaScript HTML stays readable, while example controls require hydration.
 
 ## Notes for AI
 

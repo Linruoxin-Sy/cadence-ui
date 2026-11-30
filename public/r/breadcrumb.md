@@ -527,8 +527,7 @@ Motion work is bounded to the visible path: one measurement per committed revisi
 crumb and no hidden measurement copy or list-invalid wrapper. A decorative ellipsis nested inside its item follows
 that item instead of writing a second transform. Base UI behavior requires hydration; native HTML behavior remains
 browser-owned. Composed controls retain their own dependencies and motion contracts. Server-rendered markup does not
-imply that every interaction works without JavaScript. The registry's source-size comparison for this item is
-advisory under ADR-023; dependencies and application bundles are measured separately.
+imply that every interaction works without JavaScript.
 
 ## Notes for AI
 

@@ -9,7 +9,7 @@ const principles = [
   },
   {
     title: "Motion with a reason",
-    body: "Every animation explains a state change. Components that do not need motion stay still, and every tier has a written budget.",
+    body: "Every animation explains a state change. Components that do not need motion stay still, and every animated property has one owner.",
   },
   {
     title: "UI only, no validation",
@@ -73,7 +73,7 @@ export default async function HomePage() {
                 <div className="flex items-center justify-between gap-3">
                   <h3 className="text-sm font-semibold">{doc.title}</h3>
                   <span className="rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground">
-                    {doc.tier ?? doc.intensity ?? "T0"}
+                    {doc.intensity ?? "static"}
                   </span>
                 </div>
                 <p className="mt-2 text-sm text-muted-foreground">{doc.description}</p>

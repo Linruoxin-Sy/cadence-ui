@@ -402,7 +402,7 @@ The group measures committed destination boxes rather than following animated ke
 Keys and key groups use intrinsic inline sizes. The caller owns wrapping or scrolling long shortcut
 descriptions; these labels do not register keyboard shortcuts.
 
-T0 remains the historical documentation/source-budget label. Kbd now uses the shared client motion runtime; its 4 KiB gzip source comparison is advisory under ADR-023. Functional migration does not certify page/runtime, CLS or device FPS budgets. Server/no-JS markup stays readable; application actions and enhanced changes need hydration. Long descriptions wrap outside the single-line chord; the caller owns constrained overflow.
+Functional migration does not certify page/runtime, CLS or device FPS budgets. Server/no-JS markup stays readable; application actions and enhanced changes need hydration. Long descriptions wrap outside the single-line chord; the caller owns constrained overflow.
 
 ## Notes for AI
 

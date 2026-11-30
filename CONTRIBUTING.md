@@ -173,8 +173,7 @@ A pull request is ready when the component has:
    on every part, and the same exports and props as shadcn.
 2. **Registry metadata**: `meta.batch` (from [the batch table](docs/parity-plan.md#7-batches)),
    `meta.motion`, `meta.intensity`, `meta.complexity`, `meta.upstream`, matching `meta.motionCoverage`
-   and `meta.motionProfile`. The schema also carries a `tier` label for the catalogue; it is metadata,
-   not an animation allowance. Declare only implemented recipes. Intra-registry dependencies are
+   and `meta.motionProfile`. Declare only implemented recipes. Intra-registry dependencies are
    namespaced (`@cadence/button`).
 3. **Docs** in `content/components/<id>.mdx` with frontmatter that matches `registry.json`
    (title, description, deps, registryDeps, motion, motionCoverage, motionProfile, intensity, complexity,

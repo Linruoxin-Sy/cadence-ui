@@ -1,5 +1,5 @@
 /** Installed ownership is deliberately smaller than the six-capability target.
- * No target action, tier or available helper supplies installed evidence.
+ * No action, relationship or available helper supplies installed evidence.
  */
 import { motionForms } from "./motion-manifest.mjs";
 

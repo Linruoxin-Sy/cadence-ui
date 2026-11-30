@@ -7,7 +7,6 @@ intensity: medium
 motionProfile: {"scope":"surface","travel":"extended","coordination":"independent","reason":"Each disclosure shell owns one measured block size while its retained inner body owns the content paint; the trigger keeps its own colour and display owners."}
 motionCoverage: {"schema":1,"effects":{"data.transition/one-shot":[{"relationship":"default","owner":"collapsible","reason":"Collapsible integrates one opacity entrance at its retained inner content paint when the panel opens."}],"exit.fade/one-shot":[{"relationship":"default","owner":"collapsible","reason":"Collapsible fades its own inner content paint while the primitive still retains the closing panel."}],"geometry.resize/measured":[{"relationship":"default","owner":"collapsible","reason":"The panel shell owns one measured block-size transaction over its natural inner body while open and idle."}],"state.color/css-transition":[{"relationship":"default","owner":"collapsible","reason":"Defined trigger surface and foreground paint transition under one focus-aware colour owner."}],"text.change/changed-runs":[{"relationship":"default","owner":"collapsible","reason":"Directly owned plain trigger and body strings replace only their changed graphemes."}],"number.roll/reels":[{"relationship":"default","owner":"collapsible","reason":"A supported direct numeric trigger or body quantity rolls only its changed places."}]}}
 complexity: M
-tier: T3
 since: 0.4.0
 deps: ["@base-ui/react", "motion"]
 registryDeps: ["@cadence/cadence-motion", "@cadence/cadence-utils", "@cadence/cadence-provider", "@cadence/cadence-geometry", "@cadence/cadence-text", "@cadence/cadence-number"]
@@ -433,9 +432,7 @@ The root and trigger are unstyled; use caller classes or compose Button for visu
 
 ## Performance
 
-T3 budget: 12 KB gzip. One ResizeObserver per mounted content panel, disconnected on unmount.
-Closed content unmounts by default. Initially open server content uses natural height before hydration.
-No timers or render-time measurements drive animation.
+One ResizeObserver per mounted content panel, disconnected on unmount. Closed content unmounts by default. Initially open server content uses natural height before hydration. No timers or render-time measurements drive animation.
 
 ## Notes for AI
 

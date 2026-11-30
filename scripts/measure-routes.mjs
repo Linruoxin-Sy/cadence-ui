@@ -44,7 +44,9 @@ const readySelectorShared = option("ready-shared", "main");
 await mkdir(out, { recursive: true });
 
 const registry = JSON.parse(await readFile(path.join(root, "registry.json"), "utf8"));
-const ids = registry.items.filter((item) => item.meta?.tier).map((item) => item.name);
+const ids = registry.items
+  .filter((item) => ["registry:ui", "registry:block"].includes(item.type))
+  .map((item) => item.name);
 const docs = (await readdir(path.join(root, "content/docs"))).filter((file) => file.endsWith(".mdx"));
 const routes = [
   ...ids.map((id) => ({ route: `/components/${id}`, kind: "component", id })),

@@ -7,7 +7,6 @@ intensity: medium
 motionProfile: {"scope":"surface","travel":"compact","coordination":"independent","reason":"Menubar owns the bar entrance plus the bar and trigger paint, while each open menu keeps dropdown-menu's anchored shell, row palettes and selection marks."}
 motionCoverage: {"schema":1,"effects":{"data.transition/one-shot":[{"relationship":"default","owner":"menubar","reason":"Menubar owns one independent bar insertion: a short opacity entrance on the bar root, with no travel, scale or resting opacity."}],"popup.anchored/one-shot":[{"relationship":"inherited","owner":"dropdown-menu","reason":"Menubar mounts dropdown-menu for popup opening; that installed component remains the integration owner."}],"exit.fade/one-shot":[{"relationship":"default","owner":"menubar","reason":"Menubar owns the retained bar's own opacity exit, completed through the enclosing presence, with no inherited entrance delay."},{"relationship":"inherited","owner":"dropdown-menu","reason":"Menubar mounts dropdown-menu for popup closing; that installed component remains the integration owner."}],"geometry.resize/measured":[{"relationship":"inherited","owner":"dropdown-menu","reason":"Each open menu shell is dropdown-menu's measured popup; menubar adds no second strip or popup measurement."}],"state.color/css-transition":[{"relationship":"default","owner":"menubar","reason":"The bar root and every top-level trigger own one scoped paint family each, so open and highlight feedback stays local to the bar."},{"relationship":"inherited","owner":"dropdown-menu","reason":"Menu rows, shells, labels, shortcuts and separator rules keep dropdown-menu's scoped colour owners exactly once per mounted surface."}],"state.morph/one-shot":[{"relationship":"inherited","owner":"dropdown-menu","reason":"Menubar mounts dropdown-menu for local state/glyph feedback; that installed component remains the integration owner."}],"text.change/changed-runs":[{"relationship":"default","owner":"menubar","reason":"A plain top-level trigger label is menubar's own display slot, so only changed graphemes are replaced."},{"relationship":"inherited","owner":"dropdown-menu","reason":"Menu item, checkbox, radio, submenu, label and shortcut strings keep dropdown-menu's own changed-run display slots."}]}}
 complexity: L
-tier: T2
 since: 0.4.0
 deps: ["@base-ui/react", "motion"]
 registryDeps: ["@cadence/cadence-motion", "@cadence/cadence-text", "@cadence/cadence-utils", "@cadence/cadence-provider", "@cadence/dropdown-menu"]
@@ -680,7 +679,7 @@ trigger, or a `navigation-menu`; long-pressing a menu bar is not a gesture anyon
 - One portal per open menu; a closed bar mounts only its triggers.
 - The bar owns one opacity entrance and two small scoped paint families; the open panel keeps
   the same anchored presence, measured shell and row palettes as `dropdown-menu`.
-- Budget: T2 (10 KB gzip). The item parts come from `dropdown-menu` through a
+- The item parts come from `dropdown-menu` through a
   `registryDependencies` entry, so the two install once and the menu behaviour is one file.
 
 ## Notes for AI

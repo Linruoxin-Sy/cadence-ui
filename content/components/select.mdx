@@ -7,7 +7,6 @@ intensity: expressive
 motionProfile: {"scope":"surface","travel":"compact","coordination":"identity","reason":"A safely mapped changed label run transfers from the real option to the trigger while independent text, geometry and scoped paint owners coordinate the accepted value."}
 motionCoverage: {"schema":1,"effects":{"data.transition/one-shot":[{"relationship":"default","owner":"select","reason":"Select integrates this exact form at its own native trigger, value, popup, item or scoped paint region."}],"popup.anchored/one-shot":[{"relationship":"default","owner":"select","reason":"Select integrates this exact form at its own native trigger, value, popup, item or scoped paint region."}],"exit.fade/one-shot":[{"relationship":"default","owner":"select","reason":"Select integrates this exact form at its own native trigger, value, popup, item or scoped paint region."}],"geometry.resize/measured":[{"relationship":"default","owner":"select","reason":"Select integrates this exact form at its own native trigger, value, popup, item or scoped paint region."}],"handoff/one-shot":[{"relationship":"default","owner":"select","reason":"Select integrates this exact form at its own native trigger, value, popup, item or scoped paint region."}],"state.morph/one-shot":[{"relationship":"default","owner":"select","reason":"Select integrates this exact form at its own native trigger, value, popup, item or scoped paint region."}],"state.color/css-transition":[{"relationship":"default","owner":"select","reason":"Select integrates this exact form at its own native trigger, value, popup, item or scoped paint region."}],"text.change/changed-runs":[{"relationship":"default","owner":"select","reason":"Select integrates this exact form at its own native trigger, value, popup, item or scoped paint region."}]}}
 complexity: L
-tier: T3
 since: 0.4.0
 deps: ["@base-ui/react", "lucide-react", "motion"]
 registryDeps: ["@cadence/cadence-motion", "@cadence/cadence-utils", "@cadence/cadence-provider", "@cadence/cadence-handoff", "@cadence/cadence-text", "@cadence/cadence-geometry"]
@@ -624,7 +623,7 @@ touch opening disables this alignment and uses anchored placement. The value she
 - Work is bounded to one captured run and the current text/geometry revisions; new targets cancel obsolete paint rather than queueing it.
 - The real option list is not virtualised. Primitive label and scoped paint owners preserve native collection identity.
 - Temporary width/height overlays release to current native sizing on completion or cancellation. No hidden copy of consumer content is rendered for measurement.
-- Historical T3 source and page/runtime budgets are advisory under ADR-023. Functional migration does not certify numerical cost, CLS or real-device frame-rate acceptance; performance governance follows full-library migration.
+Functional migration does not certify numerical cost, CLS or real-device frame-rate acceptance; performance governance follows full-library migration.
 
 ## Notes for AI
 
