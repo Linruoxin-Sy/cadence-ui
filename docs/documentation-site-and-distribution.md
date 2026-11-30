@@ -2,10 +2,10 @@
 
 > For an open-source component library, documentation is not an accessory — it **is the distribution channel**. This document defines the documentation information architecture, page templates, data flow, registry endpoints, AI channels, versioning strategy, and the contribution process.
 
-The [animation system](animation-system.md) defines the accepted v2 target; the
-[animation rollout plan](animation-system-plan.md) tracks its implementation. Public component MDX,
-guides, previews, registry payloads and generated AI text describe delivered behaviour. Internal
-design approval must not publish proposed recipes or APIs as if they were already installed.
+The [motion design](animation-system.md) owns the execution contract, and each component has an
+[individual contract](motion/README.md). Public component MDX, guides, previews, registry payloads and
+generated AI text describe delivered behaviour: a design decision must not publish a proposed recipe
+or API as if it were already installed.
 
 ---
 
@@ -40,20 +40,18 @@ back/forward restores controls/results, unrelated query/hash/history state survi
 remain mounted and cannot receive focus; history that hides a focused result restores search focus.
 Dependencies remain a future catalogue dimension; no optional GSAP entries currently ship.
 
-Authored profiles now describe implemented extent, travel and coordination instead of inferring
-intensity from recipe names. Frontmatter, registry payloads, catalog and index must agree on
-`motionProfile`, `motionCoverage` and intensity. [Installed coverage](motion/README.md#22-minimal-installed-coverage-schema)
-names the reached integration owners of exact declared forms; the internal six-capability target
-retains its separate default/inherited/composed/not-applicable assessments and reasons. Neither is
-full v2 acceptance. Do not expose hypothetical filters, automatic capabilities or runtime intensity
-controls. Navigation serializes only names/links, not these metadata objects or document bodies.
-Tier remains a compatibility field for documentation profiles; the source ladder it used to carry is
-retired as a budget by [ADR-026](adr.md#adr-026--v2-performance-budgets-what-is-gated-what-is-monitored-what-is-retired),
-and the per-item figure is reported without a comparison.
+Authored profiles describe implemented extent, travel and coordination instead of inferring intensity
+from recipe names. Frontmatter, registry payloads, catalog and index must agree on `motionProfile`,
+`motionCoverage` and intensity. [Installed coverage](motion/README.md#22-review-connections-not-presence)
+names the reached integration owners of exact declared forms; the six-capability assessment keeps its
+separate default/inherited/composed/not-applicable reasons. Neither is a substitute for the component
+actually implementing the behaviour. Do not expose hypothetical filters, automatic capabilities or
+runtime intensity controls. Navigation serializes only names and links, not these metadata objects or
+document bodies.
 
 ---
 
-## 2. Component page templates (tier-specific membership)
+## 2. Component page templates
 
 Every component page renders from MDX. The table describes content areas, not a total heading count:
 
@@ -84,50 +82,39 @@ levels appear only inside `## API`, where a component with distinct parts groups
 
 ### Required body membership and order
 
-Title/description and Preview are site chrome, not MDX headings. Required body membership depends
-on tier and item type, not a fixed total heading count. Examples vary in number.
+Title/description and Preview are site chrome, not MDX headings. Examples vary in number.
 
-All tiers require, in order: Installation, Usage, flat named examples (as needed under §2.2),
-When to use, When not to use, API, Motion contract, accessibility/keyboard coverage,
-responsiveness/performance coverage, and AI advice. Related components may follow.
-Each required section appears once and has content. No `Examples` wrapper is allowed.
-Headings use ATX Markdown (`##`), not Setext or HTML. Only API permits `###` headings, naming one or more parts in inline code; no other
-nested headings or body `#` headings are allowed. Fenced code and comments do not
-contribute headings. Additional examples belong between Usage and When to use.
-Examples may be omitted only when there is no additional state, variant, composition or feature to
-explain beyond Usage. A compact top preview does not replace the explanation of those differences.
+Every component requires, in order: Installation, Usage, flat named examples (as needed under §2.2),
+When to use, When not to use, API, Motion contract, accessibility and keyboard coverage,
+responsiveness and performance coverage, and AI advice. Related components may follow. Each required
+section appears once and has content. No `Examples` wrapper is allowed. Headings use ATX Markdown
+(`##`), not Setext or HTML; only API permits `###` headings naming one or more parts in inline code,
+and no other nested headings or body `#` headings are allowed. Fenced code and comments do not
+contribute headings. Additional examples belong between Usage and When to use, and may be omitted only
+when there is no further state, variant, composition or feature beyond Usage — a compact top preview
+does not replace that explanation.
 
-- **Compact T0–T1:** `Accessibility` may include the native keyboard/focus story;
-  a separate `Keyboard interactions` is optional. Both responsiveness and performance
-  are required, as either `Responsiveness and performance` or the ordered pair
-  `Responsive behavior`, `Performance`.
-- **Standard T2–T5 UI and registry:block:** both `Accessibility` and `Keyboard interactions`
-  are required (either order), or the combined `Keyboard and accessibility`. The same
-  combined/split responsiveness and performance alternatives apply. Blocks do not
-  require separate keyboard/performance headings when the combined headings cover them.
+- Accessibility may be one `Accessibility` section or the pair `Accessibility` and
+  `Keyboard interactions`, or the combined `Keyboard and accessibility`; responsiveness likewise as
+  one section or the ordered pair `Responsive behavior`, `Performance`. Blocks do not need separate
+  headings when the combined ones cover them.
 - AI advice is `Notes for AI` or `AI usage notes`; `Related components` is optional.
-- Input/data-owning compositions require `Validation and data ownership`: input,
-  textarea, field, input-group, checkbox, radio-group, switch, slider, toggle,
-  toggle-group, input-otp, select, combobox, calendar, data-table, date-picker, attachment.
-  It goes after accessibility and before performance, or before When to use as an
-  example of caller-owned data (the existing block convention). New input scaffolds
-  use `--input`; authors must apply this requirement to any new input API.
+- Input/data-owning compositions require `Validation and data ownership`: input, textarea, field,
+  input-group, checkbox, radio-group, switch, slider, toggle, toggle-group, input-otp, select,
+  combobox, calendar, data-table, date-picker and attachment. It goes after accessibility and before
+  performance, or before When to use as an example of caller-owned data. New input scaffolds use
+  `--input`, and authors apply the requirement to any new input API.
 
-T0 coverage explains actual parent sizing, overflow and breakpoint responsibility,
-SSR/native behaviour and runtime limits. Under v2, T0 is a source-budget and documentation-profile
-label, not a prohibition on authored animation. Until a component migrates, describe its actual
-static or animated baseline rather than inferring capability from the target. Base UI interaction,
-react-resizable-panels and Card's optional ResizeObserver already demonstrate why T0 never implied
-zero JavaScript. Composed children retain their own motion contracts. Performance claims refer to
-actual APIs and the compiled budgets in ADR-026 (own code ≤ 8 KiB per id, the per-id install ratchet,
-the Motion union), never a zero-byte bundle or a cross-library certification. The historical tier
-source figure is still reported per item and no longer compared. SSR markup does not imply hydrated
-interactions work without JavaScript. Every profile describes its real runtime and motion costs.
+State actual parent sizing, overflow and breakpoint responsibility, SSR and native behaviour, and
+runtime limits. Describe the component's real static or animated baseline instead of inferring a
+capability from its category, and never claim a zero-byte bundle or a cross-library certification.
+Cost claims refer to the compiled limits in [the motion design §7](animation-system.md#7-cost). SSR
+markup does not imply hydrated interactions work without JavaScript; every profile describes its real
+runtime and motion cost.
 
-`scripts/doc-template.mjs` enforces this membership/order through both registry:build
-and registry:check (therefore pnpm check); new-item validates its generated body with
-that same gate. This checks structure and nonempty coverage, not prose truth or live
-performance. Contributors must review the claims against source.
+`scripts/doc-template.mjs` enforces this membership and order through registry:build and
+registry:check, and new-item validates its generated body with the same gate. It checks structure and
+nonempty coverage, not prose truth. Contributors review the claims against source.
 
 ### Installation methods and source ownership
 
@@ -196,9 +183,10 @@ form, including `one-shot`. Repeating phases may reuse the same pair. A resolver
 a different form, and a dependency must be reached through an actual value import/export path to
 supply implementation evidence. Internal target forms and preset names remain separate.
 
-For each v2 migration, review a capability matrix alongside this recipe contract. Its rows cover the
-applicable appearance/removal, geometry, surface/text colour, text/number changes and component-specific
-interaction causes defined by the animation system. Each row states its delivery relationship:
+For each component, review a capability table alongside the recipe contract. Its rows cover the
+applicable appearance/removal, geometry, surface and text colour, text and number changes, and the
+component-specific interaction causes defined by the motion design. Each row states its delivery
+relationship:
 
 | Relationship   | Required explanation                                                                                  |
 | -------------- | ----------------------------------------------------------------------------------------------------- |
@@ -207,24 +195,18 @@ interaction causes defined by the animation system. Each row states its delivery
 | Composed       | Name the installed dependency and show the composition needed to obtain the behaviour.                |
 | Not applicable | Explain why this part has no such semantic event or why animation would violate its native semantics. |
 
-The target detail lives in `docs/motion/components/<id>.md`, reached through the
-[individual motion catalogue](motion/README.md). Its six-capability ownership table, action/mode
-table, interruption rules, bindings and geometry/performance boundaries are the design input for
-migration. Keep this public MDX table truthful to the implemented subset. Do not embed all internal
-design files in registry payloads or treat their preset/binding names as recipe declarations.
-
-This is a target documentation contract, not an already-enforced frontmatter schema. Introduce any
-machine-readable representation and its validators in the rollout before relying on them. Keep the
-existing flat section order and recipe-set equality while extending the content. Mode rows must
-describe actual full, reduced and none behaviour, including live cancellation and the v2 treatment
-of colour feedback and continuous loops once implemented. A recipe listed in the internal target
-catalogue is not permission to declare an unimplemented transition in public metadata.
+The design detail lives in `docs/motion/components/<id>.md`, reached through the
+[individual motion catalogue](motion/README.md). Its six-capability ownership table, action/mode table,
+interruption rules, bindings and geometry boundaries are the design input; the public MDX table must
+stay truthful to what actually ships. Mode rows describe real full, reduced and none behaviour,
+including live cancellation. Do not embed internal design files in registry payloads or treat their
+preset and binding names as recipe declarations.
 
 Standalone `AnimatedText`, `AnimatedNumber`, `Reveal` and `RevealGroup` are installable with their
-documented delivered subsets. Shared `state.color` support does not imply catalogue adoption. Update the public motion
-guide and each affected component's API, capability claims and examples only with the corresponding
-source, registry dependencies, tests and rebuilt payloads. Unmigrated components retain truthful
-descriptions of their existing behaviour; the internal rollout owns the gaps.
+documented API subsets. Shared `state.color` support does not imply adoption across the catalogue.
+Update the public motion guide and each affected component's API, capability claims and examples only
+together with the corresponding source, registry dependencies and rebuilt payloads. A component that
+does not implement a behaviour describes what it does instead of what the design allows.
 
 ### 2.2 Preview capabilities
 
@@ -303,18 +285,17 @@ example-name catalogue stay outside that client boundary. Selection does not cha
 client ownership, state, IDs, portals or inherited provider. Await selection before returning the
 frame, with no local loading fallback, so the real specimen remains in SSR and no-JS HTML.
 Verify per-page loading against a complete production route: a server import alone does not prove
-client code splitting, and all automatic scripts still count in the monitored page total of ADR-026.
+client code splitting, and all automatic scripts still count in the measured page total.
 Shared navigation links opt out of automatic destination prefetching, so visible catalogue links
 do not load another page's preview graph. Navigation still uses Next links and loads the requested
 destination normally. Every specimen on the current page is rendered and loaded immediately;
 none is gated on scrolling, interaction or a timer.
 
-During migration, registration opts the entire page into the example-card gate. `registry:build` and
-`registry:check` reject unknown/malformed references, missing or duplicate registered specimens,
-examples outside the example region, and named sections without a card, explanation or TSX code
-with imports. Unregistered legacy pages retain the existing section gate until migrated; passing
-that gate does not certify the new preview contract. Code/example equivalence and the distinction
-between real interactions and configuration controls still require source and browser review.
+Registration opts the whole page into the example-card gate. `registry:build` and `registry:check`
+reject unknown or malformed references, missing or duplicate registered specimens, examples outside
+the example region, and named sections without a card, explanation or TSX code with imports. Passing
+the gate does not certify the preview contract: code/example equivalence and the distinction between
+real interactions and configuration controls still need source and browser review.
 
 | Capability             | Implementation                                                                                                                                                                             | Value                                                                                     |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
@@ -326,12 +307,9 @@ between real interactions and configuration controls still require source and br
 | Install copy           | `npx shadcn add @cadence/<id>`                                                                                                                                                             | Lowers the conversion barrier                                                             |
 | Loading transition     | `components/site/measured-height.tsx` applies the measured height in the frame it changed (ADR-015); the specimen itself lands with a CSS `@starting-style` reveal in `previews/shell.tsx` | The card is always the size of its example, and the content arrives without moving layout |
 
-The former `?variant=` playground is superseded by the specimen/section structure above. During
-migration, its existing hook, applicability fixture and tests describe the old implementation,
-not the new authoring contract. Retire the selector and migrate its shape coverage to the named
-examples together; do not discard behavioral, focus or motion assertions merely to remove controls.
-Legacy `?variant=` links must still render a valid page without a selector or URL-driven specimen
-filtering. Leave unrelated query parameters, history state and hashes intact; use section anchors
+The specimen/section structure above replaces the old `?variant=` playground. There is no URL-driven
+specimen filtering: shape coverage lives in named examples, and a legacy `?variant=` link renders a
+valid page without a selector. Leave unrelated query parameters, history state and hashes intact; use section anchors
 for new example links. No registry component acquires a generic variant prop.
 
 The source view is a native disclosure next to the live preview, so opening code does not replace
@@ -446,7 +424,7 @@ elements. On a guide page the article is the title, description, and body; on a 
 breadcrumb, header, preview, and body.
 
 The entrance follows the shared **visible-first** reveal policy of
-[animation system §3.3](animation-system.md#33-presence-and-composition), not a hidden-SSR strategy:
+[animation system §3.3](animation-system.md#4-ownership-and-lifecycle), not a hidden-SSR strategy:
 
 | State                                             | What the reader sees                                                      |
 | ------------------------------------------------- | ------------------------------------------------------------------------- |
@@ -504,7 +482,7 @@ invalidate the browser's restored fragment position when the disclosure closes o
 The Toc sits outside DocumentEntrance on desktop so the article's entrance transform does not
 affect its sticky position. Heading text, nesting depth and collision-safe ids come from the
 same MDX compilation that renders the body; there is no second Markdown heading parser.
-The site imports the registry's T3 `toc` directly. Scroll tracking enhances native anchors and
+The site imports the registry's `toc` directly. Scroll tracking enhances native anchors and
 marks the current section with `aria-current="location"`. One persistent `layout.shared` indicator
 slides and scales along the rail in full; reduced/none place it immediately. Section link activation
 uses the token-backed `scroll.navigate` recipe in full; reduced/none navigate immediately.
@@ -679,8 +657,8 @@ See the registry guide for namespace pinning and self-hosting; a frozen index al
 
 ## Components
 
-- [Button](https://cadence.dev/r/button.md): Press feedback with a reduced branch. (form, T1)
-- [Dialog](https://cadence.dev/r/dialog.md): Modal that fades and settles. (overlay, T2)
+- [Button](https://cadence.dev/r/button.md): Actions and commands. (form)
+- [Dialog](https://cadence.dev/r/dialog.md): Focused tasks that need the page to stay put. (overlay)
   ...
 ```
 

@@ -6,20 +6,18 @@ Animation-first React components for [shadcn](https://ui.shadcn.com): Base UI fo
 npx shadcn@latest add @cadence/button
 ```
 
-> Scope and future work: [the plan](docs/parity-plan.md). Performance acceptance remains open.
+> Scope and conventions: [docs/parity-plan.md](docs/parity-plan.md). Cost is measured by a
+> release sweep, not by the commit gate.
 
-The [motion v2 design](docs/animation-system.md) defines applicable appearance, size, colour, text,
-number and interaction animation capabilities for every component, with explicit ownership instead of
-tier-based animation limits. Its [implementation plan](docs/animation-system-plan.md) is pending work:
-the runtime, registry metadata, MDX and test helpers still describe the current compatibility surface.
-Planned `state.color`, `text.change`, revised numeric rolling and public helpers are not yet installable
-features. The v2 targets of stopping every continuous loop under `reduced` (including Spinner) and
-disabling colour transitions under `none` also require runtime and test migration.
+The [motion design](docs/animation-system.md) gives every component the appearance, size, colour, text,
+number and interaction motion its content actually has. Ownership is explicit: one writer per property,
+shared recipes and tokens, and a full/reduced/none contract that is part of the component rather than an
+opt-in switch.
 
-The [individual motion catalogue](docs/motion/README.md) gives every component its own target animation
-design. Global style guides its choreography; shared modes, semantics, ownership and budgets remain
-mandatory. [Preset assignments](docs/motion/presets.md) centralise parameters without making every
-component use an identical effect. These are design documents, not additional shipped features.
+The [individual motion catalogue](docs/motion/README.md) gives every component its own choreography.
+Global style guides it; semantics, modes, ownership and accessibility remain mandatory.
+[Preset assignments](docs/motion/presets.md) centralise parameters so components share a rhythm without
+sharing one effect.
 
 ## Install
 
@@ -50,65 +48,65 @@ import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 ## Components
 
-The table records currently shipped recipe declarations and compatibility tiers, not v2 completion or
-limits on which capabilities a component may acquire.
+The table records each component's shipped recipe declarations; capability ownership and choreography are
+in its [motion contract](docs/motion/README.md).
 
-| Component                             | Tier | Motion                                                              |
-| ------------------------------------- | ---- | ------------------------------------------------------------------- |
-| `animated-number` — quantities        | T1   | `number.roll`                                                       |
-| `animated-text` — changed text        | T1   | `text.change`                                                       |
-| `button` — action trigger             | T1   | [7 recipes](content/components/button.mdx#motion-contract)          |
-| `badge` — status label                | T0   | [6 recipes](content/components/badge.mdx#motion-contract)           |
-| `kbd` — key or shortcut hint          | T0   | [6 recipes](content/components/kbd.mdx#motion-contract)             |
-| `separator` — group boundary          | T0   | [4 recipes](content/components/separator.mdx#motion-contract)       |
-| `label` — control name                | T0   | [5 recipes](content/components/label.mdx#motion-contract)           |
-| `input` — single-line field           | T0   | [3 recipes](content/components/input.mdx#motion-contract)           |
-| `textarea` — multi-line field         | T0   | none                                                                |
-| `card` — grouped surface              | T0   | [6 recipes](content/components/card.mdx#motion-contract)            |
-| `toc` — document section navigation   | T3   | `layout.shared`, `scroll.navigate`                                  |
-| `aspect-ratio` — reserved media box   | T0   | [4 recipes](content/components/aspect-ratio.mdx#motion-contract)    |
-| `avatar` — image with fallback        | T0   | [6 recipes](content/components/avatar.mdx#motion-contract)          |
-| `skeleton` — loading placeholder      | T4   | `data.transition`                                                   |
-| `dialog` — modal window               | T2   | `popup.anchored`, `exit.fade`                                       |
-| `alert-dialog` — confirmation         | T2   | `popup.anchored`, `exit.fade`                                       |
-| `popover` — anchored panel            | T2   | `popup.anchored`, `exit.fade`                                       |
-| `tooltip` — hint on hover             | T2   | `popup.anchored`, `exit.fade`                                       |
-| `hover-card` — preview panel          | T2   | `popup.anchored`, `exit.fade`                                       |
-| `sheet` — edge panel                  | T2   | `popup.anchored`, `exit.fade`                                       |
-| `drawer` — bottom sheet               | T2   | `popup.anchored`, `exit.fade`                                       |
-| `select` — single choice              | T3   | [8 recipes](content/components/select.mdx#motion-contract)          |
-| `combobox` — searchable choice        | T2   | [3 recipes](content/components/combobox.mdx#motion-contract)        |
-| `dropdown-menu` — actions menu        | T2   | [3 recipes](content/components/dropdown-menu.mdx#motion-contract)   |
-| `context-menu` — right-click menu     | T2   | [3 recipes](content/components/context-menu.mdx#motion-contract)    |
-| `menubar` — application menu          | T2   | [3 recipes](content/components/menubar.mdx#motion-contract)         |
-| `command` - searchable actions        | T2   | `popup.anchored`, `exit.fade`                                       |
-| `alert` — state message               | T0   | [7 recipes](content/components/alert.mdx#motion-contract)           |
-| `empty` — resting state               | T0   | [7 recipes](content/components/empty.mdx#motion-contract)           |
-| `item` — list row                     | T0   | [6 recipes](content/components/item.mdx#motion-contract)            |
-| `field` — labelled control            | T0   | none                                                                |
-| `button-group` — joined controls      | T0   | [7 recipes](content/components/button-group.mdx#motion-contract)    |
-| `input-group` — framed field          | T0   | none                                                                |
-| `breadcrumb` — trail                  | T0   | none                                                                |
-| `pagination` — page navigation        | T0   | none                                                                |
-| `spinner` — indeterminate wait        | T4   | `data.transition`                                                   |
-| `checkbox` — binary choice            | T1   | `state.morph`                                                       |
-| `radio-group` — exclusive choice      | T1   | `state.morph`                                                       |
-| `switch` — on/off control             | T1   | `state.morph`                                                       |
-| `slider` — range control              | T1   | `feedback.press`                                                    |
-| `toggle` — pressed state              | T1   | [6 recipes](content/components/toggle.mdx#motion-contract)          |
-| `toggle-group` — toolbar and segments | T3   | [8 recipes](content/components/toggle-group.mdx#motion-contract)    |
-| `input-otp` — one-time code           | T1   | `state.morph`                                                       |
-| `progress` — determinate completion   | T4   | `data.transition`                                                   |
-| `code-block` — code surface           | T5   | [4 recipes](content/components/code-block.mdx#motion-contract)      |
-| `chart` — data visualisation          | T4   | `data.transition`                                                   |
-| `calendar` — date selection           | T4   | `data.transition`                                                   |
-| `resizable` — adjustable split panels | T0   | none                                                                |
-| `sidebar` — workspace navigation      | T3   | [3 recipes](content/components/sidebar.mdx#motion-contract)         |
-| `data-table` — payments composition   | T2   | [4 recipes](content/components/data-table.mdx#motion-contract)      |
-| `date-picker` — calendar composition  | T2   | [4 recipes](content/components/date-picker.mdx#motion-contract)     |
-| `navigation-menu` — site navigation   | T3   | [3 recipes](content/components/navigation-menu.mdx#motion-contract) |
+| Component                             | Motion                                                              |
+| ------------------------------------- | ------------------------------------------------------------------- |
+| `animated-number` — quantities        | `number.roll`                                                       |
+| `animated-text` — changed text        | `text.change`                                                       |
+| `button` — action trigger             | [7 recipes](content/components/button.mdx#motion-contract)          |
+| `badge` — status label                | [6 recipes](content/components/badge.mdx#motion-contract)           |
+| `kbd` — key or shortcut hint          | [6 recipes](content/components/kbd.mdx#motion-contract)             |
+| `separator` — group boundary          | [4 recipes](content/components/separator.mdx#motion-contract)       |
+| `label` — control name                | [5 recipes](content/components/label.mdx#motion-contract)           |
+| `input` — single-line field           | [3 recipes](content/components/input.mdx#motion-contract)           |
+| `textarea` — multi-line field         | none                                                                |
+| `card` — grouped surface              | [6 recipes](content/components/card.mdx#motion-contract)            |
+| `toc` — document section navigation   | `layout.shared`, `scroll.navigate`                                  |
+| `aspect-ratio` — reserved media box   | [4 recipes](content/components/aspect-ratio.mdx#motion-contract)    |
+| `avatar` — image with fallback        | [6 recipes](content/components/avatar.mdx#motion-contract)          |
+| `skeleton` — loading placeholder      | `data.transition`                                                   |
+| `dialog` — modal window               | `popup.anchored`, `exit.fade`                                       |
+| `alert-dialog` — confirmation         | `popup.anchored`, `exit.fade`                                       |
+| `popover` — anchored panel            | `popup.anchored`, `exit.fade`                                       |
+| `tooltip` — hint on hover             | `popup.anchored`, `exit.fade`                                       |
+| `hover-card` — preview panel          | `popup.anchored`, `exit.fade`                                       |
+| `sheet` — edge panel                  | `popup.anchored`, `exit.fade`                                       |
+| `drawer` — bottom sheet               | `popup.anchored`, `exit.fade`                                       |
+| `select` — single choice              | [8 recipes](content/components/select.mdx#motion-contract)          |
+| `combobox` — searchable choice        | [3 recipes](content/components/combobox.mdx#motion-contract)        |
+| `dropdown-menu` — actions menu        | [3 recipes](content/components/dropdown-menu.mdx#motion-contract)   |
+| `context-menu` — right-click menu     | [3 recipes](content/components/context-menu.mdx#motion-contract)    |
+| `menubar` — application menu          | [3 recipes](content/components/menubar.mdx#motion-contract)         |
+| `command` - searchable actions        | `popup.anchored`, `exit.fade`                                       |
+| `alert` — state message               | [7 recipes](content/components/alert.mdx#motion-contract)           |
+| `empty` — resting state               | [7 recipes](content/components/empty.mdx#motion-contract)           |
+| `item` — list row                     | [6 recipes](content/components/item.mdx#motion-contract)            |
+| `field` — labelled control            | none                                                                |
+| `button-group` — joined controls      | [7 recipes](content/components/button-group.mdx#motion-contract)    |
+| `input-group` — framed field          | none                                                                |
+| `breadcrumb` — trail                  | none                                                                |
+| `pagination` — page navigation        | none                                                                |
+| `spinner` — indeterminate wait        | `data.transition`                                                   |
+| `checkbox` — binary choice            | `state.morph`                                                       |
+| `radio-group` — exclusive choice      | `state.morph`                                                       |
+| `switch` — on/off control             | `state.morph`                                                       |
+| `slider` — range control              | `feedback.press`                                                    |
+| `toggle` — pressed state              | [6 recipes](content/components/toggle.mdx#motion-contract)          |
+| `toggle-group` — toolbar and segments | [8 recipes](content/components/toggle-group.mdx#motion-contract)    |
+| `input-otp` — one-time code           | `state.morph`                                                       |
+| `progress` — determinate completion   | `data.transition`                                                   |
+| `code-block` — code surface           | [4 recipes](content/components/code-block.mdx#motion-contract)      |
+| `chart` — data visualisation          | `data.transition`                                                   |
+| `calendar` — date selection           | `data.transition`                                                   |
+| `resizable` — adjustable split panels | none                                                                |
+| `sidebar` — workspace navigation      | [3 recipes](content/components/sidebar.mdx#motion-contract)         |
+| `data-table` — payments composition   | [4 recipes](content/components/data-table.mdx#motion-contract)      |
+| `date-picker` — calendar composition  | [4 recipes](content/components/date-picker.mdx#motion-contract)     |
+| `navigation-menu` — site navigation   | [3 recipes](content/components/navigation-menu.mdx#motion-contract) |
 
-Component scope, batches, compatibility tiers and future work are listed in
+Component scope, batches and catalogue conventions are listed in
 [docs/parity-plan.md](docs/parity-plan.md).
 
 ## Rules
@@ -118,7 +116,7 @@ Component scope, batches, compatibility tiers and future work are listed in
 - **Motion has a contract.** Assess each component's applicable capabilities, preserve semantic behaviour,
   and give every animated property one owner. Shipped recipes must match their implementation and user docs.
 - **Reduced motion is a branch, not a patch.** Preserve full/reduced/none behaviour and test live mode
-  changes; the [v2 implementation plan](docs/animation-system-plan.md) tracks the stricter colour and loop guarantees.
+  changes; [the motion design](docs/animation-system.md#6-modes) defines what each mode keeps.
 
 ## Development
 
@@ -131,7 +129,7 @@ pnpm registry:build   # rebuild public/r from registry.json + content
 pnpm upstream:sync    # re-pin shadcn's source and refresh upstream/manifest.json
 pnpm parity:check     # compare exports and data-slot values with that pin
 pnpm check            # the gate: typecheck + lint shipped source + browser smoke (~17s)
-node scripts/new-item.mjs --name tooltip --tier T2   # scaffold a component
+node scripts/new-item.mjs --name tooltip --batch B4  # scaffold a component
 ```
 
 Run `pnpm registry:build` before `pnpm check` after touching `registry.json`, `content/`, or shipped source. Requires the Node version in `.nvmrc` and pnpm through `corepack enable`; `packageManager` pins the exact pnpm. [docs/onboarding.md](docs/onboarding.md) walks the whole setup.
@@ -142,9 +140,9 @@ Upstream source is fetched into `.cache/shadcn/` (gitignored) and summarised in 
 
 - Site: `/docs/installation`, `/docs/theming`, `/docs/motion`, `/docs/motion-modes`, plus a page per component.
 - Machine-readable: `/llms.txt`, `/llms-full.txt`, `/r/registry.json`, `/r/catalog.json`, `/r/<id>.md`.
-- Design record: [overall design](docs/overall-design.md), [animation system](docs/animation-system.md), [motion implementation plan](docs/animation-system-plan.md), [documentation site and distribution](docs/documentation-site-and-distribution.md), [parity plan](docs/parity-plan.md), [ADRs](docs/adr.md).
+- Design record: [overall design](docs/overall-design.md), [motion design](docs/animation-system.md), [individual motion contracts](docs/motion/README.md), [presets](docs/motion/presets.md), [documentation site and distribution](docs/documentation-site-and-distribution.md), [scope](docs/parity-plan.md), [ADRs](docs/adr.md).
 - Contributing: [CONTRIBUTING.md](CONTRIBUTING.md), first-change walkthrough in [docs/onboarding.md](docs/onboarding.md); agent notes: [AGENTS.md](AGENTS.md).
-- Work in progress: the [issue tracker](https://github.com/Linruoxin-Sy/cadence-ui/issues?q=is%3Aissue%20label%3Amotion-v2) holds the schedule, dependencies and acceptance for every open task.
+- Work in progress: the [issue tracker](https://github.com/Linruoxin-Sy/cadence-ui/issues) holds the schedule, dependencies and acceptance for every open task.
 
 ## License
 

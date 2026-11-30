@@ -1,13 +1,10 @@
 # Contributing to Cadence
 
 The library is in **rapid iteration**: verification is one browser pass, and migration cost is not a
-constraint ([docs/testing.md](docs/testing.md)). The motion v2 budgets of
-[ADR-026](docs/adr.md#adr-026--v2-performance-budgets-what-is-gated-what-is-monitored-what-is-retired) and
-[ADR-023](docs/adr.md#adr-023--effects-first-migration-performance-governance-afterwards) are **suspended,
-not met**: the four hard gates (own compiled code, per-id install addition, Motion runtime union, CLS) are
-no longer run by `pnpm check`, and a green run says nothing about them. Nothing here turns a breach into a
-pass; [performance-acceptance.md](docs/performance-acceptance.md) keeps its F03 verdict. Restore the gates
-only when the API stabilises.
+constraint ([docs/testing.md](docs/testing.md)). The cost limits in
+[the motion design §7](docs/animation-system.md#7-cost) are **measured by a release sweep, not by
+`pnpm check`**, and a green run says nothing about them. Restore the gates as a release-only lane when the
+API stabilises.
 
 
 Thanks for helping. Cadence mirrors shadcn's component API and adds a motion contract. Motion has to
@@ -18,31 +15,22 @@ validation.
 
 - If this is your first change, follow [docs/onboarding.md](docs/onboarding.md) for the toolchain, the
   first run and how to claim a task; this page then covers what the change itself must satisfy.
-- Read the [parity plan](docs/parity-plan.md) for scope, batches, compatibility metadata and budgets.
-- Read the [motion v2 design](docs/animation-system.md), its [implementation plan](docs/animation-system-plan.md),
-  and the [architecture overview](docs/overall-design.md). The [user motion guide](content/docs/motion.mdx)
-  describes the currently shipped surface.
-- Read the component's individual target contract in [the motion catalogue](docs/motion/README.md)
-  and the [preset assignments](docs/motion/presets.md). Design every component's choreography separately;
-  global style guides visual choices while the common execution contract stays mandatory.
-- When an action is declared but no runtime record joins it, read the
-  [evidence recipes](docs/motion/evidence-recipes.md) before re-reading the checker source.
+- Read the [scope and conventions](docs/parity-plan.md) for scope, batches and catalogue metadata.
+- Read the [motion design](docs/animation-system.md) and the [architecture overview](docs/overall-design.md).
+  The [user motion guide](content/docs/motion.mdx) describes the shipped surface.
+- Read the component's contract in [the motion catalogue](docs/motion/README.md) and the
+  [preset assignments](docs/motion/presets.md). Design every component's choreography separately; global
+  style guides visual choices while the shared execution contract stays mandatory.
 - Check `content/components/` and the open issues to see whether the component already exists; recipes
   are listed in the [animation system](docs/animation-system.md).
 - Search existing issues before opening a new one.
 
-Motion v2 assesses every component for applicable capabilities and assigns one owner to each animated
-property; tiers do not grant or prohibit animation. The current runtime, registry schema, metadata, MDX,
-and test helpers retain compatibility while migration continues. Shared `state.color` and CSS loop
-executors have support; each component must still adopt the real owner, declare its implemented forms
-and prove the corresponding policies in all three modes. The overall v2 marker remains gated.
-The static selected-export adoption subgate checks proposed v2 action paths and installed owners;
-its positive references do not certify host/property/mode execution or applicability boundaries.
-Per-item v2 enablement still requires the pending strict joint runtime gate, alongside the existing
-browser, installation and performance requirements.
-Planned `text.change`, numeric rolling changes and public primitives are not installable APIs merely
-because they appear in the design. Keep source, declarations and user-facing documentation in sync
-for each migrated component, and leave outstanding implementation work explicit on its issue.
+Every component is assessed for applicable capabilities and assigns one owner to each animated property;
+no catalogue category grants or prohibits animation. Shared executor support does not adopt a component:
+each one must use the real owner, declare its implemented forms and behave correctly in all three modes.
+A recipe in the design is not an installable API merely because it appears there: keep source,
+declarations and user-facing documentation in sync for the component you touch, and leave outstanding
+implementation work explicit on its issue.
 
 ## Local setup
 
@@ -163,7 +151,7 @@ otherwise, re-home the commits onto a `feature/` branch in this repository inste
 ## Scaffold a component
 
 ```bash
-node scripts/new-item.mjs --name tooltip --tier T2 --batch B4 --title "Tooltip" \
+node scripts/new-item.mjs --name tooltip --batch B4 --title "Tooltip" \
   --description "A short label shown on hover or focus." --motion popup.anchored
 ```
 
@@ -171,11 +159,11 @@ The script writes the source, docs, preview, and test, registers the preview, an
 item. Use `--input` for new input/data-owning APIs to include Validation and data ownership.
 Then replace the stub body and TODO prose with the upstream API and source-backed documentation.
 
-Also author `docs/motion/components/<id>.md` and its catalogue index entry before implementing motion.
-The current scaffold does not generate these files. Assess six capability owners, each action's three
-modes, rapid update/reversal/close behavior, preset bindings and geometry/performance constraints.
-Keep target design in that file and actual delivered claims in public MDX; parameter values belong
-in the shared catalogue/source, not component-local constants.
+Also author `docs/motion/components/<id>.md` and its catalogue index entry before implementing motion;
+the scaffold does not generate them. Assess six capability owners, each action's three modes, rapid
+update/reversal/close behavior, preset bindings and geometry/performance constraints. Keep design detail
+in that file and delivered claims in public MDX; parameter values belong in the shared catalogue and
+source, not component-local constants.
 
 ## What a component needs
 
@@ -183,29 +171,27 @@ A pull request is ready when the component has:
 
 1. **Source** in `registry/cadence/<id>/index.tsx`, relative imports only (`../lib/motion`), `data-slot`
    on every part, and the same exports and props as shadcn.
-2. **Registry metadata**: `meta.tier`, `meta.batch` (the parity batch from
-   [the plan](docs/parity-plan.md#7-batches)), `meta.motion`, `meta.intensity`, `meta.complexity`, and
-   `meta.upstream`. These compatibility fields remain required. Add exact installed ownership in
-   `meta.motionCoverage` and review authored extent/travel/coordination in `meta.motionProfile`;
-   neither promotes a legacy target or replaces runtime evidence. Declare only implemented recipes.
-   Intra-registry dependencies are namespaced (`@cadence/button`).
+2. **Registry metadata**: `meta.batch` (from [the batch table](docs/parity-plan.md#7-batches)),
+   `meta.motion`, `meta.intensity`, `meta.complexity`, `meta.upstream`, matching `meta.motionCoverage`
+   and `meta.motionProfile`. The schema also carries a `tier` label for the catalogue; it is metadata,
+   not an animation allowance. Declare only implemented recipes. Intra-registry dependencies are
+   namespaced (`@cadence/button`).
 3. **Docs** in `content/components/<id>.mdx` with frontmatter that matches `registry.json`
-   (title, description, deps, registryDeps, motion, motionCoverage, motionProfile, intensity, complexity, since, tier). Follow the [tier-specific template](docs/documentation-site-and-distribution.md#2-component-page-templates-tier-specific-membership):
-   required membership/order, responsiveness/performance at every tier, a motion contract table,
-   and input data ownership. Follow the [preview authoring contract](docs/documentation-site-and-distribution.md#22-preview-capabilities):
+   (title, description, deps, registryDeps, motion, motionCoverage, motionProfile, intensity, complexity,
+   since). Follow the [page template](docs/documentation-site-and-distribution.md#2-component-page-templates):
+   required membership and order, responsiveness/performance, a motion contract table, and input data
+   ownership. Follow the [preview authoring contract](docs/documentation-site-and-distribution.md#22-preview-capabilities):
    keep the top card focused on the component itself, with no demo configuration controls; show a compact
    range or its common usage. Explain states, variants and features in flat sections after Usage, each
    with a live preview card and matching runnable code. Extra flat examples do not change template validity.
 4. **UI only**: no validation imports and no `schema` / `resolver` / `validate` props. Invalid state
    comes from `aria-invalid` / `data-invalid`. See [API and data ownership](docs/overall-design.md#8-component-api-and-ownership).
-5. **Motion conformance**: the recipes declared in `meta.motion`, the MDX frontmatter, and the Motion contract
-   table match what the source actually runs. Audit capability applicability and property ownership, with
-   explicit branches driven by `useCadenceMotion().reduced` and `data-motion`. The v2 target preserves
-   applicable short opacity/colour feedback under `reduced`, removes travel/layout/rolling/stagger and stops
-   all continuous loops, including Spinner. Reveal stays visible without hidden-state enhancement.
-   `none` cancels every animation, transition and delay, including colour. These are migration requirements,
-   not guarantees of the unchanged runtime. Run the [motion conformance check](AGENTS.md#motion-conformance-check)
-   and the checks for the implemented migration step before the PR.
+5. **Motion conformance**: the recipes declared in `meta.motion`, the MDX frontmatter and the Motion
+   contract table match what the source runs. Capability applicability and property ownership hold, with
+   explicit branches driven by `useCadenceMotion().reduced` and `data-motion`. `reduced` keeps applicable
+   short opacity/colour feedback, removes travel, layout, rolling and stagger, and stops continuous loops;
+   `none` cancels every animation, transition and delay, including colour. Run the
+   [motion review](AGENTS.md#motion-review) before the PR.
 6. **Accessibility**: roles, keyboard, focus, and a screen-reader story.
 7. **A smoke line, if the component is a new primitive.** One case in `tests/smoke/interactions.test.tsx`
    that renders it and performs its primary action in Chromium. There is no per-component test file and no
@@ -230,7 +216,7 @@ Commit the payload files the build changed — normally just your component's �
 hand. `public/llms.txt` and `public/llms-full.txt` are not in Git: `registry:build` writes them for the
 site and CI uploads them as a build artifact, so a missing copy is a missing build rather than a
 merge problem. The full rule, including how to resolve a payload conflict, is
-[ADR-025](docs/adr.md#adr-025--payloads-carry-their-own-content-hash-llms-output-is-not-committed).
+[ADR-025](docs/adr.md).
 
 ## Verification loop
 
@@ -253,7 +239,7 @@ assertion: delete the assertion or fix the component. The convention is [docs/te
 
 The contract suite — component tests, the browser `runtime` pilots, the Playwright route specs, the
 eight-file gate matrix and their fixtures — was **deleted**, not archived in-tree
-([ADR-030](docs/adr.md#adr-030--tests-are-a-browser-smoke-lane-and-the-contract-suite-is-deleted)). The
+([ADR-030](docs/adr.md)). The
 payload build, static matrix, runtime, gate and browser-evidence jobs went with it. If you need one of them
 back, restore the file and the job from Git history in the same commit and say why in the pull request.
 
