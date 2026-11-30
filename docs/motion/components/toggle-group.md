@@ -1,7 +1,5 @@
 # Toggle Group motion contract
 
-Status: functionally migrated. Numerical performance governance remains deferred under ADR-023.
-
 A single-select group uses one shared selection surface; a multi-select group gives each selected item its own state. The group coordinates layout so labels do not start competing springs. This contract inherits the [common contract](../README.md) and [presets](../presets.md); bindings are design references, not recipe IDs or public APIs.
 
 ## Contract references
@@ -9,8 +7,7 @@ A single-select group uses one shared selection surface; a multi-select group gi
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "root": ["toggle-group#ToggleGroup"],
     "indicator": ["toggle-group#ToggleGroup"],
@@ -94,7 +91,7 @@ An ancestor changing only its extent, while local boxes and the coordinate/paint
 valid, transports the whole group natively; it must not repeatedly cancel the safe coupled writer.
 Passive changes to the actual group/item boxes still settle through their resize observer.
 
-- The single-select plate must satisfy the [rendered-colour constraint](../../animation-system.md#35-colour-feedback)
+- The single-select plate must satisfy the [rendered-colour constraint](../../animation-system.md#6-modes)
   beneath every affected item label, including immediate focused foreground against independently
   timed plate paint. If the path is unsafe or unverified, place the plate and affected known paint
   immediately instead of fading/duplicating unchanged labels. Multiple-mode local decorations use

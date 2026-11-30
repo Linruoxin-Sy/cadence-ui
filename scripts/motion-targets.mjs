@@ -6,9 +6,7 @@ import remarkParse from "remark-parse";
 import { unified } from "unified";
 import { checkMotionPartAdoption } from "./motion-adoption.mjs";
 import { MOTION_RELATIONSHIPS } from "./motion-coverage.mjs";
-import { migrationProblems, targetMetadata } from "./motion-migration.mjs";
 import { valueExports } from "./motion-source.mjs";
-import { motionV2Plan } from "./motion-v2.mjs";
 
 export { valueExports } from "./motion-source.mjs";
 
@@ -29,6 +27,33 @@ const CAPABILITY_RECIPES = {
   "Changed numbers": ["number.roll"],
 };
 const parser = unified().use(remarkParse).use(remarkGfm);
+
+/** Only the designated section/fence declares metadata; examples elsewhere do not. */
+export function targetMetadata(markdown) {
+  const problems = [];
+  const sections = [];
+  let current;
+  for (const node of parser.parse(markdown).children) {
+    if (node.type === "heading" && node.depth === 2) {
+      current = node.children.map((child) => child.value ?? "").join("") === "Contract references" ? [] : undefined;
+      if (current) sections.push(current);
+    } else if (current) current.push(node);
+  }
+  const fences = sections
+    .flat()
+    .filter((node) => node.type === "code" && node.lang === "json" && node.meta === "motion-contract");
+  if (sections.length !== 1 || fences.length !== 1)
+    return { metadata: null, problems: ["expected one ## Contract references with a json motion-contract fence"] };
+  try {
+    const metadata = JSON.parse(fences[0].value);
+    if (!metadata || typeof metadata !== "object" || Array.isArray(metadata))
+      problems.push("motion metadata must be an object");
+    return { metadata, problems };
+  } catch (error) {
+    return { metadata: null, problems: [`invalid motion metadata: ${error.message}`] };
+  }
+}
+
 const plain = (node) => node.value ?? (node.children ?? []).map(plain).join("");
 const codes = (node) => (node.type === "inlineCode" ? [node.value] : (node.children ?? []).flatMap(codes));
 const meaningful = (value) =>
@@ -96,14 +121,9 @@ export function parseMotionTarget(markdown, id, presets) {
   const problems = [];
   const { metadata: meta, problems: metadataProblems } = targetMetadata(markdown);
   problems.push(...metadataProblems);
-  if (meta?.schema !== 1 || meta.target !== "motion-v2")
-    problems.push("motion schema: 1 and target: motion-v2 required");
-  if (
-    meta &&
-    Object.keys(meta).some((key) => !["schema", "target", "migration", "parts", "regions", "axes"].includes(key))
-  )
+  if (meta?.schema !== 1 || meta.target !== "motion") problems.push("motion schema: 1 and target: motion required");
+  if (meta && Object.keys(meta).some((key) => !["schema", "target", "parts", "regions", "axes"].includes(key)))
     problems.push("unknown motion schema field");
-  const migration = migrationProblems(meta?.migration);
   const parts = meta?.parts;
   if (!parts || typeof parts !== "object" || Array.isArray(parts) || !Object.keys(parts).length)
     problems.push("nonempty parts reference map required");
@@ -263,9 +283,8 @@ export function parseMotionTarget(markdown, id, presets) {
       for (const target of ref.targets) if (target.startsWith("@")) usedParts.add(target.slice(1));
   for (const part of Object.keys(safeParts)) if (!usedParts.has(part)) problems.push(`${part}: unused part reference`);
   return {
-    problems: [...problems, ...migration],
+    problems,
     referenceProblems: problems,
-    migration: meta?.migration,
     parts: safeParts,
     bindings,
     actions,
@@ -332,8 +351,6 @@ export async function checkMotionTargets(root, registry) {
       const contract = parseMotionTarget(input.source, item.name, presetResult.presets);
       contracts.set(item.name, contract);
       problems.push(...contract.referenceProblems.map((problem) => `${item.name}: ${problem}`));
-      if (!["legacy", "v2"].includes(contract.migration))
-        problems.push(...migrationProblems(contract.migration).map((problem) => `${item.name}: ${problem}`));
       for (const [part, refs] of Object.entries(contract.parts)) {
         if (!Array.isArray(refs)) continue;
         for (const ref of refs) {
@@ -350,7 +367,5 @@ export async function checkMotionTargets(root, registry) {
   }
   const adoption = await checkMotionPartAdoption(root, registry, contracts);
   problems.push(...adoption.problems);
-  const v2 = await motionV2Plan(root, registry, contracts, adoption);
-  problems.push(...v2.problems);
-  return { problems, contracts, presets: presetResult.presets, adoption, v2 };
+  return { problems, contracts, presets: presetResult.presets, adoption };
 }

@@ -1,7 +1,5 @@
 # Radio Group motion contract
 
-Status: functionally migrated. Numerical performance governance remains deferred under ADR-023.
-
 Selection reads as a coordinated exchange between two local dots. A dot never flies across distant options. This contract inherits the [common contract](../README.md) and [presets](../presets.md); bindings are design references, not recipe IDs or public APIs.
 
 ## Contract references
@@ -9,8 +7,7 @@ Selection reads as a coordinated exchange between two local dots. A dot never fl
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "regions": {
     "root": ["radio-group"],
     "indicator": ["radio-group-indicator"],

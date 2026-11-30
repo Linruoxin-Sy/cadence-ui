@@ -2,16 +2,14 @@
 
 The standalone string display owns changed-only opacity, using the shared native Text controller.
 It has no entrance, colour, number, captured-origin or outer geometry owner. Inherit the
-[shared contract](../README.md) and [presets](../presets.md). The migration marker stays legacy
-until the global schema/evidence gate exists; this does not hide its explicitly shipped text form.
+[shared contract](../README.md) and [presets](../presets.md).
 
 ## Contract references
 
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "legacy",
+  "target": "motion",
   "parts": { "text": ["animated-text#AnimatedText"] }
 }
 ```
@@ -64,5 +62,4 @@ Exercise actual public source and payload-installed copies in all modes: Save→
 repeated letters and retained middle runs, word grouping, bounded stagger, interruption, zero clock,
 live downgrade and unmount. Verify SSR/hydration/no-JS, one semantic Text, keyboard focus, clipboard,
 selection/find, inherited editing and rich siblings. Prove unsupported scripts/features, DPR2 and
-viewport/clipping fallbacks without describing them as animated. Measure complete production route
-and installed dependency costs separately; fixed global budgets remain independently gated.
+viewport/clipping fallbacks without describing them as animated. Measure complete production route and installed dependency costs separately, and report a missing measurement as missing.

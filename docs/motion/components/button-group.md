@@ -1,7 +1,5 @@
 # Button Group motion contract
 
-Status: functionally migrated. Numerical performance governance remains deferred under ADR-023.
-
 ButtonGroup keeps joined controls visually connected when its membership changes. It does not introduce selection state or turn the group into ToggleGroup. Inherit the [shared contract](../README.md) and [preset catalogue](../presets.md); bindings are internal design names.
 
 ## Contract references
@@ -9,8 +7,7 @@ ButtonGroup keeps joined controls visually connected when its membership changes
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "root": ["button-group#ButtonGroup"],
     "segment": ["button-group#ButtonGroup"],
@@ -69,7 +66,7 @@ Child inputs keep native nodes, value, selection and IME state. When a structura
 
 Measure the group and changed segment after commitment. Animate only the affected axis; orientation changes settle to a measured final layout rather than rotating controls. Preserve each child's existing single-line/truncation policy; any multiline member lays out at destination width before group-height interpolation. Responsive reflow remains immediate. Group geometry never writes child press transforms, and joined borders/corner masks update with the committed membership. No blanket scaling or per-child entrance cascade.
 
-For one revision, each control publishes its final intrinsic box; the group calculates its destination from those boxes and either owns the outer axis or leaves it natural. It never springs after a child's interpolated size. Sibling displacement uses a visual owner separate from each child's press/anchor transform. Count changed and measured/projected retained segments, distinct outgoing visuals and any participating group shell against the [automatic collection bound](../presets.md#52-shared-work-limits) before member measurement. A single whole-group entrance counts once rather than once per descendant. If identities, safe layers or that working set are unavailable, commit affected collection presence/layout immediately. A smaller intermediate shell cannot add clipping to a final-visible label, editor or focus ring.
+For one revision, each control publishes its final intrinsic box; the group calculates its destination from those boxes and either owns the outer axis or leaves it natural. It never springs after a child's interpolated size. Sibling displacement uses a visual owner separate from each child's press/anchor transform. Count changed and measured/projected retained segments, distinct outgoing visuals and any participating group shell against the [automatic collection bound](../presets.md#5-geometry-text-and-numerical-limits) before member measurement. A single whole-group entrance counts once rather than once per descendant. If identities, safe layers or that working set are unavailable, commit affected collection presence/layout immediately. A smaller intermediate shell cannot add clipping to a final-visible label, editor or focus ring.
 
 ButtonGroupSeparator binds the inherited Separator rule owner; the group wrapper does not create a second background/opacity writer. The same parent-entry cause is consumed once across the composed part.
 The geometry scope retains one identity across renders and includes direct rule orientation and

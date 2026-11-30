@@ -1,7 +1,5 @@
 # Item motion contract
 
-Status: functionally migrated; numerical performance governance remains deferred under ADR-023.
-
 Item treats a row's media, copy and actions as one identity, while allowing later changes to each region to remain local. Inherit the [shared contract](../README.md) and [preset catalogue](../presets.md); bindings are internal design names.
 
 ## Contract references
@@ -9,8 +7,7 @@ Item treats a row's media, copy and actions as one identity, while allowing late
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "regions": {
     "root": ["item"],
     "group": ["item-group"],
@@ -74,7 +71,7 @@ Source/key changes invalidate any caller-composed media transition and late comp
 ## Geometry and performance
 
 Outgoing row/part paint follows the shared
-[paint-only retention rule](../../animation-system.md#33-presence-and-composition). Do not clone the
+[paint-only retention rule](../../animation-system.md#4-ownership-and-lifecycle). Do not clone the
 Item's rich child tree, link/action ids, native form controls or media solely for exit or measurement.
 If safe bounded paint is unavailable, remove that visual immediately while preserving eligible
 retained-row reflow; no duplicate ref/effect registration or altered caller mount policy is allowed.

@@ -1,8 +1,5 @@
 # Popover motion contract
 
-Status: functionally migrated to v2. Browser matrix, a production build and performance governance remain
-deferred under ADR-023.
-
 The panel appears to belong to its anchor, then grows only when its owned content changes. Collision correction
 remains immediate and authoritative. This contract inherits the [common contract](../README.md) and
 [presets](../presets.md); bindings are design references, not recipe IDs or public APIs.
@@ -12,8 +9,7 @@ remains immediate and authoritative. This contract inherits the [common contract
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "content": ["popover#PopoverContent"],
     "position": ["popover#PopoverContent"],

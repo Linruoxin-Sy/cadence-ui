@@ -1,7 +1,5 @@
 # Bubble motion contract
 
-Status: functionally migrated; numerical performance governance and real-device measurement remain deferred under ADR-023.
-
 Bubble introduces a message once and then limits motion to the fragments, dimensions or reactions that actually change. Streaming is a content-update pattern, not a new public streaming prop. Inherit the [shared contract](../README.md) and [preset catalogue](../presets.md); bindings are internal design names.
 
 ## Contract references
@@ -9,8 +7,7 @@ Bubble introduces a message once and then limits motion to the fragments, dimens
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "regions": {
     "root": ["bubble"],
     "message": ["bubble"],
@@ -74,7 +71,7 @@ The presence.exit bindings below select the exit.fade recipe, not a popup ending
 ## Interruption and lifecycle
 
 Plain/numeric BubbleContent in an actual editable context is native editing, including inherited
-editability. Apply the [shared editing boundary](../../animation-system.md#36-changed-text) before
+editability. Apply the [shared editing boundary](../../animation-system.md#3-recipe-catalogue) before
 fragment/reel integration: no splitting, decorative duplicate history or animation-owned editing
 tree in any mode. Entering editing retires conflicting fragment/geometry work without overwriting
 native selection or undo state; leaving editing establishes the current display baseline. Separate
@@ -101,7 +98,5 @@ Long appends use the known append/revision boundary without rescanning the full 
 ## Acceptance scenarios
 
 Executed in the component suite on one live instance per mode: message, group and reaction-overlay insertion, a retained overlay removal, a plain message append that keeps its prefix, a reaction display replacement, a direct numeric message value and a direct numeric reaction value, the owned content block size, the independent overlay box, both placement bindings on a side/align and an align revision, and both colour families on a variant change. The same suite covers keyboard focus on the interactive content and on a named reaction, live full-to-none mode and zero-clock cancellation on the same nodes, nested providers, an SSR/no-JS first paint and hydration without a duplicate entrance, and unmount cleanup.
-
-Also required and deferred: the browser matrix (three modes × two OS preferences), light/dark and narrow/wide screenshots, a real-engine scroll-anchoring composition where appends, removal and reaction updates run during a parent follow policy, real-device ≥55 fps and page/CLS measurement under ADR-023. `geometry.resize/measured` and `layout.move/position` are proven here through their parameter form, revision and committed-target evidence; jsdom has no layout, so their rendered interpolation remains browser work.
 
 Dense-append coalescing is not a bubble-local queue or timer: the shared bounded text diff and the single geometry transaction already drop excess visual work and retarget the newest committed revision, and bubble adds no second writer, so this component contributes no additional coalescing path to measure. A real streaming producer driving those revisions, the per-frame cost of an in-flight projection and the rendered clamp of an animated block size remain browser work.

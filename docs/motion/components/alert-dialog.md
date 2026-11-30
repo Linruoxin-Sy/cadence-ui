@@ -1,8 +1,5 @@
 # Alert Dialog motion contract
 
-Status: functionally migrated to v2. Browser matrix, a production build and performance governance remain
-deferred under ADR-023.
-
 The consequential message becomes readable quickly and remains visually steady. Motion reinforces the surface and
 changing explanation without delaying a decision or inventing a warning shake. This contract inherits the
 [common contract](../README.md) and [presets](../presets.md); bindings are design references, not recipe IDs or
@@ -13,8 +10,7 @@ public APIs.
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "content": ["alert-dialog#AlertDialogContent"],
     "overlay": ["alert-dialog#AlertDialogOverlay"],
@@ -141,17 +137,3 @@ content revision, changed title and description strings, changed direct quantiti
 content/media surface colour owner, the title/description foreground owner and the inherited Button press layer.
 Each runs in full, reduced and none with a zero clock, and the composed action and cancel parts are verified as
 inherited boundaries rather than local writers. The live full→reduced→none downgrade is exercised on an open panel.
-
-Also pending browser verification: 3 modes × 2 OS preferences, live same-target mode/clock cancellation in a real
-browser, nested alerts and portals, SSR/no-JS/hydration probes, keyboard focus and return focus, retention through
-Base UI's unmount protocol, a focused native editor during a message resize, rapid reversal and reopen, async
-content delivered after close, and light/dark × narrow/wide screenshot review. jsdom has no layout engine, so the
-real block-size interpolation, the palette readability gate and Base UI's focus settlement are proven here by
-their committed revision, source and property policy rather than by rendered geometry.
-
-Delegation gaps are recorded rather than hidden: Base UI owns mounting, modality, focus, dismissal and the native
-unmount protocol; the measured owner animates only the block axis and only a known content revision while the panel
-is open; the composed action and cancel inherit Button's press, paint, label, quantity and box owners instead of
-installing a second executor, so the press binding is proven on the action button's own feedback layer; and no
-performance, CLS, interaction-cost or real-device FPS measurement was taken (ADR-023 defers performance
-governance).

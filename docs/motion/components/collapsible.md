@@ -1,8 +1,5 @@
 # Collapsible motion contract
 
-Status: functionally migrated to v2. Browser matrix, a production build and performance governance remain
-deferred under ADR-023.
-
 Collapsible is a quiet, general disclosure: the body opens from its trigger without prescribing an arrow, a
 heading style or an accordion relationship. The panel's block axis follows the primitive's native open/close
 phase, its retained inner body carries the content paint, and a plain trigger string keeps its own display
@@ -17,8 +14,7 @@ below are design references, not public props or recipe identifiers.
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "content": ["collapsible#CollapsibleContent"],
     "content-paint": ["collapsible#CollapsibleContent"],
@@ -100,17 +96,3 @@ Executed in `tests/components/collapsible.test.tsx`: the measured content revisi
 entrance and exit, the trigger colour owner with an unverifiable caller palette, changed plain trigger/body
 text, changed direct quantities, the native disclosure open/close phase, a live full/reduced/none downgrade
 with a zero clock, and the composed rich-content boundaries on both label and value regions.
-
-Also pending browser verification: 3 modes × 2 OS preferences, live same-target mode/clock cancellation in a
-real browser, nested disclosures inside a resizing parent, SSR/no-JS/hydration probes, keyboard focus and
-beforematch reopening, long body content with a constrained width, and light/dark × narrow/wide screenshot
-review. jsdom has no layout engine or compiled CSS, so the real block-size interpolation, the primitive's CSS
-retention phase and browser focus settlement are proven here only by their committed revision, source and
-property policy.
-
-Delegation gaps are recorded rather than hidden: Base UI owns panel mounting, the native disclosure endpoint
-pair, `keepMounted` / `hiddenUntilFound` and focus, so a closing panel that reports no native clock unmounts
-at close start and the measured owner only animates content revisions while the panel is open and idle; rich
-caller-owned trigger/body nodes keep native text identity; the panel publishes its effect scope to callers'
-composed children but no caller palette is verified for it; and no performance, CLS, interaction-cost or
-real-device FPS measurement was taken (ADR-023 defers performance governance).

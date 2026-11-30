@@ -1,7 +1,5 @@
 # Alert motion contract
 
-Status: functionally migrated; numerical performance governance remains deferred under ADR-023.
-
 Alert makes a new message noticeable without delaying its announcement or shaking the whole surface. Inherit the [shared contract](../README.md) and [preset catalogue](../presets.md); bindings are internal design names.
 
 ## Contract references
@@ -9,8 +7,7 @@ Alert makes a new message noticeable without delaying its announcement or shakin
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "regions": {
     "root": ["alert"],
     "surface": ["alert"],

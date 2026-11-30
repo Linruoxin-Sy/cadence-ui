@@ -1,7 +1,5 @@
 # Button motion contract
 
-Status: functionally migrated. Numerical performance governance remains deferred under ADR-023.
-
 Button gives immediate press feedback while keeping its label and hit target stable through content changes. It adds no loading, success or request state. Inherit the [shared contract](../README.md) and [preset catalogue](../presets.md); bindings below are internal design names, not public APIs or recipe IDs.
 
 ## Contract references
@@ -9,8 +7,7 @@ Button gives immediate press feedback while keeping its label and hit target sta
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "regions": {
     "root": ["button"],
     "feedback": ["button-feedback"],

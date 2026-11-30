@@ -1,8 +1,5 @@
 # Breadcrumb motion contract
 
-Status: functionally migrated to v2. Browser matrix, a production build and performance governance remain
-deferred under ADR-023.
-
 Breadcrumb retains ancestor identity while a route adds, removes or renames the current path segment. It does not add a router or automatic overflow menu. Inherit the [shared contract](../README.md) and [preset catalogue](../presets.md); bindings are internal design names.
 
 ## Contract references
@@ -10,8 +7,7 @@ Breadcrumb retains ancestor identity while a route adds, removes or renames the 
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "list": ["breadcrumb#BreadcrumbList"],
     "item": ["breadcrumb#BreadcrumbItem", "breadcrumb#BreadcrumbSeparator", "breadcrumb#BreadcrumbEllipsis"],
@@ -89,9 +85,3 @@ bounded scene with exactly one host per owned slot:
   `Changed text/@label` boundary is verified on both breadcrumb exports.
 - A caller-owned path that inserts crumbs and then renames an ancestor keeps the surviving anchor nodes,
   their `href` and their text identity.
-
-Deferred under ADR-023: the browser matrix (three modes × two OS preferences), a production build, real-device
-frame rate and CLS, RTL and wrapped-path screenshots, light/dark review, SSR/no-JS hydration in a browser and any
-performance acceptance. `geometry.resize/measured` and `layout.move/position` are proven here through their
-parameter form, revision and committed-target evidence; jsdom has no layout, so their rendered interpolation is
-browser work that remains unmeasured.

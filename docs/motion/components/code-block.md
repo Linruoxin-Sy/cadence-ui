@@ -1,15 +1,12 @@
 # Code Block motion contract
 
-Status: functionally migrated to v2. Browser matrix, a production build and performance governance
-remain deferred under ADR-023.
-
 Code Block keeps code readable while explaining folding, active-file changes and copy feedback. Its
 actual Header/Title/Tabs/Tab/Actions/CopyButton/Content/Panel/Line/Footer/ExpandButton parts stay
 intact. A highlighter revision is presentation, not a source edit: the shipped source string is
 committed as one identity and never re-tokenised for motion.
 
 Use the [shared contract](../README.md) and [preset definitions](../presets.md); bindings below are
-internal design names, not public APIs or recipe IDs. The migration preserves native `pre`/code
+internal design names, not public APIs or recipe IDs. The contract preserves native `pre`/code
 selection, the current tab API, controlled expansion and exact copy semantics.
 
 ## Contract references
@@ -17,8 +14,7 @@ selection, the current tab API, controlled expansion and exact copy semantics.
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "root": ["code-block#CodeBlock"],
     "surface": ["code-block#CodeBlock"],
@@ -207,6 +203,3 @@ one delivery keeps the exact plain source instead of truncating the file or queu
 - Diff/highlight line tints are identity paint: they commit with the line that carries them, and a
   default line pays no observer; focus or `aria-invalid` inside an owning region settles that
   region's paint immediately.
-- Browser-only obligations (3 modes × 2 OS preferences, live same-target mode/clock cancellation,
-  SSR/no-JS/hydration, native selection and scroll, measured CLS/interaction cost and ≥55fps on a real
-  device) remain open under ADR-023; the unit evidence does not certify them.

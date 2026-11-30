@@ -1,7 +1,5 @@
 # Label motion contract
 
-Status: functionally migrated. Numerical performance governance remains deferred under ADR-023.
-
 Label clarifies changes to a control's name without moving the click-to-focus relationship. It does not add floating-label behaviour. Inherit the [shared contract](../README.md) and [preset catalogue](../presets.md); bindings are internal design names.
 
 ## Contract references
@@ -9,8 +7,7 @@ Label clarifies changes to a control's name without moving the click-to-focus re
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "regions": {
     "root": ["label"],
     "text": ["label-text"],

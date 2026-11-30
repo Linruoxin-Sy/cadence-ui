@@ -1,7 +1,5 @@
 # Spinner motion contract
 
-Status: functionally migrated; numerical performance governance remains deferred under ADR-023.
-
 Spinner communicates indeterminate activity through rotation in full mode and a visible, named static symbol in reduced and none. Inherit the [shared contract](../README.md) and [preset catalogue](../presets.md); bindings are internal design names.
 
 ## Contract references
@@ -9,8 +7,7 @@ Spinner communicates indeterminate activity through rotation in full mode and a 
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "root": ["spinner#Spinner"],
     "glyph": ["spinner#Spinner"]
@@ -66,5 +63,3 @@ Executed in `tests/components/spinner.test.tsx` for full, reduced and none: a la
 Also executed: unequal native `width`/`height` attributes and a caller `size-*` class keep the SVG's own box and aspect policy; neither rotation nor cleanup squares or rescales it.
 
 Remaining browser-owned scenarios (the 3 modes × 2 OS preferences matrix and theme-clock downgrade) live in `tests/e2e/b2.spec.ts` and `tests/e2e/css-runtime.spec.ts`; they run against a production build and were not re-run in this session. Their assertions are updated to the migrated semantics: full rotates, reduced and none are static, and a live downgrade drops the animation family rather than pinning `animate-none`.
-
-Also pending: a parent-slot-owned icon box, parent exit while rotation is paused, and a Button-composed label revision during rotation.

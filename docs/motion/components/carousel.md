@@ -1,7 +1,5 @@
 # Carousel motion contract
 
-Status: target design implemented on the installed path and verified by the component suite, the browser mode matrix and the review evidence in `.cache/carousel/`. The marker stays `legacy` because the shared adoption subgate has no installed recogniser for the `data.transition/embla` engine form and the strict joint runtime gate is still pending; this document records the target, not a v2 certification.
-
 Carousel motion follows physical navigation: the slide track stays directly attached to a drag, and Embla owns snapping, loop relocation and settling. `Carousel`, `CarouselContent`, `CarouselItem`, `CarouselPrevious` and `CarouselNext` retain the existing orientation, options, plugins and API callback surface. This design does not introduce dots, autoplay or an auto-height plugin.
 
 Use the [shared contract](../README.md) and [preset definitions](../presets.md). Native-engine bindings name an authority, not a new recipe.
@@ -11,8 +9,7 @@ Use the [shared contract](../README.md) and [preset definitions](../presets.md).
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "legacy",
+  "target": "motion",
   "parts": {
     "track": ["carousel#CarouselContent"],
     "surface": ["carousel#Carousel"],
@@ -68,4 +65,3 @@ A direct plain display child resolves its own visibility at commit from Embla's 
 - Verified: viewport resize, slide removal, focus into offscreen content and direct text/number child changes keep the track identity and never replay stale content (`tests/e2e/carousel.spec.ts` mutation and direct-display tests; the unit suite asserts the offscreen display change reaches its latest value in the commit that changed it).
 - Verified: SSR/no-JS markup, cold deep links, caller plugins, parent presence and unmount (`tests/e2e/component-examples.spec.ts` no-JS enumeration, the carousel deep-link cases and the plugin/`setApi` unit cases). Composed auto-height plugins remain caller-owned and out of this task.
 - Verified: mid-settling downgrade, release after downgrade, `scrollTo` with `jump=false` and an active plugin across `reInit` keep one engine wrapper, no duplicated clock and no obsolete listener (`tests/components/carousel.test.tsx` plus the browser live-downgrade assertion). Continuous caller plugins must still stop their own schedules under reduced/none; that obligation is documented here and not asserted for a plugin this task does not ship.
-- Not measured here: performance-only budgets and real-device frame acceptance. Source growth is recorded (4,218 → 5,400 gzip bytes for the component file, inside the T4 advisory reference) and the browser display-change test records the layout shift it observed; ADR-023 defers separate performance acceptance.

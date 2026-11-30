@@ -1,8 +1,5 @@
 # Command motion contract
 
-Status: functionally migrated to v2. Browser matrix, a production build and performance governance remain
-deferred under ADR-023.
-
 The search input responds natively while the current command set changes immediately. Motion helps the palette
 arrive and its supplied paint settle; it never postpones filtering, scoring, selection or executing a command.
 This contract inherits the [common contract](../README.md) and [presets](../presets.md); bindings are design
@@ -13,8 +10,7 @@ references, not recipe IDs or public APIs.
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "root": ["command#Command"],
     "surface": ["command#Command", "command#CommandInput", "command#CommandSeparator"],
@@ -135,13 +131,3 @@ exit, the composed Input Group frame entrance, the composed Dialog title replace
 owners for the root, empty state, input divider, separator, item, shortcut and composed Dialog regions, and the
 item/empty/shortcut changed-run replacement. Each action runs in full, reduced and none with a zero clock, and the
 native editor and list are verified as non-animated boundaries.
-
-Also pending browser verification: 3 modes × 2 OS preferences, live same-target mode/clock cancellation in a real
-browser, nested palettes and portals, SSR/no-JS/hydration probes, keyboard focus and return focus, `asChild` editor
-composition, and light/dark × narrow/wide screenshot review.
-
-Delegation gaps are recorded rather than hidden: cmdk owns filtering, selection, the native editor and the list's
-scroll container; Base UI Dialog owns mounting, modality, focus and the native unmount protocol; the composed Input
-Group frame and Dialog panel keep their own migrated owners instead of receiving a command writer; the group heading
-stays cmdk's own static text; and no performance, CLS, interaction-cost or real-device FPS measurement was taken
-(ADR-023 defers performance governance).

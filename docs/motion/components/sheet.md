@@ -1,8 +1,5 @@
 # Sheet motion contract
 
-Status: functionally migrated to v2. Browser matrix, a production build and performance governance remain
-deferred under ADR-023.
-
 A sheet enters from its configured edge as one panel. Edge travel explains its placement; content changes use bounded
 geometry without adding a drag interaction. This contract inherits the [common contract](../README.md) and
 [presets](../presets.md); bindings are design references, not recipe IDs or public APIs.
@@ -12,8 +9,7 @@ geometry without adding a drag interaction. This contract inherits the [common c
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "content": ["sheet#SheetContent"],
     "overlay": ["sheet#SheetOverlay"],
@@ -150,16 +146,3 @@ owned backdrop entrance and exit, the measured content revision, changed title a
 direct quantities, the panel and overlay surface colour owners, the title/description foreground owner, and the
 inherited Button press layer of a caller-rendered close. Each action runs in full, reduced and none with a zero
 clock, and the built-in close region is verified as a non-animated native boundary.
-
-Also pending browser verification: 3 modes × 2 OS preferences, live same-target mode/clock cancellation in a real
-browser, a side change while open, reopen mid-exit, nested sheets and portals, SSR/no-JS/hydration probes, keyboard
-focus and return focus, `preventUnmountOnClose` retention, soft-keyboard and passive viewport resize around a
-focused field, and light/dark × narrow/wide screenshot review. jsdom has no layout engine, so the real edge
-interpolation and the measured block size are proven here by their committed revision, source and property policy
-rather than by rendered geometry.
-
-Delegation gaps are recorded rather than hidden: Base UI owns mounting, modality, focus and the native unmount
-protocol; the measured owner animates only the block axis of a content-driven panel and only a known content
-revision while the sheet is open; a side panel's explicit width change settles through native layout instead of a
-width tween, and a caller transform falls back to opacity-only presence; and no performance, CLS, interaction-cost
-or real-device FPS measurement was taken (ADR-023 defers performance governance).

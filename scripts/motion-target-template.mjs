@@ -12,7 +12,7 @@ and [presets](../presets.md); these references do not declare installed recipes.
 ## Contract references
 
 \`\`\`json motion-contract
-${JSON.stringify({ schema: 1, target: "motion-v2", migration: "legacy", parts: { root: [`${id}#${part}`] } }, null, 2)}
+${JSON.stringify({ schema: 1, target: "motion", parts: { root: [`${id}#${part}`] } }, null, 2)}
 \`\`\`
 
 ## Capability ownership

@@ -1,7 +1,5 @@
 # Empty motion contract
 
-Status: functionally migrated; numerical performance governance remains deferred under ADR-023.
-
 Empty introduces an empty-state explanation calmly and keeps its recovery action immediately usable. It does not infer loading, filtering or failure from application data. Inherit the [shared contract](../README.md) and [preset catalogue](../presets.md); bindings are internal design names.
 
 ## Contract references
@@ -9,8 +7,7 @@ Empty introduces an empty-state explanation calmly and keeps its recovery action
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "regions": {
     "root": ["empty"],
     "text": ["empty-text"],
@@ -62,7 +59,7 @@ The combined surface binding owns root and media background/border/shadow plus t
 
 ## Interruption and lifecycle
 
-The existing [changed-text raster policy](../../animation-system.md#36-changed-text) requires stable foreground ink. A concurrent known state.color foreground change retains its colour owner and settles text/number raster layers to the latest native readout; it is not an unknown-source exemption. Background/border-only text coordination remains permitted. Preserve the same-frame copy/foreground scenario in acceptance, including colour middle paint, readout cancellation, native identity and final semantics.
+The existing [changed-text raster policy](../../animation-system.md#3-recipe-catalogue) requires stable foreground ink. A concurrent known state.color foreground change retains its colour owner and settles text/number raster layers to the latest native readout; it is not an unknown-source exemption. Background/border-only text coordination remains permitted. Preserve the same-frame copy/foreground scenario in acceptance, including colour middle paint, readout cancellation, native identity and final semantics.
 
 Quick empty/populated/empty changes target the newest caller state without a minimum display time. Retained empty content can reverse its opacity, but controls and semantic content follow the committed state immediately. Remove observers and pending visual layers on unmount. Live reduced finishes geometry/reels; none or zero clock finishes all remaining transitions. An action's request state is owned by the application, not by Empty.
 

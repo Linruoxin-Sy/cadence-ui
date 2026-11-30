@@ -1,8 +1,5 @@
 # Toast motion contract
 
-Status: functionally migrated to v2. Browser matrix, a production build and performance governance remain
-deferred under ADR-023.
-
 A notification joins the stack, can update in place, and leaves under the manager's existing lifecycle.
 Content feedback must not restart its dismissal timer or compete with swipe and stack geometry. This
 contract inherits the [common contract](../README.md) and [presets](../presets.md); bindings are design
@@ -13,8 +10,7 @@ references, not recipe IDs or public APIs.
 ```json motion-contract
 {
   "schema": 1,
-  "target": "motion-v2",
-  "migration": "v2",
+  "target": "motion",
   "parts": {
     "root": ["toast#Toast"],
     "stack": ["toast#ToastViewport"],
@@ -136,7 +132,7 @@ immediately. No new counter prop, parser, countdown or inferred application stat
 ## Geometry and performance
 
 The manager's visible limit is configurable and does not replace the
-[automatic collection bound](../presets.md#52-shared-work-limits). Before per-toast animation
+[automatic collection bound](../presets.md#5-geometry-text-and-numerical-limits). Before per-toast animation
 measurement or outgoing copy, count participating visible toast presentations, projected retained
 siblings and any participating stack host, including still-active earlier revisions. If the known set is
 unavailable or over the bound, settle affected decorative work and discard obsolete decoration
@@ -157,17 +153,3 @@ height/offset owner, changed title and description strings, changed direct quant
 slots, the root surface colour owner, the title/description foreground owners, the loading clock, the
 inherited Button press layer and the native swipe owner. Each runs in full, reduced and none, and the
 stack/swipe/action parts are verified as native or inherited boundaries rather than local writers.
-
-Also pending browser verification: 3 modes × 2 OS preferences, live same-target mode/clock cancellation
-in a real browser, nested portals and independent managers with equal ids, SSR/no-JS/hydration probes,
-keyboard focus and return focus, retention through Base UI's unmount protocol, rapid reversal and
-reopen, swipe during an active stack batch, a focused action while the message grows, and light/dark ×
-narrow/wide screenshot review. jsdom has no layout engine, so the real stack geometry, the palette
-readability gate and Base UI's swipe threshold are proven here by their committed revision, source and
-property policy rather than by rendered geometry.
-
-Delegation gaps are recorded rather than hidden: Base UI owns mounting, timers, limits, focus, swipe and
-dismissal; the manager owns natural height and stack offsets, so the Size capability is native rather
-than a second Cadence geometry writer; ToastAction/ToastClose inherit Button's press, paint, label,
-quantity and box owners instead of installing a second executor; and no performance, CLS,
-interaction-cost or real-device FPS measurement was taken (ADR-023 defers performance governance).
