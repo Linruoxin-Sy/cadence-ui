@@ -462,8 +462,8 @@ function DropdownMenuSubContent({
 /**
  * `state.morph` on the tick: checked and unchecked are the same slot, so the mark
  * scales in from the preset's `scale.in` and the item never shifts. The indicator is
- * `keepMounted`, which is what gives the unchecked state something to animate from;
- * under `reduced` it cross-fades at full size, and `none` resolves to zero duration.
+ * `keepMounted`, which is what gives the unchecked state something to animate from; a
+ * zero clock paints the committed state directly.
  */
 function DropdownMenuCheckboxItem({
   className,

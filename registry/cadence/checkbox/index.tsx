@@ -33,7 +33,7 @@ const subscribe = () => () => {};
  *   example a field) owns the entrance instead and never fades twice.
  * - Surface/text colour: the box owns its own background, foreground and border
  *   paint. Real DOM focus and invalid state settle that whole declared set
- *   immediately in every mode; an unverified caller palette does the same.
+ *   immediately; an unverified caller palette does the same.
  * - Size: fixed box and hit area. No measurement, no border-width tween and no
  *   hit-area scaling — caller layout applies immediately.
  * - Changed text/numbers: the check and the minus are state glyphs, not text.

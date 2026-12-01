@@ -82,10 +82,9 @@ function ToastViewport({ className, ...props }: ToastPrimitive.Viewport.Props) {
 
 /**
  * Motion contract:
- * - full: opacity and `scale.in` entrance in the toast's actual stack position, then
- *   an opacity departure on the same host
- * - reduced: the same opacity envelope on the reduced clock, no scale
- * - none: the final presentation immediately
+ * - Appearance: opacity and `scale.in` entrance in the toast's actual stack position,
+ *   then an opacity departure on the same host; a zero clock commits the final
+ *   presentation on that same host
  *
  * The manager owns the stack. Base UI measures the natural height and writes the
  * final `--toast-offset-y`/`--toast-index` placement itself, and its own inline

@@ -33,8 +33,8 @@ const subscribe = () => () => {};
  *   pose — so a dot never travels across distant options, an unmatched value
  *   shows no dot, and rapid arrows retarget the same indicators.
  * - Surface/text colour: each item owns one scoped border, background, ring and
- *   dot palette. Real DOM focus and invalid state settle that paint immediately
- *   in every mode; an unverified caller palette does the same.
+ *   dot palette. Real DOM focus and invalid state settle that paint immediately; an
+ *   unverified caller palette does the same.
  * - Size, changed text and changed numbers: inherited/not applicable. The option
  *   circle and hit area are fixed and the order is caller layout.
  *

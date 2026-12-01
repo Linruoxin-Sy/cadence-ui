@@ -46,8 +46,7 @@ const subscribe = () => () => {};
  *   its coordinate box, hit area and focus ring unscaled.
  * - Surface colour: the track, the range, the thumb ring and the thumb face each
  *   own one scoped `state.color` paint set. Real DOM focus settles the owning
- *   part's declared paint immediately in every mode, and an unverified caller
- *   palette does the same.
+ *   part's declared paint immediately, and an unverified caller palette does the same.
  * - Size: the caller owns track length; passive layout is native. There is no
  *   measured content shell.
  * - Changed text and numbers: not owned here. An external label or numeric

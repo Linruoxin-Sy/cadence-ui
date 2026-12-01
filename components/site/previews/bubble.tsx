@@ -18,7 +18,7 @@ function Conversation() {
           aria-expanded={expanded}
           onClick={() => setExpanded((value) => !value)}
         >
-          {expanded ? "Review the API, keyboard paths, and motion modes." : "Show the review checklist"}
+          {expanded ? "Review the API, keyboard paths, and motion contract." : "Show the review checklist"}
         </BubbleContent>
       </Bubble>
       <Bubble variant="outline">

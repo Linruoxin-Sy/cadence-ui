@@ -36,7 +36,7 @@ function ResizablePanelSurface({
   return <Panel data-slot={slot} elementRef={elementRef ?? ref} {...props} />;
 }
 
-/** Native flex geometry stays with the panel library in every mode. */
+/** Native flex geometry stays with the panel library. */
 function ResizablePanelGroup({ className, ref, ...props }: GroupProps & { ref?: Ref<HTMLDivElement> }) {
   return (
     <ResizableGroupSurface

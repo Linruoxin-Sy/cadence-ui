@@ -348,11 +348,10 @@ type PopupState = ComboboxPrimitive.Popup.State;
 
 /**
  * Motion contract (functional v2):
- * - full: the popup fades and grows in with the anchored `scale.in` pose, and fades back
- *   with the anchored ending pose; later-inserted Chips/Trigger/chips own one short
+ * - Appearance: the popup fades and grows in with the anchored `scale.in` pose, and fades
+ *   back with the anchored ending pose; later-inserted Chips/Trigger/chips own one short
  *   opacity envelope each, the selection tick morphs, and owned surface colours tween.
- * - reduced: opacity only; the tick sits at full size and no spatial writer starts.
- * - none: every declared clock resolves to zero and the semantic state is painted first.
+ *   A zero clock commits the same poses without travel.
  *
  * The filter itself does not animate. Typing replaces the list on every keystroke, and a
  * list that moves under a moving caret is noise, not causality (P9).
@@ -474,8 +473,8 @@ function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
 /**
  * `state.morph` on the tick: selected and unselected are the same slot, so the mark
  * scales in from `scale.in` and the row never shifts. The indicator is `keepMounted`,
- * which is what gives the unselected state something to animate from; under `reduced` it
- * cross-fades at full size, and `none` resolves to zero duration.
+ * which is what gives the unselected state something to animate from; a zero clock
+ * paints the committed state directly.
  */
 function ComboboxItem({ className, children, style, ...props }: ComboboxPrimitive.Item.Props) {
   const { node, ref } = useMotionHostRef<HTMLDivElement>(props.ref);

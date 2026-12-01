@@ -27,8 +27,7 @@ export interface SkeletonProps extends React.ComponentProps<"div"> {
  * changes, so the pulse cannot trigger layout.
  *
  * Motion contract:
- * - full: opacity pulse while the region is busy
- * - reduced / none: the same shape holds a static equivalent, no loop survives
+ * - Appearance: opacity pulse while the region is busy
  *
  * The placeholder also owns its measured box on an explicit shape revision
  * (`geometry.resize/measured`) and its surface paint (`state.color/surface`).
