@@ -131,7 +131,7 @@ through Base UI immediately; interruption alone is not overload and never starts
 
 ## Acceptance scenarios
 
-Executed in the component suite: popup entrance and anchored ending on the same surface, later
+Manual acceptance, not asserted by the gate: popup entrance and anchored ending on the same surface, later
 Trigger/Chips/chip insertion on real hosts, the composed frame/button/editor owners, every scoped
 surface/foreground owner and the separator rule, the retained option tick, native editing and positioning
 boundaries, a mid-transition scope change and a zero clock.

@@ -150,7 +150,8 @@ inherited animation running, and it never plays its own entrance over an already
 
 ## Acceptance scenarios
 
-Executed in `tests/components/menubar.test.tsx`: the independent bar insertion and its immediate fallback, the
+No current lane asserts these scenarios — `pnpm check` only resolves this id and checks its exports
+(`tests/smoke/registry-imports.test.tsx`): the independent bar insertion and its immediate fallback, the
 bar and trigger paint families, the plain trigger label changed runs, the inherited anchored entrance and exit, the
 measured shell revision, the per-row surface-foreground palette, the popup surface, foreground and separator
 owners, the checkbox/radio indicator revision and the six inherited menu text slots. Each action runs at the authored

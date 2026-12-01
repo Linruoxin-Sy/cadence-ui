@@ -140,7 +140,8 @@ intent timing merely to guarantee the side approach.
 
 ## Acceptance scenarios
 
-Executed in `tests/components/context-menu.test.tsx`: the anchored entrance and exit on a retained host, the measured
+No current lane asserts these scenarios — `pnpm check` only resolves this id and checks its exports
+(`tests/smoke/registry-imports.test.tsx`): the anchored entrance and exit on a retained host, the measured
 shell revision, changed plain item/label/shortcut strings, the four row palettes, the popup surface, the
 label/shortcut foreground and the separator rule, the checkbox/radio indicator revision, and the native Base UI
 placement plus the composed rich-content and quantity boundaries. Each action runs at the authored timing, and

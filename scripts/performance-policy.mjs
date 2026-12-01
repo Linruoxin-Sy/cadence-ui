@@ -35,7 +35,9 @@ export const PERFORMANCE_BUDGETS = Object.freeze({
   }),
   "component-addition": Object.freeze({
     // A ratchet: the reference is the id's recorded value, not this cap. The cap only
-    // bounds an id that enters the catalogue for the first time.
+    // bounds an id that enters the catalogue for the first time. The fixture is written
+    // by record-performance-baseline.mjs and is not committed until a baseline run has
+    // recorded one, so the absence of the file means "no id recorded yet", not a crash.
     limit: 224_000,
     ratchetTolerance: 1_024,
     ratchetFixture: "tests/fixtures/performance/consumer-addition.json",

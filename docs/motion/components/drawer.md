@@ -132,7 +132,8 @@ pointer offset and a release cannot cancel a content revision.
 
 ## Acceptance scenarios
 
-Executed in `tests/components/drawer.test.tsx`: the popup edge entrance and exit, the independently owned backdrop
+No current lane asserts these scenarios — `pnpm check` only resolves this id and checks its exports
+(`tests/smoke/registry-imports.test.tsx`): the popup edge entrance and exit, the independently owned backdrop
 entrance and exit on the same channel as the native swipe progress, the measured content revision, changed title and
 description strings, changed direct quantities, the backdrop surface colour owner, the title and description
 foreground owner, and the native swipe, snap and configure boundaries plus the static popup, title-shell,

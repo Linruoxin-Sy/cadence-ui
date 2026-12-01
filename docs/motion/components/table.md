@@ -88,7 +88,8 @@ identities; recycled DOM is not evidence of a newly inserted logical row.
 
 ## Acceptance scenarios
 
-Executed in `tests/components/table.test.tsx`, unless a row states otherwise:
+No current lane asserts these rows — `pnpm check` only resolves this id and checks its exports
+(`tests/smoke/registry-imports.test.tsx`), unless a row states otherwise:
 
 - A later-inserted table fades in once as a surface; a table already on screen at first paint does not.
 - A row hover/selection paint runs one scoped colour owner; a caller-painted row commits immediately.

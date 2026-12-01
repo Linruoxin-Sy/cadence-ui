@@ -91,6 +91,6 @@ One frame transaction consumes the final visible addon boxes; the frame and the 
 
 ## Acceptance scenarios
 
-Executed: frame insertion, surface colour and block resize; addon insertion, retained exit and retained-addon positions; display text replacement, quantity reel and foreground colour on both InputGroupText and an addon; inherited member entrance, colour and boxes for the composed Input, Textarea and Button; Button exit, press and label/quantity ownership; native input and textarea boundaries. Each runs at the authored timing.
+Manual acceptance, not asserted by the gate: frame insertion, surface colour and block resize; addon insertion, retained exit and retained-addon positions; display text replacement, quantity reel and foreground colour on both InputGroupText and an addon; inherited member entrance, colour and boxes for the composed Input, Textarea and Button; Button exit, press and label/quantity ownership; native input and textarea boundaries. Each runs at the authored timing.
 
 Delegation gaps are recorded rather than hidden: the composition does not accept a non-native editor replacement for the control, the frame block size is only interpolated when `min-height` and `max-height` admit the destination, and an unkeyed addon removal has no exit animation.

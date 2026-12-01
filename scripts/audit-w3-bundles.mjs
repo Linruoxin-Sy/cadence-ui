@@ -54,7 +54,11 @@ const addition = PERFORMANCE_BUDGETS["component-addition"];
 const motionUnion = PERFORMANCE_BUDGETS["motion-union"];
 // The ratchet reference. An id that is not recorded yet enters against the cap only,
 // which is what the fixture records on the next run of record-performance-baseline.mjs.
-const ratchet = JSON.parse(await readFile(addition.ratchetFixture, "utf8"));
+// Until that run happens the fixture does not exist, and that means "nothing recorded
+// yet", not a crashed audit.
+const ratchet = await readFile(addition.ratchetFixture, "utf8")
+  .then((text) => JSON.parse(text))
+  .catch(() => ({ ids: {} }));
 const result = {
   performancePolicy: PERFORMANCE_POLICY,
   source: process.env.CADENCE_RUNTIME_SOURCE ?? "unspecified",

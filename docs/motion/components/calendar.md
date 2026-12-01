@@ -82,8 +82,9 @@ Several displayed months, a fixed-week layout, a caller-replaced month component
 
 ## Acceptance scenarios
 
-Executed in `tests/components/calendar.test.tsx` (unit) and `tests/e2e/calendar-motion.spec.ts` (real engine),
-unless a row states otherwise:
+No current lane executes these rows — the contract suite that did was deleted with ADR-030, and `pnpm check`
+only resolves this id and checks its exports (`tests/smoke/registry-imports.test.tsx`) — unless a row states
+otherwise:
 
 - Navigate between different week counts, reverse direction and cross years using mouse, keyboard and native dropdowns; focus remains on the semantic day and the month table is the same element.
 - Single/multiple/range selection, RTL, outside/hidden/disabled days, fixed weeks and multiple months keep one paint owner and a safe immediate fallback where an aggregate height cannot be proven.

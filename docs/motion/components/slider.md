@@ -94,7 +94,8 @@ while direct-input updates remain immediate.
 
 ## Acceptance scenarios
 
-Executed in `tests/components/slider.test.tsx`: the three authored actions on one
+No current lane asserts these scenarios — `pnpm check` only resolves this id and checks its exports
+(`tests/smoke/registry-imports.test.tsx`): the three authored actions on one
 live instance each — the independent entrance (hidden root shown again on the same instance), the
 decorative press scale (a real Base UI drag accepted on the same thumb face) and the four scoped colour
 owners (a committed palette change on the track, the range, the thumb ring and the thumb face); plus the

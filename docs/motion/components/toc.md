@@ -60,8 +60,8 @@ Each link and the separate rail/indicator paint region follow the [shared owner 
 Explicit unmodified link activation still owns document navigation through the installed
 `scroll.navigate` recipe (`scroll.navigate/one-shot`, `duration.page` + `ease.inOut`): measure the
 destination once, clamp it to the real scroll host's range, and write native offsets from one tween.
-It is implemented on the same `toc#Toc` surface and verified in the browser suite
-(`tests/e2e/toc.spec.ts`), but it is deliberately not declared as a source-bound target action: the
+It is implemented on the same `toc#Toc` surface, but it is deliberately not declared as a source-bound target
+action: the
 six-capability target schema has no scroll property form, so no `formProperties` entry, source-bound
 property recogniser or runtime receipt can describe a native scroll offset. Claiming it here would
 require inventing a property name; the action therefore stays a retained, documented installed
@@ -98,8 +98,9 @@ For known list-size changes, lay natural entries out at destination inline-size 
 
 ## Acceptance scenarios
 
-Executed in the component suite (`tests/components/toc.test.tsx`), through
-bounded scenes with exactly one host per owned slot:
+No current lane asserts these rows — `pnpm check` only resolves this id and checks its exports
+(`tests/smoke/registry-imports.test.tsx`); the deleted contract suite ran bounded scenes with exactly one
+host per owned slot:
 
 - A later-inserted navigation runs `toc.surface.enter` on its own surface only; an already-visible
   initial navigation does not replay it, and passive reading never restarts it.
@@ -113,5 +114,5 @@ bounded scenes with exactly one host per owned slot:
 - The `Changed numbers/@indicator` and `Changed numbers/@title` rows are verified as native
   boundaries on the real parts.
 
-Document navigation, direct-input cancellation, history/hash and focus completion are exercised in a
-real engine by `tests/e2e/toc.spec.ts`, not by structural Markdown.
+Document navigation, direct-input cancellation, history/hash and focus completion were exercised in a
+real engine by the deleted browser suite, not by structural Markdown.

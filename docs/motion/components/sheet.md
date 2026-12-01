@@ -141,7 +141,8 @@ pixel offset can never accumulate across a reopen.
 
 ## Acceptance scenarios
 
-Executed in `tests/components/sheet.test.tsx`: the panel edge entrance and exit from every side, the independently
+No current lane asserts these scenarios — `pnpm check` only resolves this id and checks its exports
+(`tests/smoke/registry-imports.test.tsx`): the panel edge entrance and exit from every side, the independently
 owned backdrop entrance and exit, the measured content revision, changed title and description strings, changed
 direct quantities, the panel and overlay surface colour owners, the title/description foreground owner, and the
 inherited Button press layer of a caller-rendered close. Each action runs at the authored timing and again with a

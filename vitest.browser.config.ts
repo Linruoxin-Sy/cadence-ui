@@ -5,10 +5,10 @@ import { defineConfig } from "vitest/config";
 /**
  * The fast lane (docs/testing.md). One pass, in a real browser, and nothing else.
  *
- * It exists because the full `vitest.config.ts` contract engine answers questions this
- * project no longer asks while it is in rapid iteration: per-property motion ownership,
- * budget evidence and installed-payload audits. Those lanes stay runnable by hand
- * (`pnpm test:full`, `pnpm test:e2e`) but they are not in `pnpm check` and not in CI.
+ * It exists because the full contract engine answered questions this project no longer
+ * asks while it is in rapid iteration: per-property motion ownership, budget evidence
+ * and installed-payload audits. That engine was deleted with ADR-030 and is recoverable
+ * from Git history; it is not in `pnpm check` and not in CI.
  *
  * Browser mode is the whole point: jsdom needs mocked `getComputedStyle`, `offsetWidth`
  * and `PointerEvent`, and every one of those mocks is a place where a component can look

@@ -188,7 +188,7 @@ one delivery keeps the exact plain source instead of truncating the file or queu
 ## Acceptance scenarios
 
 - Two blocks with identical tab values and identical source switch and copy independently; a
-  replacement in one block cannot move the other's marker or claim its clipboard result (`tests/components/code-block.test.tsx`).
+  replacement in one block cannot move the other's marker or claim its clipboard result.
 - Root insertion and floating-action reveal/exit execute their own phase at
   the authored timing with the exact slot/site/preset from the plan; a zero-duration
   action settles rather than animating.

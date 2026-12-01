@@ -94,7 +94,8 @@ leaving the old pixel width to corrupt a later endpoint measurement.
 
 ## Acceptance scenarios
 
-Executed in `tests/components/switch.test.tsx`: the four actions on one live instance
+No current lane asserts these scenarios — `pnpm check` only resolves this id and checks its exports
+(`tests/smoke/registry-imports.test.tsx`): the four actions on one live instance
 each — the independent entrance (hidden host shown again on the same root), the thumb endpoint revision
 (a controlled checked change on the same thumb), the two colour owners (a committed palette change on the
 track and on the thumb) and the measured size transaction (an explicit `size` revision); plus the

@@ -52,8 +52,9 @@ Exercise Tab and Shift+Tab, activation, widget arrows, Escape, pointer dismissal
 and focus after closing or removing content. Verify both themes, zoom and narrow layouts. Automated axe
 scans complement keyboard and screen-reader checks.
 
-Current component suites exercise runtime motion contracts, and selected production browser
-flows have keyboard, focus and axe evidence. These are scoped proofs, not a claim of complete
+No current automated lane exercises the runtime motion contracts: the contract suite was deleted
+(ADR-030), and `pnpm check` only resolves each registry entry and runs six primitives' primary action.
+The per-component contracts under `docs/motion/` are manual acceptance, not a claim of complete
 screen-reader certification or a completed library-wide callback/ref/native-event audit.
 Cross-library live cancellation and first-paint checks remain open, including Combobox outside
 pointer/Tab/nested ownership compatibility. Test those boundaries in your own composition.

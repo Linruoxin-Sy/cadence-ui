@@ -58,8 +58,9 @@ Implemented: the glyph reads its own resolved `width`/`height` once per committe
 
 ## Acceptance scenarios
 
-Executed in `tests/components/spinner.test.tsx`: a later insertion opacity entrance, a retained removal that releases rotation first, an explicit icon-size revision on the same live SVG, a caller foreground-colour revision, removal stopping the loop, one unchanged `data-slot`/status name across the sequence, disposal on unmount, and the Surface colour/Changed text/Changed numbers native boundaries on the real part.
+No current lane asserts these scenarios — `pnpm check` only resolves this id and checks its exports
+(`tests/smoke/registry-imports.test.tsx`), which the deleted contract suite covered: a later insertion opacity entrance, a retained removal that releases rotation first, an explicit icon-size revision on the same live SVG, a caller foreground-colour revision, removal stopping the loop, one unchanged `data-slot`/status name across the sequence, disposal on unmount, and the Surface colour/Changed text/Changed numbers native boundaries on the real part.
 
-Also executed: unequal native `width`/`height` attributes and a caller `size-*` class keep the SVG's own box and aspect policy; neither rotation nor cleanup squares or rescales it.
+Also checked by that suite: unequal native `width`/`height` attributes and a caller `size-*` class keep the SVG's own box and aspect policy; neither rotation nor cleanup squares or rescales it.
 
-Remaining browser-owned scenarios (the environment matrix) live in `tests/e2e/b2.spec.ts` and `tests/e2e/css-runtime.spec.ts`; they run against a production build and were not re-run in this session. Their assertions are updated to the migrated semantics: the glyph rotates while it is visible, and no OS preference is consulted to stop it.
+Remaining browser-owned scenarios (the environment matrix) were checked against a production build by hand and were not re-run since; no current lane asserts them. The glyph rotates while it is visible, and no OS preference is consulted to stop it.

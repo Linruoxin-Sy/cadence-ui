@@ -115,28 +115,28 @@ region's natural height is read from the table container and its border/padding 
 
 ## Acceptance scenarios
 
-`tests/components/data-table.test.tsx` executes each action on the real parts, and
-`tests/e2e/data-table.spec.ts` executes the page paths in a real engine, for the rows marked executed. A row that
-still lacks evidence says so; it is not claimed by the headings above.
+No current lane executes these rows: the contract suite that did was deleted with ADR-030, and `pnpm check`
+only resolves this id and checks its exports (`tests/smoke/registry-imports.test.tsx`). The labels are kept as
+a record of what that suite covered; `Not yet exercised` means no run was ever recorded.
 
 - Not yet exercised: sorting, filtering, column visibility and data revisions move retained rows to their committed
   boxes while the table sits at the end of a scrolled page, and no stored box is replayed after shrinking growth.
 - Not yet exercised: filtering removes a row that contains a named checkbox and an id-linked label with unique ids and
   exactly the original component/ref lifecycle.
-- Executed: typing and clearing the email filter while the selection count rolls; the derived result total reaches its
+- Previously executed: typing and clearing the email filter while the selection count rolls; the derived result total reaches its
   exact final output immediately while a separately identified amount keeps its own eligibility.
 - Not yet exercised: repeated sort by email, rapid filter typing, pagination and column-visibility toggles while rows
   move, asserting that no obsolete row host keeps a transform.
-- Executed in the component suite: changing an amount and status for a stable payment id, removing a selected row and
+- Previously executed: changing an amount and status for a stable payment id, removing a selected row and
   reinserting it mid transition; counts, currency formatting and text identity stay correct.
 - Not yet exercised: replacing the whole `data` prop while a filter, a selected row and an actions menu are active, and
   revisiting a page, asserting that inherited Table effects never run twice.
-- Executed: a zero duration during concurrent row movement, status text and count changes; travel,
+- Previously executed: a zero duration during concurrent row movement, status text and count changes; travel,
   measured height and reels settle while permitted opacity reconciles, and unmounting cancels every remaining writer.
-- Executed: filter and paginate while editing the filter input and activating header/pagination buttons during
+- Previously executed: filter and paginate while editing the filter input and activating header/pagination buttons during
   inherited colour feedback; native input updates and filter semantics stay immediate and never acquire cell text or
   reel decoration.
 
 The frame's shrink-only commitment, the entrance of a never-seen payment and the immediate removal of an outgoing row
-are asserted by the component suite; a measuring engine's box replay after growth and a scrolled-page filter range are
-the rows still open above.
+were asserted by the deleted component suite; a measuring engine's box replay after growth and a scrolled-page filter
+range are the rows still open above.
