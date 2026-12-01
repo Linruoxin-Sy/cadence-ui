@@ -14,22 +14,22 @@ This file owns the shared execution contract. Individual choreography lives in
 
 ## 1. Principles and architecture
 
-| #   | Principle                        | Meaning                                                                                      | Counter-example                                     |
-| --- | -------------------------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| M1  | Motion explains causality        | Where an element came from, where it went, and why it changed must be legible                | Gratuitous bounce, spin, flicker                    |
-| M2  | One coordinated change           | Related text, size, icon and colour changes share a cause and property owners                | Parent and child independently spring the same size |
-| M3  | Duration follows hierarchy       | Small controls fast, panels medium, whole pages slow                                         | 600 ms button, 120 ms page                          |
-| M4  | Interruptible and re-entrant     | Re-opening while a close animation runs reverses smoothly                                    | Hard cuts with CSS keyframes                        |
-| M5  | Reduced means equivalent         | Preserve information and operation while removing decorative travel, blur, stagger and loops | State changes become invisible after reduction      |
-| M6  | Individually authored components | Design each component's parts, triggers and choreography; use global style as guidance       | One generic effect copied across the catalogue      |
+| #   | Principle                        | Meaning                                                                                                 | Counter-example                                     |
+| --- | -------------------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| M1  | Motion explains causality        | Where an element came from, where it went, and why it changed must be legible                           | Gratuitous bounce, spin, flicker                    |
+| M2  | One coordinated change           | Related text, size, icon and colour changes share a cause and property owners                           | Parent and child independently spring the same size |
+| M3  | Duration follows hierarchy       | Small controls fast, panels medium, whole pages slow                                                    | 600 ms button, 120 ms page                          |
+| M4  | Interruptible and re-entrant     | Re-opening while a close animation runs reverses smoothly                                               | Hard cuts with CSS keyframes                        |
+| M5  | Information outlives motion      | Every state stays readable and operable without its animation; an unprovable target commits immediately | State changes become invisible without motion       |
+| M6  | Individually authored components | Design each component's parts, triggers and choreography; use global style as guidance                  | One generic effect copied across the catalogue      |
 
 ### 1.1 Four layers and three execution paths
 
 | Layer                   | Owns                                                                                                                | Must not own                                                       |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | Component signals       | Semantic state, change cause, stable identity, direction, content revision and selection of a reviewed part binding | Component-local raw durations, easing curves or physical constants |
-| Policy and coordination | Mode, initial presentation, ownership, group rhythm, cancellation and retargeting                                   | Validation, request state or business success/failure              |
-| Recipes and tokens      | Properties, visual targets, timing, reduction and interruption contracts                                            | Application state transitions                                      |
+| Policy and coordination | Initial presentation, ownership, group rhythm, cancellation and retargeting                                         | Validation, request state or business success/failure              |
+| Recipes and tokens      | Properties, visual targets, timing, interruption and immediate-fallback contracts                                   | Application state transitions                                      |
 | Executors               | CSS transitions/loops, Motion measurement/physics, existing engine adapters                                         | Independent competing writers or altered native semantics          |
 
 CSS owns colour and suitable simple state/presence transitions. Motion owns measured geometry,
@@ -46,7 +46,7 @@ coordination contract, not a global application event bus.
 ### 1.2 Capability coverage
 
 Every component/part is assessed for six capabilities and records the applicable trigger, owner,
-default response and three-mode policy. Coverage is **default** (owned here), **inherited**
+default response and interruption policy. Coverage is **default** (owned here), **inherited**
 (coordinated by a parent), **composed** (explicit caller composition), or **not applicable** with a
 reason. An inherited capability is not proof of a local implementation.
 
@@ -71,13 +71,13 @@ identical effects on every DOM node.
 ### 1.3 One contract per component
 
 Each registry UI/block id has one maintained file in `docs/motion/components/<id>.md` describing its
-parts, six-capability applicability, every action in full/reduced/none, interruption, geometry
-constraints and performance boundaries. Compound parts stay in one file. The shared documents define
+parts, six-capability applicability, every action, interruption, geometry constraints and performance
+boundaries. Compound parts stay in one file. The shared documents define
 the rules; they never replace an individual design with a family-level template.
 
 Design authority is split deliberately: this file owns the execution contract; individual files own
 choreography; [presets](motion/presets.md) own parameter assignments. A component may select a
-different reviewed preset, but it cannot weaken semantics, modes, ownership, interruption,
+different reviewed preset, but it cannot weaken semantics, ownership, interruption,
 accessibility or compatibility. If a local design needs a new shared property or engine, revise this
 file first instead of hiding the exception in a component file.
 
@@ -85,17 +85,16 @@ file first instead of hiding the exception in a component file.
 
 ## 2. Token system
 
-### 2.1 One authored source, three runtime modes
+### 2.1 One authored source, one runtime clock
 
-There is no runtime intensity multiplier. Durations, distances, easings and springs have one authored
-source in `registry/cadence/lib/motion.ts`. Mode and the `timeScale` clock resolve the active
-presentation; the system preference can force reduction.
+There is no runtime intensity multiplier and no mode. Durations, distances, easings and springs have
+one authored source in `registry/cadence/lib/motion.ts`, and every action resolves at that authored
+timing. A component that cannot perform an action commits its semantic target immediately instead of
+inventing a quieter variant.
 
-| Mode      | What changes                                  | Set by                                              |
-| --------- | --------------------------------------------- | --------------------------------------------------- |
-| `full`    | nothing: the authored timing                  | default                                             |
-| `reduced` | transform/scale dropped, tween durations ×0.6 | `prefers-reduced-motion`, or the provider           |
-| `none`    | every duration `0`, no transition at all      | `CadenceProvider mode="none"`, `data-motion="none"` |
+`CadenceProvider` scopes the tokens; it does not set a mode or a speed. Because there is one clock, a
+component can be reasoned about from its recipe alone: the same call produces the same transition on a
+component page, in an application, and in a test.
 
 `meta.intensity` (`subtle` / `medium` / `expressive`) is documentation metadata: it records how loud a
 component's authored motion is so a catalogue can group by it. No token reads it and it is not
@@ -133,12 +132,11 @@ export const spring = {
 export const distance = { xs: 4, sm: 8, md: 12, lg: 24, xl: 48 } as const;
 export const scale = { in: 0.96, pop: 1.02, press: 0.97 } as const;
 export const stagger = { char: 0.012, word: 0.035, item: 0.05 } as const;
-export const reducedDurationScale = 0.6;
 ```
 
 Springs are authored as `visualDuration` + `bounce`, which is time-defined: velocity is discarded on
 interruption. Recipes that must be retargeted mid-flight declare `continuity: "velocity"` and
-`transitionFor()` restates the token as `stiffness`/`damping`/`mass` after `timeScale`. A recipe that
+`transitionFor()` restates the token as `stiffness`/`damping`/`mass`. A recipe that
 needs continuity is argued for in the §3 table, never switched on in a component.
 
 ### 2.3 CSS-side exposure
@@ -237,19 +235,18 @@ The block is derived from `lib/motion.ts` by `pnpm motion:tokens` and automatica
 builds. `app/globals.css`, the `cadence-theme` registry item and this fence are generated outputs;
 `registry:check` compares their `scope → variable → value` maps against the authored module, so even
 coordinated drift fails. `--ease-*` generates the `ease-cadence-out` utility; durations stay CSS
-variables, read by a CSS-only popup as `duration-(--motion-duration-base)`, which is what keeps
-`data-motion="none"` honest without a JS branch. Authored inputs, local/provider/portal capture and
+variables, read by a CSS-only popup as `duration-(--motion-duration-base)`, so a static popup uses the
+same clock as a scripted one without a JS branch. Authored inputs, local/provider/portal capture and
 override precedence are defined in [the preset contract](motion/presets.md#2-single-parameter-source).
 
 ---
 
 ### 2.4 Clock
 
-`timeScale` (provider prop, default `1`) multiplies durations, spring `visualDuration` and delays;
-it scales nothing inside `none`. A zero clock is a valid setting resolved to
-`{ duration: 0, delay: 0 }` — immediate recipe timing, not a different mode. It does not stop
-continuous CSS loops, which follow the theme clock. Negative or non-finite `timeScale` throws
-`RangeError`.
+A recipe resolves to its token duration, ease and delay. There is no scale over it: a zero duration is
+only ever a _decision_ a component makes for an action it cannot perform (an unprovable palette, a
+refused layout, an environment that must be immediate), and it is expressed as `{ duration: 0 }` at
+that call site. Continuous CSS loops follow the theme clock rather than a recipe clock.
 
 ---
 
@@ -260,30 +257,30 @@ or its documented CSS/engine adapter. Recipe identifiers are stable and shared b
 and documentation; a name is not proof that a renderer exists, so declarations and implementation
 ship together.
 
-| Recipe            | Purpose                                                                           | Key parameters                   | Reduced behaviour                                                 |
-| ----------------- | --------------------------------------------------------------------------------- | -------------------------------- | ----------------------------------------------------------------- |
-| `reveal`          | Viewport entrance with explicit replay policy                                     | `distance`, `delay`              | Bypass decorative controller; visible                             |
-| `enter.pop`       | Popovers and cards appearing                                                      | `origin`, `scale`                | Fade only                                                         |
-| `exit.fade`       | Element disappearing                                                              | `duration`                       | Same (opacity kept)                                               |
-| `exit.shrink`     | Closing a popover                                                                 | `scale`                          | Fade only                                                         |
-| `popup.anchored`  | Base UI popups                                                                    | `side`, `align`                  | No scale, pure cross-fade                                         |
-| `layout.move`     | List/grid reordering                                                              | `spring`                         | Layout disabled, instant jump                                     |
-| `layout.shared`   | Shared elements (tab indicator, card expansion)                                   | `layoutId` / measured targets    | Disabled, immediate switch                                        |
-| `list.stagger`    | Items appearing one by one                                                        | `stagger`, `delayChildren`       | All fade in together (no stagger)                                 |
-| `gesture.drag`    | Drag / swipe to dismiss                                                           | `axis`, `threshold`, `velocity`  | Direct operation retained; no inertial travel                     |
-| `scroll.progress` | Reading progress, parallax                                                        | `offset`                         | Static value (no smoothing)                                       |
-| `scroll.navigate` | Navigate to a document section after an explicit link activation                  | measured destination             | Immediate destination                                             |
-| `scroll.story`    | Scroll-narrative timeline                                                         | `trigger`, `scrub`               | End state shown directly                                          |
-| `text.reveal`     | Headline reveals word by word / line by line                                      | `by`, `stagger`                  | Whole block fades in                                              |
-| `text.change`     | Changed-only native display text                                                  | `locale`, `granularity`          | Changed-only opacity, no stagger                                  |
-| `text.split`      | Character by character (GSAP)                                                     | `type`                           | Shown as a whole                                                  |
-| `number.roll`     | Explicit independently committed numeric changes                                  | `locales`, `format`, `direction` | Exact current value immediately, without duration or delay        |
-| `data.transition` | Data surfaces changing state in place                                             | `mode`, `loop`                   | Loops static; engine geometry instant; permitted one-shot opacity |
-| `state.morph`     | A control's own state changing in place (check tick, radio dot, switch thumb)     | `axis`, `scale`                  | Indicator at full size, thumb jumps                               |
-| `state.color`     | Explicit surface/foreground colour feedback                                       | scoped properties, fast tween    | Short colour tween; none cancels duration and delay               |
-| `geometry.resize` | A control's measured width/height following its content                           | `axis`, `min`                    | Instant size change, opacity kept                                 |
-| `handoff`         | A value flying from a source that unmounts to a destination that mounts elsewhere | `origin`                         | Cross-fade at the destination                                     |
-| `feedback.press`  | Press feedback                                                                    | `scale`                          | Colour change only                                                |
+| Recipe            | Purpose                                                                           | Key parameters                   | Immediate fallback                          |
+| ----------------- | --------------------------------------------------------------------------------- | -------------------------------- | ------------------------------------------- |
+| `reveal`          | Viewport entrance with explicit replay policy                                     | `distance`, `delay`              | Visible immediately; no entrance            |
+| `enter.pop`       | Popovers and cards appearing                                                      | `origin`, `scale`                | Semantic target immediately                 |
+| `exit.fade`       | Element disappearing                                                              | `duration`                       | Removal completes immediately               |
+| `exit.shrink`     | Closing a popover                                                                 | `scale`                          | Removal completes immediately               |
+| `popup.anchored`  | Base UI popups                                                                    | `side`, `align`                  | Placement corrects immediately, no approach |
+| `layout.move`     | List/grid reordering                                                              | `spring`                         | Final position immediately                  |
+| `layout.shared`   | Shared elements (tab indicator, card expansion)                                   | `layoutId` / measured targets    | Final placement immediately                 |
+| `list.stagger`    | Items appearing one by one                                                        | `stagger`, `delayChildren`       | Items visible at once                       |
+| `gesture.drag`    | Drag / swipe to dismiss                                                           | `axis`, `threshold`, `velocity`  | Direct manipulation retained, no settling   |
+| `scroll.progress` | Reading progress, parallax                                                        | `offset`                         | Current value immediately                   |
+| `scroll.navigate` | Navigate to a document section after an explicit link activation                  | measured destination             | Destination immediately                     |
+| `scroll.story`    | Scroll-narrative timeline                                                         | `trigger`, `scrub`               | End state directly                          |
+| `text.reveal`     | Headline reveals word by word / line by line                                      | `by`, `stagger`                  | Whole block immediately                     |
+| `text.change`     | Changed-only native display text                                                  | `locale`, `granularity`          | Exact native text immediately               |
+| `text.split`      | Character by character (GSAP)                                                     | `type`                           | Shown as a whole                            |
+| `number.roll`     | Explicit independently committed numeric changes                                  | `locales`, `format`, `direction` | Exact current value immediately             |
+| `data.transition` | Data surfaces changing state in place                                             | `loop`, `form`                   | Static loop, engine geometry immediate      |
+| `state.morph`     | A control's own state changing in place (check tick, radio dot, switch thumb)     | `axis`, `scale`                  | Final indicator immediately                 |
+| `state.color`     | Explicit surface/foreground colour feedback                                       | scoped properties, fast tween    | Focus and invalid paint commit immediately  |
+| `geometry.resize` | A control's measured width/height following its content                           | `axis`, `min`                    | Final size immediately                      |
+| `handoff`         | A value flying from a source that unmounts to a destination that mounts elsewhere | `origin`                         | Destination state immediately               |
+| `feedback.press`  | Press feedback                                                                    | `scale`                          | Colour change only                          |
 
 ### 3.1 What is not a recipe
 
@@ -302,9 +299,10 @@ Some things that look like motion are deliberately not recipes:
 - **Instant measured layout.** Applying an observed size immediately is layout, not motion. It needs
   an owner and a measurement, not a duration.
 
-Reduced mode drops geometry and reels to their final value immediately: a width tween is still layout
-motion, and the size is information. `scroll.navigate` and numeric reels likewise jump. `handoff` may
-keep a short destination opacity while dropping the transform. Numeric reels use smooth physics with
+Measured geometry and numeric reels are information, not decoration: an action that cannot interpolate
+them commits their final value immediately, and a size tween never runs as a second layout writer.
+`scroll.navigate` and reels likewise jump when their destination is not provable. `handoff` may keep a
+short destination opacity while dropping the transform. Numeric reels use smooth physics with
 the current painted offset, discard opposing velocity on reversal, clamp travel to one cell and
 settle unreadable interruptions immediately.
 
@@ -320,9 +318,9 @@ fine — a colour hook and a loop can share an element by separating their refs.
   mounted until the surface actually finishes; exiting content leaves the accessible name and tab
   order without releasing a modal lifecycle. Re-entry reverses the existing surface without resetting
   focus or state, and entrance delays never carry into exit.
-- **Interruption.** Re-opening during a close reverses from the current visual state. A live downgrade
-  cancels active motion, not just the next animation; reduced, none and a zero clock settle before the
-  next paint even when the target did not change. Resuming full does not replay settled transitions.
+- **Interruption.** Re-opening during a close reverses from the current visual state. A live clock
+  change cancels active motion, not just the next animation, and a zero clock settles before the next
+  paint even when the target did not change. Restoring a clock does not replay settled transitions.
 - **Latest target wins.** Coalesce to the latest committed state, cancel obsolete completion callbacks
   and removed-node writes, and keep position/velocity where the recipe promises continuity. Direct
   input takes priority over autonomous settling. A rejected controlled update starts no animation.
@@ -346,7 +344,6 @@ fine — a colour hook and a loop can share an element by separating their refs.
 ## 5. Composition-layer API
 
 ```ts
-export type CadenceMode = "full" | "reduced" | "none";
 export type Recipe =
   | "reveal"
   | "enter.pop"
@@ -372,26 +369,18 @@ export type Recipe =
   | "feedback.press";
 
 export function useCadenceMotion(): {
-  mode: CadenceMode;
-  /** drop transform / scale / layout — true for both `reduced` and `none` */
-  reduced: boolean;
-  /** `mode === "none"` only: a CSS-driven component must resolve to zero duration */
-  disabled: boolean;
-  timeScale: number;
-  transition(recipe: Recipe, options?: { delay?: number; duration?: number; timeScale?: number }): Transition;
+  transition(recipe: Recipe, options?: { delay?: number; duration?: number }): Transition;
   distance: typeof distance;
   spring: typeof spring;
+  scope: MotionScopeSnapshot;
+  parameters(binding: MotionParameterBinding, options?: MotionParameterOptions): ResolvedMotionParameters;
 };
 ```
 
-`reduced` and `disabled` are deliberately two flags. A component that branches on `reduced` alone
-keeps a 100 ms fade under `none`; that is the failure the split exists to prevent.
-
-Provider semantics: `CadenceProvider` is optional, and standalone components follow the system
-preference. A provider adds an inherited mode and clock; a nested provider inherits the values it does
-not set, and an explicit nested `full` can override an outer `none` only subject to the OS preference.
-A local full override can never bypass a reduced-motion preference. Every writer owns its recipe
-timing and observes the mode and clock changes its contract names.
+Provider semantics: `CadenceProvider` is optional. Without one, a component reads the document scope;
+with one, it inherits that subtree's tokens. A nested provider inherits whatever its CSS does not
+override. Neither form selects a mode or a speed, so every writer owns one recipe timing and observes
+only the token changes its contract names.
 
 `MotionConfig` is not a promise to control caller-authored animations. `LazyMotion`/`m` is only an
 optimisation when required features, first paint and interactions survive.
@@ -406,7 +395,7 @@ Standalone primitives use the same policy and ship as their own registry items:
 | `RevealGroup`    | Group-owned reveal order with bounded stagger                                    | One owner per group; no nested duplicate entrances                |
 
 ```tsx
-<CadenceProvider mode="full">
+<CadenceProvider>
   <Button>{label}</Button>
   <Badge>
     Selected <AnimatedNumber value={count} /> items
@@ -425,35 +414,30 @@ API; overrides go through shared tokens.
 
 ---
 
-## 6. Modes
+## 6. One clock
 
-System preference is a ceiling. Modes apply at the property owner's resolved scope: a full-mode parent
-envelope can still move or fade a subtree containing a nested `none` child — that child creates no
-local motion but cannot opt out of its ancestor's geometry or opacity, and must not counter-transform
-or cancel the parent's writer.
+The library has one motion clock and no modes. This is a decision, not an unfinished branch: a second
+clock would have to be honoured by every host, mask, canvas layer and native CSS writer, and a
+half-honoured downgrade is worse than a single authored one. Reduced-motion support was removed with
+the modes rather than left as a hidden second path.
 
-| Capability                 | Full                                            | Reduced                                               | None                                 |
-| -------------------------- | ----------------------------------------------- | ----------------------------------------------------- | ------------------------------------ |
-| Decorative viewport reveal | Configured once/repeat                          | Bypass controller; visible                            | Bypass controller; visible           |
-| Semantic popup/presence    | Appropriate travel/scale and opacity            | Short opacity only                                    | Immediate lifecycle target           |
-| Size/position              | Measured continuity                             | Immediate geometry, no delay                          | Immediate geometry, no delay         |
-| Colour                     | Token transition                                | Shortened colour transition                           | Immediate; cancel duration and delay |
-| Changed text               | Changed-unit entry/exit; retained-unit movement | Changed-part fade, no travel/blur/stagger             | Immediate text                       |
-| Numeric reels              | Place-value rolling                             | Final value immediately                               | Final value immediately              |
-| Direct manipulation        | Follow input; applicable release settling       | Preserve operation, remove decorative/inertial motion | Preserve necessary direct operation  |
-| Continuous status effects  | Active, visible, pausable CSS loop              | Static equivalent status                              | Static equivalent status             |
+What remains is the environment, which is lifecycle rather than preference:
 
-Bypassing the decorative reveal controller never bypasses a semantic state machine: a reduced Dialog
-still opens and closes, and a Switch still changes value. None disables every library-authored
-transition, including colour, opacity, filter and loops. Static placement transforms are permitted
-when they represent final geometry.
+| Environment                  | Response                                                     |
+| ---------------------------- | ------------------------------------------------------------ |
+| Hidden document              | Cancel one-shot work; pause loops; settle on return          |
+| Print                        | Current semantic paint immediately; no delay or hidden state |
+| Forced colours               | Current semantic paint immediately                           |
+| Offscreen owner              | Eligible one-shot work waits for visibility; loops pause     |
+| Zero duration at a call site | That action commits its semantic target immediately          |
 
-An animation delay is not an interaction timer. None and a zero clock remove presentation delay,
-stagger and animation-only exit holds; they do not remove tooltip intent delays, toast lifetime and
-pause rules, application-owned debouncing or native event order.
+Bypassing a decorative reveal never bypasses a semantic state machine: a Dialog still opens and
+closes, and a Switch still changes value. An animation delay is not an interaction timer: tooltip
+intent delays, toast lifetime, pause rules, application-owned debouncing and native event order are
+never derived from a recipe clock.
 
-Errors, progress, loading and success remain available as text, icons and native state in every mode.
-Reduced motion cannot remove an input method without an equivalent accessible operation.
+Errors, progress, loading and success remain available as text, icons and native state, because motion
+never carries information on its own.
 
 ---
 
@@ -497,7 +481,7 @@ Implementation rules:
 9. **Measured geometry is clamped** against intrinsic/closed/available constraints. Clamp the rendered
    value, not the spring.
 10. **Bound text and group work**: retained characters do not animate again, diff work has a budget,
-    and the stagger ceiling applies after `timeScale`.
+    and the stagger ceiling applies after the shared cap.
 
 ---
 
@@ -506,13 +490,13 @@ Implementation rules:
 Send back without discussion:
 
 - A generic effect applied to a family because they share a category.
-- Motion that does not name a cause, an owner or a mode outcome.
+- Motion that does not name a cause, an owner or an interruption outcome.
 - Two writers on one property, or a wrapper that changes native semantics.
 - A duration, easing or distance literal outside the shared token source.
 - An entrance that delays focus, validation, error text or native editing.
-- A loop that keeps running under reduced/none, or a reel that animates under `none`.
+- A loop that keeps running while hidden, or a reel that animates a value nobody can read.
 - A copied constant or a duplicated table instead of a link to its owning document.
 
 Before approving a component, check that its contract resolves every default capability to an action
-row and binding, that every action carries all three mode outcomes, that interruption and cancellation
-have an owner, and that the acceptance scenarios describe behaviour a browser can actually show.
+row and binding, that every action names its target and its interruption, that cancellation has an
+owner, and that the acceptance scenarios describe behaviour a browser can actually show.

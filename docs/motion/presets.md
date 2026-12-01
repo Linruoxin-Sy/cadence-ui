@@ -2,7 +2,7 @@
 
 This document owns the parameter assignments used by the individual
 [component contracts](README.md). [The motion design](../animation-system.md) owns recipe semantics,
-base tokens, execution modes and cost. Preset names are design identifiers with internal static
+base tokens and cost. Preset names are design identifiers with internal static
 bindings, not public APIs, registry items or `Recipe` union members.
 
 ## 1. Vocabulary
@@ -10,7 +10,7 @@ bindings, not public APIs, registry items or `Recipe` union members.
 | Term              | Responsibility                                                                    | Example                                    |
 | ----------------- | --------------------------------------------------------------------------------- | ------------------------------------------ |
 | Token             | A reusable authored value; defined once in the shared motion source               | `duration.fast`, `distance.xs`             |
-| Recipe            | Allowed properties, cause, continuity and mode/cancellation semantics             | `geometry.resize`, `text.change`           |
+| Recipe            | Allowed properties, cause, continuity and cancellation semantics                  | `geometry.resize`, `text.change`           |
 | Preset            | A reviewed selection of tokens and recipe options for a particular visual purpose | `geometry.compact`                         |
 | Component binding | Assign a preset and recipe to a real part and phase, with a cause and owner       | `button.label.replace` uses `text.replace` |
 
@@ -36,7 +36,7 @@ physical constant.
 
 Bindings stay statically addressable and dependencies explicit: a component selecting a colour preset
 must not import a runtime map of the catalogue or load diff, measurement and reel renderers. A static
-`bindMotionParameters(preset, form)` selects one exact form; `resolveMotionParameters(binding, mode,
+`bindMotionParameters(preset, form)` selects one exact form; `resolveMotionParameters(binding,
 options)` resolves parameters only. Neither is a `Recipe` identifier or an executor, and neither
 proves that text diffing, reels, measurement, clamping or cancellation exists.
 
@@ -45,23 +45,23 @@ The CSS compatibility block is generated from the same source. Duration inputs u
 authored inputs are `--ease-cadence-<name>`, `--motion-spring-<name>-duration`/`-bounce`,
 `--motion-distance-<name>`, `--motion-scale-<name>`, `--motion-rotation-half-turn` and
 `--motion-stagger-<name>`. A consumer override written against an effective duration is already
-scaled: preserve it exactly and do not apply mode or clock twice.
+scaled: preserve it exactly and do not apply the clock twice.
 
 Providers and portals transport the owning scope's inputs through private fallback variables, so a
 local class or style override still wins and only an actual provider/portal boundary resets the
-aliases. A nested mode/clock override resolves from authored inputs, never from a parent's generated
+aliases. A nested clock override resolves from authored inputs, never from a parent's generated
 zero. A missing provider uses one shared document-root snapshot. A scope snapshot does not imply that
 every component migrated its part-level bindings.
 
 Computed style is sampled after a client commit or a scope/environment event — class and token style
-changes, `data-motion`, `data-theme`, `data-color-scheme`, font context/loading, stylesheet
+changes, `data-theme`, `data-color-scheme`, font context/loading, stylesheet
 load/unload and viewport resize. Frame writes do not resample tokens. CSS edited only through CSSOM,
 or an application theme signal with no DOM event, dispatches `refreshCadenceMotionTokens()`. No
 per-frame polling and no global per-glyph scan.
 
 ## 3. Default preset catalogue
 
-All times are full-mode, unit-clock values. `visualDuration` describes spring feel, not an exact
+All times are unit-clock values. `visualDuration` describes spring feel, not an exact
 completion deadline. Tokens are owned by [the motion design §2.2](../animation-system.md#22-base-tokens);
 the numbers below make the assignments reviewable.
 
@@ -93,17 +93,17 @@ the numbers below make the assignments reviewable.
 | `content.month`       | `data.transition`, calendar month-grid form                            | `duration.base`, `ease.out`, `distance.sm`; opacity and translation of the actual month grid, with calendar/RTL direction; no per-day entrance                                                  | `data.transition/month-grid`                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `data.update`         | `data.transition`, one-shot or documented data-engine form             | `duration.base`, `ease.out` for one-shot/Recharts forms; Embla uses the documented attraction-unit calibration and option precedence, not a CSS ease; never introduces a second geometry writer | `data.transition/opacity`, `data.transition/embla`, `data.transition/recharts`                                                                                                                                                                                                                                                                                                                                                                                               |
 | `data.progress`       | `data.transition`, determinate progress form                           | `spring.snappy`, bounce 0; share a bounded monotonic phase with `number.compact`; incompatible retargets show the latest readout immediately, without delaying semantics                        | `data.transition/determinate`                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `status.loop`         | `data.transition`, continuous form                                     | Existing framework `--animate-spin` / `--animate-pulse` theme clock; only while active and visible; no recipe timeScale clock substitution                                                      | `data.transition/continuous`                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `status.loop`         | `data.transition`, continuous form                                     | Existing framework `--animate-spin` / `--animate-pulse` theme clock; only while active and visible; never a recipe-clock substitution                                                           | `data.transition/continuous`                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `handoff.value`       | `handoff`                                                              | `spring.smooth`, physics-defined, real visible origin; destination-only fallback when origin is unavailable                                                                                     | `handoff/value`                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `scroll.navigate`     | `scroll.navigate`                                                      | `duration.page` (450 ms), `ease.inOut`; explicit navigation only, user input cancels                                                                                                            | `scroll.navigate/scroll`                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `engine.native`       | Actual named primitive/native engine, not a new recipe                 | Native direct manipulation or existing engine-owned settling; no Cadence duration overlay; the component contract must identify engine, mode adapter and cancellation path                      | `native/css-layout`, `native/embla`, `native/recharts`, `native/base-ui-combobox`, `native/cmdk`, `native/base-ui-context-menu`, `native/base-ui-drawer`, `native/base-ui-menu`, `native/base-ui-preview-card`, `native/input`, `native/input-otp`, `native/base-ui-popover`, `native/resizable-panels`, `native/base-ui-scroll-area`, `native/base-ui-select`, `native/base-ui-slider`, `native/table`, `native/textarea`, `native/base-ui-toast`, `native/base-ui-tooltip` |
+| `engine.native`       | Actual named primitive/native engine, not a new recipe                 | Native direct manipulation or existing engine-owned settling; no Cadence duration overlay; the component contract must identify engine and cancellation path                                    | `native/css-layout`, `native/embla`, `native/recharts`, `native/base-ui-combobox`, `native/cmdk`, `native/base-ui-context-menu`, `native/base-ui-drawer`, `native/base-ui-menu`, `native/base-ui-preview-card`, `native/input`, `native/input-otp`, `native/base-ui-popover`, `native/resizable-panels`, `native/base-ui-scroll-area`, `native/base-ui-select`, `native/base-ui-slider`, `native/table`, `native/textarea`, `native/base-ui-toast`, `native/base-ui-tooltip` |
 
 ### 3.1 Selection rules
 
 `enter.pop/opacity` is the exact surface form for a stationary fade, including backdrops; use
 `enter.pop/surface` only when the component actually chooses the scale envelope. An inherited binding
 uses its owner's preset and property subset. A composition choosing a different preset declares that
-as an override at the existing owner, with a reason and mode/cancellation proof; it cannot silently
+as an override at the existing owner, with a reason and cancellation proof; it cannot silently
 call a second writer an inherited effect.
 
 Bindings name one actual recipe/form per property. A Base popup's CSS ending phase may remain
@@ -120,9 +120,9 @@ selection marker, and a reversal retargets from the currently displayed offset w
 semantic content.
 
 For `handoff.value`, a missing or unsafe source before the flight uses the component's ordinary
-changed-run replacement. Once a flight is running, losing its mapping, owner, visibility or full-mode
-eligibility retires it and exposes the already-current destination immediately, without restarting a
-destination fade for the same consumed revision.
+changed-run replacement. Once a flight is running, losing its mapping, owner, visibility or an
+unprovable destination retires it and exposes the already-current destination immediately, without
+restarting a destination fade for the same consumed revision.
 
 For `data.progress`, a shared bounded monotonic phase coordinates compatible fill and reel travel.
 That phase is animation progress, never an interpolated business percentage: if the fill is at 60
@@ -131,19 +131,17 @@ semantic trend decreases. When directions cannot safely share the phase, show th
 immediately and retarget the fill independently.
 
 `engine.native` is not a recipe: it names the actual primitive or engine that owns direct manipulation
-or settling, and the component contract must identify the engine, its mode adapter and its cancellation
-path. It cannot exempt authored autonomous movement from modes or cost.
+or settling, and the component contract must identify the engine and its cancellation
+path. It cannot exempt authored autonomous movement from cost.
 
 ## 4. Resolution order
 
 1. The component contract selects the part, cause, form, preset and property subset.
 2. The preset references tokens; theme overrides replace the exposed values.
-3. `timeScale` applies once and stagger is clamped.
-4. The mode ceiling applies. `reduced` removes spatial, layout, reel and stagger work and scales tween
-   clocks by `reducedDurationScale`; `none` cancels every library-authored duration, delay and loop. A
-   zero recipe clock settles before any physics conversion.
+3. Stagger is clamped to the shared ceiling and the recipe clock settles before any physics conversion.
+4. A zero duration cancels every library-authored duration, delay and loop; it never removes semantics.
 
-A focus or invalid state on a colour owner settles its whole declared paint immediately in every mode;
+A focus or invalid state on a colour owner settles its whole declared paint immediately;
 colour feedback never postpones that information. A positive-to-positive clock change keeps captured
 clocks for tweens but retimes physics controllers.
 
@@ -176,7 +174,7 @@ reduce the moving set or show the latest final state; never delay semantic data 
 | Limit                     | Bound                                                                                                    | Overflow behaviour                                                                                       |
 | ------------------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | Automatic collection work | At most 50 participating collection visuals in one known scope, including still-active earlier revisions | Apply the affected collection presence/layout immediately; preserve all semantic items and native layout |
-| Stagger concurrency       | At most 20 elements entering together, and 400 ms total stagger after `timeScale`                        | Reduce the moving set or show the group immediately                                                      |
+| Stagger concurrency       | At most 20 elements entering together, and 400 ms total stagger after the shared cap                     | Reduce the moving set or show the group immediately                                                      |
 | Changed-text moving set   | At most 64 changed graphemes per owned slot/revision, grouped into safe shaping runs                     | Apply affected text immediately; retained content does not replay                                        |
 | General text diff input   | At most 2048 graphemes per compared owned display string                                                 | Show final affected content immediately; large owners work on bounded visible lines                      |
 | Middle-diff work          | At most 4096 candidate comparisons after prefix/suffix trimming                                          | Abort the visual diff and commit final affected text                                                     |
