@@ -194,32 +194,6 @@ function ModalPopovers() {
     </div>
   );
 }
-
-function PopoverMotionScopes() {
-  return (
-    <div className="flex flex-wrap gap-3">
-      <Popover>
-        <PopoverTrigger render={<Button variant="outline" />}>Open without motion</PopoverTrigger>
-        <PopoverContent data-testid="initial-none">
-          <PopoverHeader>
-            <PopoverTitle>Immediate popover</PopoverTitle>
-            <PopoverDescription>This portal starts at zero duration.</PopoverDescription>
-          </PopoverHeader>
-        </PopoverContent>
-      </Popover>
-      <Popover>
-        <PopoverTrigger render={<Button variant="outline" />}>Open nested full</PopoverTrigger>
-        <PopoverContent data-testid="nested-full">
-          <PopoverHeader>
-            <PopoverTitle>Nested full popover</PopoverTitle>
-            <PopoverDescription>The OS preference still wins over explicit full.</PopoverDescription>
-          </PopoverHeader>
-        </PopoverContent>
-      </Popover>
-    </div>
-  );
-}
-
 export function PopoverPreview({ example }: { example?: string }) {
   if (example === "columns") return <ColumnPopover />;
   if (example === "sides") return <PopoverSides />;
@@ -228,7 +202,6 @@ export function PopoverPreview({ example }: { example?: string }) {
   if (example === "form") return <FormPopover />;
   if (example === "controlled") return <ControlledPopover />;
   if (example === "modal") return <ModalPopovers />;
-  if (example === "without-motion") return <PopoverMotionScopes />;
   return (
     <PreviewRow>
       <ColumnPopover />

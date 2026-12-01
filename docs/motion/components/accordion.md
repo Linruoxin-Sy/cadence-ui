@@ -49,18 +49,18 @@ props or recipe identifiers.
 | Changed text    | Default: directly owned plain trigger and content strings replace only changed graphemes with no stagger; arbitrary rich heading/content nodes stay caller-owned and are never parsed.                                                                                                       | default: `accordion.label.replace`                                                               |
 | Changed numbers | Default: a supported direct numeric trigger or content quantity rolls only changed places and keeps affixes stable. Digit-containing strings, item values and numeric section identifiers remain text, not inferred counters.                                                                | default: `accordion.value.change`                                                                |
 
-## Choreography and modes
+## Choreography
 
-| Trigger / owner                                  | Full                                                                                                                        | Reduced                                                    | None                             | Binding → preset → recipe/form                                                                                                                          |
-| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Open/close or content resize / panel block size  | Clamped block size follows the current geometry to its new target; opening and closing are reversible.                      | Final size immediately.                                    | Final size immediately.          | `accordion.content.resize` → `geometry.content` → `geometry.resize/measured`                                                                            |
-| Open/close; retained inner content paint         | Short opacity entry coordinated with the shell, and a short exit while the primitive still retains the closing body.        | Short entry after the final open geometry; exit immediate. | Semantic visibility immediately. | `accordion.content-paint.enter` → `presence.inline` → `data.transition/opacity`; `accordion.content-paint.exit` → `presence.exit` → `exit.fade/opacity` |
-| Expanded state / trigger icon                    | Crossfade the existing down/up glyphs in place; no rotation, scale, path morph or replacement of the trigger/focus node.    | Final glyph opacity only.                                  | Final indicator immediately.     | `accordion.indicator.change` → `state.indicator` → `state.morph/indicator`                                                                              |
-| Hover/disabled/focus/state foreground / trigger  | Scoped surface and text colour; focus indication and an unverifiable palette are immediate.                                 | Short colour feedback under the same priority.             | Final colours immediately.       | `accordion.trigger.colour` → `state.color` → `state.color/surface-foreground`                                                                           |
-| Item border or defined item surface / item paint | Scoped border colour only; the item never recolours trigger text and adds no second foreground writer.                      | Short colour feedback.                                     | Final paint immediately.         | `accordion.item-paint.colour` → `state.color` → `state.color/surface`                                                                                   |
-| Owned plain trigger/content text changes / label | Animate only changed graphemes, without stagger; a same-cause content entrance consumes text entry.                         | Short opacity on changed runs only.                        | Final text immediately.          | `accordion.label.replace` → `text.replace` → `text.change/changed-runs`                                                                                 |
-| Direct quantity changes / owned display          | Roll only changed places and coordinate any resulting height change with the existing panel owner.                          | Final quantity and geometry immediately.                   | Final quantity immediately.      | `accordion.value.change` → `number.compact` → `number.roll/reels`                                                                                       |
-| Independent item insertion / item                | One local opacity envelope only when the collection has already presented; initially open content does not replay an entry. | Short opacity.                                             | Visible immediately.             | `accordion.item.enter` → `presence.inline` → `data.transition/opacity`                                                                                  |
+| Trigger / owner                                  | Action                                                                                                                      | Binding → preset → recipe/form                                                                                                                          |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Open/close or content resize / panel block size  | Clamped block size follows the current geometry to its new target; opening and closing are reversible.                      | `accordion.content.resize` → `geometry.content` → `geometry.resize/measured`                                                                            |
+| Open/close; retained inner content paint         | Short opacity entry coordinated with the shell, and a short exit while the primitive still retains the closing body.        | `accordion.content-paint.enter` → `presence.inline` → `data.transition/opacity`; `accordion.content-paint.exit` → `presence.exit` → `exit.fade/opacity` |
+| Expanded state / trigger icon                    | Crossfade the existing down/up glyphs in place; no rotation, scale, path morph or replacement of the trigger/focus node.    | `accordion.indicator.change` → `state.indicator` → `state.morph/indicator`                                                                              |
+| Hover/disabled/focus/state foreground / trigger  | Scoped surface and text colour; focus indication and an unverifiable palette are immediate.                                 | `accordion.trigger.colour` → `state.color` → `state.color/surface-foreground`                                                                           |
+| Item border or defined item surface / item paint | Scoped border colour only; the item never recolours trigger text and adds no second foreground writer.                      | `accordion.item-paint.colour` → `state.color` → `state.color/surface`                                                                                   |
+| Owned plain trigger/content text changes / label | Animate only changed graphemes, without stagger; a same-cause content entrance consumes text entry.                         | `accordion.label.replace` → `text.replace` → `text.change/changed-runs`                                                                                 |
+| Direct quantity changes / owned display          | Roll only changed places and coordinate any resulting height change with the existing panel owner.                          | `accordion.value.change` → `number.compact` → `number.roll/reels`                                                                                       |
+| Independent item insertion / item                | One local opacity envelope only when the collection has already presented; initially open content does not replay an entry. | `accordion.item.enter` → `presence.inline` → `data.transition/opacity`                                                                                  |
 
 The panel keeps exactly one block-size writer. Base UI's native disclosure phase owns the pixel endpoint pair
 while it opens or closes (its token-backed disclosure clock is the primitive's own retention signal, and the base
@@ -68,7 +68,7 @@ height is never written by a second owner); once the panel is open and idle, the
 on the same host and animates a known content revision. Leaving the idle phase releases that writer before the
 primitive claims the axis again, so the two phases never overlap. `trigger.colour` and `item-paint.colour` are
 separate actual-region owners: DOM focus/focus-within or invalid state cancels an owner's colour clock and
-settles all of its declared paint immediately in every mode, and a focused trigger also makes its containing
+settles all of its declared paint immediately, and a focused trigger also makes its containing
 item's paint immediate.
 
 ## Interruption and lifecycle
@@ -78,11 +78,11 @@ state, and the newest committed open values win for every item. A nested disclos
 so its ancestor resolves the new layout without chasing the child's intermediate frames. Closing updates
 expanded/focus/accessibility semantics through Base UI immediately; the component never applies `inert` or
 `hidden` to an affected focused subtree, and it respects `keepMounted`/`hiddenUntilFound`/`beforematch`
-persistence rather than retaining semantic nodes solely for animation. A reduced close commits the closed block
-size immediately and completes the body's decorative exit at once, because a fully clipped body has no visible
-exit paint to retain. Unmount disconnects measurement, cancels the writer and disposes the colour, presence and
-indicator controllers; a live reduced/none downgrade cancels delays and settles the correct final indicator and
-content state, and re-enabling motion does not replay it. Closing one body cancels only that body's subordinate
+persistence rather than retaining semantic nodes solely for animation. A close whose target cannot be measured
+commits the closed block size immediately and completes the body's decorative exit at once, because a fully
+clipped body has no visible exit paint to retain. Unmount disconnects measurement, cancels the writer and
+disposes the colour, presence and indicator controllers; a zero duration settles the final indicator and
+content state, and restoring the clock does not replay it. Closing one body cancels only that body's subordinate
 work; the still-visible trigger and sibling panels keep their own owners.
 
 ## Geometry and performance
@@ -100,5 +100,4 @@ trigger ring or descendant portals.
 
 Executed in `tests/components/accordion.test.tsx`: the measured content revision, the retained content entrance
 and exit, later item insertion, the trigger and item colour owners, the glyph indicator, changed trigger/content
-text, changed trigger/content quantities, the native disclosure open/close phase, and a live full/reduced/none
-downgrade with a zero clock.
+text, changed trigger/content quantities, the native disclosure open/close phase and a zero-duration close.

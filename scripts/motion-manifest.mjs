@@ -101,7 +101,7 @@ export function cssImplementationExports(source, recipe) {
         node.name &&
         /^[A-Z]/.test(node.name.text) &&
         /data-(?:\[(?:starting|ending)-style\]|(?:starting|ending)-style)/.test(node.getText(tree)) &&
-        node.getText(tree).includes("data-motion") &&
+        node.getText(tree).includes("data-cadence-scope") &&
         /transition-/.test(node.getText(tree)) &&
         (recipe !== "geometry.resize" || /transition-\[[^\]]*(?:height|width)/.test(node.getText(tree))),
     )
@@ -233,20 +233,6 @@ function detectImplementedForm(source, recipe, form) {
   if (called && form === "one-shot" && transitionUsedByWriter(source, recipe)) return "one-shot";
 
   if (recipe === "geometry.resize" && form === "css-transition") {
-    // Navigation Menu delegates measurement/retargeting to Base UI's shared popup engine.
-    const sharedPopup =
-      source.includes("NavigationMenuPrimitive.Popup") &&
-      source.includes("NavigationMenuPrimitive.Viewport") &&
-      source.includes("--popup-width") &&
-      source.includes("--popup-height") &&
-      source.includes("min-h-0 min-w-0 max-h-(--available-height) max-w-(--available-width)") &&
-      source.includes("transition-[opacity,scale,width,height]") &&
-      source.includes("--motion-duration-slow") &&
-      source.includes("ease-cadence-out") &&
-      /cm\.reduced\s*\?\s*"transition-opacity"/.test(source) &&
-      source.includes("data-motion={cm.mode}");
-    if (sharedPopup) return "css-transition";
-
     const states = source.includes("data-[starting-style]:h-0") && source.includes("data-[ending-style]:h-0");
     const measured =
       source.includes("ResizeObserver") && source.includes("getBoundingClientRect") && source.includes("Math.max(0,");
@@ -254,14 +240,14 @@ function detectImplementedForm(source, recipe, form) {
       source.includes("transition-[height]") &&
       source.includes("--motion-duration-slow") &&
       source.includes("ease-cadence-out");
-    const modes = source.includes("cm.reduced") && source.includes("duration-0");
-    return states && measured && transition && modes ? "css-transition" : null;
+    return states && measured && transition ? "css-transition" : null;
   }
 
   if (form === "css-transition" && CSS_POPUP_RECIPES.has(recipe)) {
     const hasPopupState = /data-(?:\[(?:starting|ending)-style\]|(?:starting|ending)-style)/.test(source);
     const hasTransition = /\b(?:transition-|duration-\()/.test(source);
-    if (hasPopupState && hasTransition && source.includes("data-motion={cm.mode}")) return "css-transition";
+    const usesCadenceToken = /duration-\(--motion-|ease-cadence-|--motion-duration-/.test(source);
+    if (hasPopupState && hasTransition && usesCadenceToken) return "css-transition";
   }
 
   return null;
@@ -679,7 +665,6 @@ function stringAdapterBindings(source, kind) {
         )
           calls.set(child.name.text, {
             host: child.initializer.arguments[0].getText(tree),
-            mode: child.initializer.arguments[2].getText(tree),
           });
         ts.forEachChild(child, collect);
       };
@@ -700,11 +685,7 @@ function stringAdapterBindings(source, kind) {
                   attrs
                     .find((entry) => ts.isJsxAttribute(entry) && entry.name.getText(tree) === name)
                     ?.initializer?.getText(tree);
-                return (
-                  attr("ref") === `{${hosts.get(call.host) ?? call.host}}` &&
-                  attr("data-motion") === `{${call.mode}.mode}` &&
-                  Boolean(attr("data-slot"))
-                );
+                return attr("ref") === `{${hosts.get(call.host) ?? call.host}}` && Boolean(attr("data-slot"));
               })(),
           )
         ) {

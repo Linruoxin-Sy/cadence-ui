@@ -51,7 +51,7 @@ In Next.js App Router, keep Usage, Shortcuts and groups, Selection items,
 Nested commands, Item variants and closing, and Controlled opening in client
 modules: they own state and handlers. Moving between menus, Horizontal and
 vertical, Disabled bars and commands, Panel sides, Panel alignment,
-Right-to-left menus, Modal and non-modal menus, and Explicit motion scopes are
+Right-to-left menus, Modal and non-modal menus are
 static compositions and can be rendered by a Server Component with serializable
 props. Adding event handlers, refs or function-valued `render`, `className` or
 `style` props requires a client caller; synchronous `useId` alone does not. Keep
@@ -87,10 +87,9 @@ the panel. From a panel item, Shift+Tab returns to the trigger with the panel
 still open; another Shift+Tab leaves the bar and closes it. Escape closes and
 returns to the trigger. `modal={false}` allows outside interaction. Menubar
 reuses Dropdown Menu's popup and selection motion, and adds its own bar entrance
-plus scoped bar and trigger paint. Full mode fades and scales panels and marks,
-reduced keeps opacity without scale, and none removes transition time. Optional
-provider scopes control mode and speed, subject to the OS reduced-motion
-preference.
+plus scoped bar and trigger paint. Panels fade with a short anchor-side approach
+and marks take their opacity and scale pose. An optional provider scopes a
+subtree's tokens.
 
 ## Usage
 
@@ -142,7 +141,7 @@ export function EditorMenubar() {
 
 The bar coordinates sibling menus. Use Left/Right to move between horizontal triggers and between open menus. The first fixed bar uses the default looping focus; the second sets `loopFocus={false}` so traversal stops at either end.
 
-Current limitation: after opening menus with the pointer and dismissing them with Escape, moving to a previously dismissed neighbour can focus its trigger while leaving the earlier panel open. Press Enter on the focused trigger to open that menu. This also occurs with unstyled Base UI primitives and with motion set to none. This pointer-history case remains an unresolved keyboard regression; fresh keyboard traversal is shown below.
+Current limitation: after opening menus with the pointer and dismissing them with Escape, moving to a previously dismissed neighbour can focus its trigger while leaving the earlier panel open. Press Enter on the focused trigger to open that menu. This also occurs with unstyled Base UI primitives, independent of Cadence motion. This pointer-history case remains an unresolved keyboard regression; fresh keyboard traversal is shown below.
 
 <ComponentExample name="traversal" />
 
@@ -554,36 +553,6 @@ export function MenuModality() {
 }
 ```
 
-## Explicit motion scopes
-
-Only this named example overrides the header. The first panel mounts under `none`, with no animated first frame. The second nests `full` inside `none`; system reduced motion still wins. Ordinary examples inherit header mode and speed.
-
-<ComponentExample name="without-motion" />
-
-```tsx
-"use client";
-
-import { CadenceProvider } from "@/components/cadence/lib/provider";
-import { Menubar, MenubarCheckboxItem, MenubarContent, MenubarGroup, MenubarMenu, MenubarTrigger } from "@/components/cadence/menubar";
-
-export function MenuMotionScopes() {
-  return (
-    <CadenceProvider mode="none">
-      <div className="flex flex-wrap gap-3">
-        <Menubar aria-label="Instant menu"><MenubarMenu><MenubarTrigger>Open without motion</MenubarTrigger>
-          <MenubarContent data-testid="initial-none"><MenubarGroup><MenubarCheckboxItem>Sidebar</MenubarCheckboxItem></MenubarGroup></MenubarContent>
-        </MenubarMenu></Menubar>
-        <CadenceProvider mode="full">
-          <Menubar aria-label="Nested full menu"><MenubarMenu><MenubarTrigger>Open nested full</MenubarTrigger>
-            <MenubarContent data-testid="nested-full"><MenubarGroup><MenubarCheckboxItem>Sidebar</MenubarCheckboxItem></MenubarGroup></MenubarContent>
-          </MenubarMenu></Menubar>
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
-  );
-}
-```
-
 ## When to use
 
 - A desktop-style application shell with a menu across the top.
@@ -629,17 +598,10 @@ Authored intensity is **medium**: Menubar owns the bar entrance plus the bar and
 The bar strip and its trigger positions are native flex layout, not an animated owner: a trigger's
 width tween could crop a required label and a transformed trigger would move its own popup anchor.
 The bar's opacity envelope runs once on an independent insertion (a page-load bar stays at rest) and
-its removal fades through the enclosing presence; it never writes a resting opacity. Under reduced the
-entrance and panel keep a short opacity while travel,
-scale and measured geometry settle immediately; under none every authored property reaches its target
-without duration or delay.
+its removal fades through the enclosing presence; it never writes a resting opacity. A zero duration
+settles the entrance, panel opacity, travel, scale and measured geometry before the next paint.
 
-Each portal resolves token durations from its local provider, including `full` nested inside
-`none` (the OS reduced-motion preference still wins). Full → reduced cancels running panel
-geometry and keeps the opacity transition; `none` cancels opacity too and is visible on the
-first mounted frame. Ordinary specimens inherit the header mode and speed; only the explicit
-motion-scopes example overrides them. Header pointer interaction may close a menu normally. The
-independent runtime fixture verifies live mode changes without an outside press. Base UI `className(state)` and `style(state)` callbacks are evaluated
+Each portal resolves token durations from its local provider. Base UI `className(state)` and `style(state)` callbacks are evaluated
 before merging; caller utilities and styles win. Native `render`, events and ref cleanup
 remain owned by the primitive, and an unverified caller palette settles the scoped paint
 immediately instead of tweening colours the library cannot verify.

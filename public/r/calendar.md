@@ -118,27 +118,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -224,13 +203,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -277,18 +256,17 @@ grid opacity/transform styles take precedence over the corresponding animation
 property.
 
 Provider imports are required; wrapping is optional. Standalone Calendar
-respects the system preference. Month changes fade and translate the existing
-grid in full mode, fade only in reduced, and update immediately in none.
+uses the document clock; `CadenceProvider` scopes a subtree's tokens. Month
+changes fade and translate the existing grid.
 A committed month whose week-row count differs animates the month shell's own
-height from the displayed size to the new natural size in full mode, and sets
-it immediately in reduced and none. First paint is static. Several displayed
+height from the displayed size to the new natural size. A month whose target
+cannot be measured sets it immediately. First paint is static. Several displayed
 months, `fixedWeeks`, a caller-replaced `Month` part and a caller `animate`
 prop keep immediate native geometry. Selection, range and caption colours
 transition on the actual day/navigation buttons unless that owner has DOM
-focus, an invalid state or a caller-provided palette. A fixed
-`CadenceProvider mode="none"` also disables month animation under a full-mode
-parent. Do not key/remount Calendar by month to animate it; keep focus and
-caller drafts in the existing tree.
+focus, an invalid state or a caller-provided palette. Do not key/remount
+Calendar by month to animate it; keep focus and caller drafts in the existing
+tree.
 
 Cells default to 32px; allow space for larger cells, week numbers and multiple
 months. Months stack below `md` and form a row at `md`. Server-rendered
@@ -522,7 +500,7 @@ export function MultipleMonthsExample() {
 
 A month that needs six week rows is taller than a five-row month. Calendar moves the month's own size shell
 to the committed grid height, so surrounding layout follows one bounded size change instead of jumping; the
-table, its rows and every date cell keep their native dimensions. Reduced mode and `none` set the height
+table, its rows and every date cell keep their native dimensions. An unmeasurable month sets the height
 immediately, and `fixedWeeks`, several displayed months or a caller-replaced `Month` part keep immediate
 native geometry. The footer names the committed month so the change is visible without inspecting pixels.
 
@@ -859,7 +837,7 @@ export function GridLayoutExample() {
 
 ## Custom day button
 
-Compose the exported `CalendarDayButton` to preserve native events, disabled state, focus and modifiers while adding a decorative availability dot on Tuesdays. The caption formatter and today class are caller overrides. A static `styles.month_grid.opacity: 1` keeps text at full contrast and takes precedence over the opacity animation; the grid can still translate in full mode. Replacing Month or MonthGrid entirely also takes ownership of month motion.
+Compose the exported `CalendarDayButton` to preserve native events, disabled state, focus and modifiers while adding a decorative availability dot on Tuesdays. The caption formatter and today class are caller overrides. A static `styles.month_grid.opacity: 1` keeps text at full contrast and takes precedence over the opacity animation; the grid can still translate. Replacing Month or MonthGrid entirely also takes ownership of month motion.
 
 <ComponentExample name="custom-day" />
 
@@ -958,42 +936,6 @@ export function BrowseOnlyExample() {
 }
 ```
 
-## Without motion
-
-This named example intentionally overrides the header with a fixed `CadenceProvider mode="none"`. Its first paint and later month changes are immediate. Ordinary examples inherit the header, including the system reduced-motion preference; reduced mode fades the grid without translating it.
-
-<ComponentExample name="without-motion" />
-
-```tsx
-"use client";
-import { enUS } from "date-fns/locale";
-import { Calendar } from "@/components/cadence/calendar";
-import { formatDay, labelDayButton, labelGridcell } from "react-day-picker";
-import { CadenceProvider } from "@/components/cadence/lib/provider";
-
-const november = new Date(2026, 10, 1);
-const today = new Date(2026, 10, 4);
-const stable = {
-  defaultMonth: november, today, locale: enUS, className: "min-w-64 rounded-md border",
-  labels: {
-    // Include the visible numeral while retaining the localized date and today/selected context.
-    labelDayButton: (...args: Parameters<typeof labelDayButton>) =>
-      `${formatDay(args[0], args[2], args[3])}, ${labelDayButton(...args)}`,
-    labelGridcell: (...args: Parameters<typeof labelGridcell>) =>
-      `${formatDay(args[0], args[2], args[3])}, ${labelGridcell(...args)}`,
-  },
-};
-
-export function WithoutMotionExample() {
-  return (
-    <CadenceProvider mode="none">
-      <Calendar {...stable} aria-label="Instant month navigation"
-      labels={{ ...stable.labels, labelNav: () => "Instant calendar navigation" }} mode="single" />
-    </CadenceProvider>
-  );
-}
-```
-
 ## When to use
 
 - Pick a date in a booking or scheduling interface.
@@ -1056,8 +998,6 @@ Authored intensity is **medium**: Month navigation shifts the bounded month grid
 | Week-row count changes | clamped block size of the month shell | `geometry.resize/measured` | Yes; the next committed month retargets from the displayed height. |
 | Day and navigation state | background-color and color of the real button | `state.color/css-transition` | Yes; focus, an invalid owner or a caller palette settles that owner's whole paint. |
 | Caption revisions | opacity of changed graphemes on the retained label | `text.change/changed-runs` | Yes; retained runs stay put and the newest label wins. |
-| Reduced | opacity-only grid fade, immediate height, eligible colour | `data.transition/month-grid` reduced | Mode changes settle running motion. |
-| None | Immediate grid, height, colour and caption | zero duration | No animation is started. |
 
 The same grid responds to buttons, native dropdowns, keyboard navigation and external controlled
 month updates. Caller transform/opacity styles take precedence over the corresponding animation property.
@@ -1069,9 +1009,9 @@ A missing safe root-padding corridor uses opacity only. Focus-driven month cross
 visible. Participating nodes are counted before their layout or paint is read, and an over-bound collection
 keeps native paint. Any live clock edit cancels the current grid effects; the next month change uses the
 new local token clock. Zero starts no effect. Hidden/offscreen, print and forced-colours cancel only the
-owned WAAPI handle, and restoring visibility or full motion does not replay the current month.
+owned WAAPI handle, and restoring visibility does not replay the current month.
 
-Height, colour and caption keep their own owners: a mode or clock downgrade settles the grid
+Height, colour and caption keep their own owners: a zero duration settles the grid
 adapter without clearing an independent caption replacement or an eligible day/navigation colour, and a
 caller-owned `animate` prop, `Month`, `MonthGrid` or `CaptionLabel` component removes only its own
 Cadence owner. Day and navigation colours never delay roving focus, selection or action timing, and the

@@ -110,27 +110,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -216,13 +195,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -489,10 +468,10 @@ Authored intensity is **subtle**: The native target stays stable while owned lab
 | Direct string revision | changed-run opacity, no stagger | `text.change/changed-runs` / text.replace | yes |
 | Direct quantity revision | changed place-value reels; exact raw React number output | `number.roll/reels` / number.compact | yes |
 
-Full mode plays applicable effects. Reduced keeps short opacity/colour feedback and applies scale,
-size and quantities immediately. None disables every library transition and delay. A zero full-mode
-clock keeps an accepted held press at its token pose immediately; release returns it immediately.
-Live restrictions cancel existing writers; restoring full does not replay missed revisions.
+Every accepted action plays its authored recipe at the authored timing. A zero duration keeps
+an accepted held press at its token pose immediately; release returns it immediately. A live token
+change cancels existing writers rather than queueing a second pass; a restored clock does not replay
+missed revisions.
 
 | Capability | Delivered relationship and boundary |
 | --- | --- |

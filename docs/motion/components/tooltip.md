@@ -41,17 +41,17 @@ actual spans that carry a primitive hint string or a directly supplied numeric q
 | Changed text    | Default for a primitive hint string: changed runs only, with immediate accessible description. Rich children keep their own identity inside the content region, which runs no text writer of its own.                                                               | default: `tooltip.text.change`; composed: `@content`     |
 | Changed numbers | Default for a directly supplied supported numeric quantity in Content: the owned display slot uses compact reels. Strings remain text; codes, dates and numeric identities are not parsed. Composed for rich hint quantities inside rich children/render functions. | default: `tooltip.quantity.change`; composed: `@content` |
 
-## Choreography and modes
+## Choreography
 
-| Trigger / owner                                                                           | Full                                                                                              | Reduced                     | None                                                     | Binding → preset → recipe/form                                                                                      |
-| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | --------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Base UI opens after its configured delay / content                                        | Short opacity entrance; no travel or per-character entrance.                                      | Short opacity.              | Open presentation immediately when semantic open occurs. | `tooltip.content.enter` → `presence.tooltip` → `popup.anchored/opacity-enter`                                       |
-| Semantic close / content                                                                  | Same short opacity departure on the same channel; no second ending recipe is borrowed.            | Short opacity.              | Closed presentation immediately.                         | `tooltip.content.exit` → `presence.tooltip` → `popup.anchored/opacity-exit`                                         |
-| Visible hint change / content shell                                                       | Bounded measured width/height transition; positioning correction remains immediate.               | Final geometry immediately. | Final geometry immediately.                              | `tooltip.content.resize` → `geometry.compact` → `geometry.resize/measured`                                          |
-| Primitive hint update / text presentation                                                 | Stable-grapheme replacement with `stagger: none`; no replay of unchanged words.                   | Changed-run opacity only.   | Final hint immediately.                                  | `tooltip.text.change` → `text.replace` → `text.change/changed-runs`                                                 |
-| Token change / hint surface and foreground                                                | Scoped colour transition on the hint surface; the arrow inherits that paint.                      | Short colour feedback.      | Final colours immediately.                               | `tooltip.surface.colour` → `state.color` → `state.color/surface-foreground`                                         |
-| Anchor/collision change / positioner and arrow                                            | Correct native placement immediately; no arrow/coordinate tween or cross-trigger flight.          | Same placement.             | Same placement.                                          | `tooltip.position.place` → `engine.native` → `native/base-ui-tooltip` (Base UI Tooltip positioning (no new recipe)) |
-| Direct numeric Content revision / owned slot, or explicit composed quantity / child owner | Roll changed places only; the same slot never also runs text replacement on its formatted digits. | Final number immediately.   | Final number immediately.                                | `tooltip.quantity.change` → `number.compact` → `number.roll/reels`                                                  |
+| Trigger / owner                                                                           | Action                                                                                            | Binding → preset → recipe/form                                                                                      |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Base UI opens after its configured delay / content                                        | Short opacity entrance; no travel or per-character entrance.                                      | `tooltip.content.enter` → `presence.tooltip` → `popup.anchored/opacity-enter`                                       |
+| Semantic close / content                                                                  | Same short opacity departure on the same channel; no second ending recipe is borrowed.            | `tooltip.content.exit` → `presence.tooltip` → `popup.anchored/opacity-exit`                                         |
+| Visible hint change / content shell                                                       | Bounded measured width/height transition; positioning correction remains immediate.               | `tooltip.content.resize` → `geometry.compact` → `geometry.resize/measured`                                          |
+| Primitive hint update / text presentation                                                 | Stable-grapheme replacement with `stagger: none`; no replay of unchanged words.                   | `tooltip.text.change` → `text.replace` → `text.change/changed-runs`                                                 |
+| Token change / hint surface and foreground                                                | Scoped colour transition on the hint surface; the arrow inherits that paint.                      | `tooltip.surface.colour` → `state.color` → `state.color/surface-foreground`                                         |
+| Anchor/collision change / positioner and arrow                                            | Correct native placement immediately; no arrow/coordinate tween or cross-trigger flight.          | `tooltip.position.place` → `engine.native` → `native/base-ui-tooltip` (Base UI Tooltip positioning (no new recipe)) |
+| Direct numeric Content revision / owned slot, or explicit composed quantity / child owner | Roll changed places only; the same slot never also runs text replacement on its formatted digits. | `tooltip.quantity.change` → `number.compact` → `number.roll/reels`                                                  |
 
 ## Interruption and lifecycle
 
@@ -64,7 +64,7 @@ retained native policy, and unrelated child events and an earlier open revision 
 current tooltip.
 
 When an existing shared/caller composition reuses Content for a different trigger or hint entity,
-retire the old text/reel transaction and establish the new exact display baseline in every mode.
+retire the old text/reel transaction and establish the new exact display baseline at the authored timing.
 Use the already known trigger/entity identity; matching text, a reused Content node or two numeric
 values do not authorize cross-trigger replacement or rolling. A rename/value revision for the same
 hint keeps its normal eligibility. Passive movement of that same anchor is a placement revision,
@@ -72,11 +72,11 @@ not a new hint identity. Do not add a trigger registry or remount the popup to e
 
 Focusing the trigger is outside the tooltip's content envelope and does not cancel its short hint fade or introduce autofocus into the tooltip. Preserve its existing description relationship and noninteractive role. If browser find or another supported interaction requires the hint itself to be presented immediately, settle the relevant opacity envelope instead of postponing that interaction.
 
-- Provider delay/open policy remains unchanged; it is interaction behavior, not an added animation delay. None/zero clock introduce no presentation delay after the semantic open/close event.
+- Provider delay/open policy remains unchanged; it is interaction behavior, not an added animation delay. A zero clock introduces no presentation delay after the semantic open/close event.
 - Rapid trigger leave/re-enter reverses the same presentation when Base UI keeps it open. Switching target does not slide one tooltip through other controls.
 - Close cancels text and resize work. The visible tooltip remains one accessible description; outgoing decorative characters are never separately announced.
-- Live reduced removes geometry motion; none/zero clock cancel presentation writers and complete the current Base UI exit protocol without waiting for a presentation timer. Its configured intent delays remain unchanged. Unmount or trigger removal clears measurements and local work.
-- Async hints arriving while closed do not animate offscreen or reopen the tooltip. Reopen/target changes invalidate obsolete exit completions. Native trigger focus/pointer behaviour and its current accessible description remain functional in reduced/none.
+- A zero clock cancels geometry motion and presentation writers and completes the current Base UI exit protocol without waiting for a presentation timer. Its configured intent delays remain unchanged. Unmount or trigger removal clears measurements and local work.
+- Async hints arriving while closed do not animate offscreen or reopen the tooltip. Reopen/target changes invalidate obsolete exit completions. Native trigger focus/pointer behaviour and its current accessible description remain functional.
 
 Dispatch a direct Content string to the text owner and a supported direct numeric quantity to the numeric owner; changing renderer type establishes an immediate baseline. Rich children and formatting callbacks are composed, and screen-reader-only content updates immediately. Use one slot transaction under the popup's existing size owner and aggregate text/reel limits; no new counter prop, parser, countdown or inferred application state is added.
 
@@ -100,10 +100,10 @@ Dispatch a direct Content string to the text owner and a supported direct numeri
   hints. The second hint starts at its exact baseline; old completions cannot restore the first hint.
   Then update the same hint and move its anchor separately: content retains ordinary changed-only
   eligibility and placement stays native, without ref churn being treated as identity.
-- Preserve configured provider delay, focus/pointer behavior and the existing description linkage in every mode.
+- Preserve configured provider delay, focus/pointer behavior and the existing description linkage.
 - Update part of a visible hint near a collision boundary; unchanged text stays stable and the arrow
   remains attached to the untouched placement.
-- Rapid open/close, live downgrade, zero clock, removed trigger and reduced-mode geometry cancellation
+- Rapid open/close, a live zero-clock change, a removed trigger and geometry cancellation
   leave no stale tooltip.
 - Replace a short hint with a long required description inside constrained placement; it is readable
   immediately without new truncation, and a composed numeric quantity follows its own child contract

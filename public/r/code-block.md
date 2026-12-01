@@ -131,27 +131,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -237,13 +216,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -813,96 +792,6 @@ export function UpdatingTextExample() {
 
 ```
 
-## Without motion
-
-The first block explicitly uses `mode="none"`: copying and folding resolve immediately. The nested `mode="full"` block opts its content tabs back into full motion; the operating system’s reduced preference still takes precedence. Ordinary examples elsewhere on this page inherit the site header settings.
-
-<ComponentExample name="without-motion" />
-
-```tsx
-import { FileCode2Icon } from "lucide-react";
-import { CadenceProvider } from "@/components/cadence/lib/provider";
-import {
-  CodeBlock,
-  CodeBlockActions,
-  CodeBlockContent,
-  CodeBlockCopyButton,
-  CodeBlockExpandButton,
-  CodeBlockFooter,
-  CodeBlockHeader,
-  CodeBlockPanel,
-  CodeBlockTab,
-  CodeBlockTabs,
-  CodeBlockTitle,
-} from "@/components/cadence/code-block";
-
-const SOURCE = `export async function stream({ prompt, signal }: StreamOptions) {
-  const response = await fetch("/api/chat", {
-    method: "POST",
-    body: JSON.stringify({ prompt }),
-    signal,
-  });
-
-  if (!response.ok) throw new Error(await response.text());
-
-  const reader = response.body?.pipeThrough(new TextDecoderStream());
-
-  for await (const chunk of reader) {
-    controller.enqueue(chunk);
-    if (signal.aborted) break;
-  }
-};`;
-
-const INSTALL = {
-  pnpm: "pnpm dlx shadcn@latest add @cadence/code-block",
-  npm: "npx shadcn@latest add @cadence/code-block",
-  yarn: "yarn dlx shadcn@latest add @cadence/code-block",
-};
-
-export function SourceExample() {
-  return (
-    <CodeBlock maxLines={6} language="tsx">
-      <CodeBlockHeader>
-        <CodeBlockTitle><FileCode2Icon />app/api/chat/route.ts</CodeBlockTitle>
-        <CodeBlockActions><CodeBlockCopyButton value={SOURCE} /></CodeBlockActions>
-      </CodeBlockHeader>
-      <CodeBlockContent lineNumbers>{SOURCE}</CodeBlockContent>
-      <CodeBlockFooter className="min-h-[calc(--spacing(12)+1px)] justify-center"><CodeBlockExpandButton /></CodeBlockFooter>
-    </CodeBlock>
-  );
-}
-
-export function ContentTabsExample() {
-  return (
-    <CodeBlock defaultTab="pnpm" language="bash">
-      <CodeBlockHeader>
-        <CodeBlockTabs label="Package manager">
-          <CodeBlockTab value="pnpm">pnpm</CodeBlockTab>
-          <CodeBlockTab value="npm">npm</CodeBlockTab>
-          <CodeBlockTab value="yarn">yarn</CodeBlockTab>
-        </CodeBlockTabs>
-        <CodeBlockActions><CodeBlockCopyButton values={INSTALL} /></CodeBlockActions>
-      </CodeBlockHeader>
-      <CodeBlockPanel value="pnpm">{INSTALL.pnpm}</CodeBlockPanel>
-      <CodeBlockPanel value="npm">{INSTALL.npm}</CodeBlockPanel>
-      <CodeBlockPanel value="yarn">{INSTALL.yarn}</CodeBlockPanel>
-    </CodeBlock>
-  );
-}
-
-export function WithoutMotionExample() {
-  return (
-    <CadenceProvider mode="none">
-      <div className="grid gap-4">
-        <SourceExample />
-        <CadenceProvider mode="full"><ContentTabsExample /></CadenceProvider>
-      </div>
-    </CadenceProvider>
-  );
-}
-
-```
-
 ## When to use
 
 - A source snippet the reader is meant to copy: an install command, a route handler, a config file.
@@ -976,18 +865,16 @@ Authored intensity is **medium**: Code switching, active tab highlight and measu
 | Footer quantity | changed places reel on the slot only | `number.roll/reels` | yes |
 | paint | root/Header/Footer/active tab/diff line colour families | `state.color/css-transition` | yes (focus and invalid settle that region) |
 | inherited controls | Button keeps its own press, paint, presence, size, label and reel | `feedback.press/one-shot` and Button's own forms | yes |
-| reduced | opacity and colour stay; the chevron, height, marker and copy scale settle immediately, and changed text commits per unit | `geometry.resize/measured` resolves to `{ duration: 0 }` | – |
-| none | every transition resolves to zero duration; the block is in its end state on the first frame | – | – |
 
 Three notes on the choices:
 
 - The fold animates a **measured** height rather than a `max-height` in a class. A class would need a magic number
   per line count, and it would break the moment a line wraps. The spring is the token's, and the rendered height is
   clamped to the content so it can never settle above or below the real size.
-- Under reduced motion the height change is a jump on purpose. Unfolding is information — the reader asked to see
-  more lines — and a layout tween is exactly the motion the reduced mode exists to remove.
-- Explicit source and fold commits may resize in full mode. Font arrival, viewport reflow and unknown observer changes use current natural layout immediately. Hidden content establishes a fresh baseline when measurable; focus inside the source exposes its full height immediately. The source tree is never cloned for measurement, and completed expansion releases the temporary height to `auto`.
-- The tab marker is a shared element only in full mode. Reduced motion paints it where the selection landed: which
+- A fold whose committed target cannot be measured jumps to its end state. Unfolding is information — the reader asked
+  to see more lines — and the block never tweens a height it could not measure.
+- Explicit source and fold commits may resize. Font arrival, viewport reflow and unknown observer changes use current natural layout immediately. Hidden content establishes a fresh baseline when measurable; focus inside the source exposes its full height immediately. The source tree is never cloned for measurement, and completed expansion releases the temporary height to `auto`.
+- The tab marker is a shared element between committed rectangles. A reflow rebases it where the selection landed: which
   tab is current is information, the travel between them is not. A panel change never animates its height for the
   same reason.
 - A source revision is one identity. A plain direct source stays one text node, so every revision — removed,
@@ -1052,8 +939,8 @@ that estimate; provide a suitable SSR layout if overriding those metrics.
 - One `ResizeObserver` per foldable block, and none for a block that cannot fold. The measurement is a read inside
   the observer callback, never during render.
 - The fold animates `height` — a layout property, and the one place in this component that touches layout. It is
-  scoped to the source viewport and moves following document content, is clamped, and it resolves to zero duration under
-  reduced and none.
+  scoped to the source viewport and moves following document content, is clamped, and it resolves to zero duration when
+  the committed target cannot be measured.
 - Everything else is `opacity` and `scale` on small elements: two glyphs and a chevron.
 - Shiki is a dynamic import. A block with no `language` never loads it; a block with one loads the engine and a
   single grammar, both cached for the rest of the session. `getLoadedLanguages()` is checked first, so the second

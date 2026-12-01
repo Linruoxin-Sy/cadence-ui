@@ -121,27 +121,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -227,13 +206,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -276,13 +255,12 @@ Toaster's defaults remain Base UI's 5000ms timeout and limit of three;
 the primitive's timers. The Timers example explicitly uses a limit of two;
 older limited notifications remain mounted, hidden and inert.
 
-Full mode uses token-backed opacity and scale; reduced keeps opacity
-transitions only, and none removes transitions. Base UI's direct pointer
-tracking and swipe dismissal remain available in every mode. Stack positions
-and natural content height update immediately. Loading is a static glyph.
-`CadenceProvider`'s `timeScale` changes animation clocks, not notification
-timeouts, and the system reduced-motion preference still applies to a
-nested full provider. Base UI owns swipe recognition and dismissal; custom
+The surface uses token-backed opacity and scale on its own presence clock.
+Base UI's direct pointer tracking and swipe dismissal remain available. Stack
+positions and natural content height update immediately. Loading is a static
+glyph. `CadenceProvider`'s scoped tokens change animation, not notification
+timeouts; a nested provider inherits the clock its CSS does not override.
+Base UI owns swipe recognition and dismissal; custom
 composition selects the physical swipe direction. F6 enters the active
 viewport, Tab reaches the notification and its controls, and Escape closes
 the focused notification. Keep important information in persistent UI and
@@ -311,7 +289,7 @@ export function Notifications() {
 
 ## Notification types
 
-Types select a glyph, not request handling. Plain, success, info, warning, error and loading are fixed independent commands. Loading is a static glyph in every motion mode.
+Types select a glyph, not request handling. Plain, success, info, warning, error and loading are fixed independent commands. Loading is a static glyph.
 
 <ComponentExample name="types" />
 
@@ -480,7 +458,7 @@ export function Composition({ direction = "right", label = "Show custom notifica
 
 ## Swipe directions
 
-Each trigger owns an independent notification with a fixed physical swipe direction. Swipe recognition belongs to Base UI. Reduced and none omit Cadence's swipe-variable transform; Base UI still tracks the pointer directly with no transition in every mode. Swipe dismissal and keyboard controls remain available.
+Each trigger owns an independent notification with a fixed physical swipe direction. Swipe recognition belongs to Base UI. Cadence's swipe-variable transform follows the authored timing; Base UI still tracks the pointer directly with no transition. Swipe dismissal and keyboard controls remain available.
 
 <ComponentExample name="swipe" />
 
@@ -524,56 +502,6 @@ export function Swipe() {
 }
 ```
 
-## Without motion
-
-These fixed local providers demonstrate none and full nested within none. The operating system reduced-motion preference still takes precedence. Ordinary examples inherit the header mode and speed.
-
-<ComponentExample name="without-motion" />
-
-```tsx
-"use client";
-import { useState } from "react";
-import { Button } from "@/components/cadence/button";
-import { CadenceProvider } from "@/components/cadence/lib/provider";
-import {
-  createToastManager,
-  ToastProvider,
-  ToastPortal,
-  ToastViewport,
-  Toast,
-  ToastContent,
-  ToastTitle,
-  ToastDescription,
-  ToastAction,
-  ToastClose,
-  useToastManager,
- } from "@/components/cadence/toast";
-
-function NotificationList({ direction = "right" }: { direction?: "up" | "down" | "left" | "right" }) {
-  const { toasts } = useToastManager();
-  return toasts.map(item => <Toast key={item.id} toast={item} swipeDirection={direction}>
-    <ToastContent>
-      <div className="flex min-w-0 flex-1 flex-col gap-1"><ToastTitle /><ToastDescription /></div>
-      <ToastAction /><ToastClose />
-    </ToastContent>
-  </Toast>);
-}
-function Composition({ direction = "right", label = "Show custom notification" }: { direction?: "up" | "down" | "left" | "right"; label?: string }) {
-  const [manager] = useState(createToastManager);
-  return <ToastProvider toastManager={manager} timeout={0}>
-    <Button variant="outline" onClick={() => manager.add({ title: "Custom notification", description: `Swipe ${direction} or use the close button.` })}>{label}</Button>
-    <ToastPortal><ToastViewport aria-label={`${label} notifications`}><NotificationList direction={direction} /></ToastViewport></ToastPortal>
-  </ToastProvider>;
-}
-
-export function WithoutMotion() {
-  return <CadenceProvider mode="none"><div className="flex flex-wrap gap-2">
-    <Composition label="Show instant notification" />
-    <CadenceProvider mode="full"><Composition label="Show nested full notification" /></CadenceProvider>
-  </div></CadenceProvider>;
-}
-```
-
 ## When to use
 
 - Brief, nonblocking confirmation after an application action.
@@ -609,13 +537,13 @@ match pinned upstream. Each rendered part retains its `toast-*` data slot.
 
 Authored intensity is **medium**: Toast owns its own surface presence, its scoped surface and foreground paint, the title/description display slots and the built-in icon's loading clock; Base UI keeps the stack geometry, swipe, timers and dismissal, and Button-backed actions keep their button owners.
 
-Each portal surface resolves its own mode and token clock. A nested `full` scope restores timing inside `none`; the OS
-reduced-motion preference still wins. Base UI `className(state)` and `style(state)` callbacks are evaluated before
+Each portal surface resolves its own token clock. A nested provider inherits the clock its CSS does not override.
+Base UI `className(state)` and `style(state)` callbacks are evaluated before
 merging, and caller utilities and styles win.
 
 | Phase | Properties | Token | Interruptible |
 | --- | --- | --- | --- |
-| open | root `opacity 0 → 1` and `scale → 1` in full; no travel | `enter.pop/one-shot` · `duration.base` | yes, a reversal continues from the current paint |
+| open | root `opacity 0 → 1` and `scale → 1`; no travel | `enter.pop/one-shot` · `duration.base` | yes, a reversal continues from the current paint |
 | close | root `opacity → 0` on the same host; a released swipe keeps its direction | `exit.fade/one-shot` · `duration.fast` | yes (reopen before Base UI removes it) |
 | changed title or description | changed graphemes only, no stagger, no remount | `text.change/changed-runs` | yes, the newest diff replaces the old target |
 | direct numeric title or description | changed place values only | `number.roll/reels` | yes, retargets the current reel |
@@ -628,9 +556,9 @@ natural height, stack offsets, swipe recognition, timeout pausing, lifecycle and
 spring, second transform or `bottom` tween. Title and description also own their own foreground family, and a
 Button-backed action keeps Button's paint, label, quantity, box and press owners instead of a duplicate writer.
 
-Each portal resolves token durations from its local provider, including `full` nested inside `none` (the OS
-reduced-motion preference still wins). Full → reduced cancels a running scale and keeps the opacity envelope; `none`
-settles the first mounted frame and cancels the running writer instead of post-dating the open/close event. Native
+Each portal resolves token durations from its local provider. A reversal continues from the current
+paint; a retained surface renders its final state without replaying an entrance, and a zero-duration
+action cancels the running writer instead of post-dating the open/close event. Native
 `render`, state callbacks, input events and ref cleanup remain owned by the primitive.
 ## Keyboard interactions
 
@@ -660,7 +588,7 @@ and content sizing update instantly; no measurement occurs during render and no 
 ## Notes for AI
 
 - Keep one provider per manager and mount its viewport once.
-- Use Base UI `render`, retain each slot, and preserve the three mode branches.
+- Use Base UI `render`, retain each slot, and keep the authored recipe on each slot.
 - Caller state drives add/update/close; do not add request or validation orchestration.
 - Related: `alert`, `alert-dialog`, `button`, `field`.
 

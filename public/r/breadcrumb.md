@@ -108,27 +108,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -214,13 +193,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -228,9 +207,9 @@ Copy both files in the target list, keeping `breadcrumb/index.tsx` beside the
 shared `lib/` directory containing `cn.ts` and the motion helpers the trail imports
 (`breadcrumb-layout.ts`, `button-group-layout.ts`, `label-layout.ts`,
 `inline-entrance.ts`). The trail needs the Cadence provider, motion, geometry and
-text registry items. All modes keep every destination reachable: full fades changed
-crumbs and projects retained positions, reduced keeps only short opacity and colour
-feedback, and none settles immediately. `lucide-react` is a component dependency
+text registry items. Every destination stays reachable: changed crumbs fade and retained
+positions project at the authored timing, and a target the component cannot prove settles
+immediately. `lucide-react` is a component dependency
 for the default chevron and ellipsis, even when an example uses a custom separator.
 
 Keep the source's existing `"use client"` directive. In Next.js App Router, a
@@ -474,14 +453,14 @@ export function ChangingTrail() {
 
 Authored intensity is **medium**: Breadcrumb keeps destination identity while the trail grows, shrinks or renames: changed crumbs and separators fade, retained ancestors reflow toward the final path, the list owns its content-driven block size, and plain labels replace only their changed graphemes under one scoped foreground owner. Initial SSR and hydration content stays readable and does not replay an entrance.
 
-| Recipe | Owner / properties | Full | Reduced | None |
-| --- | --- | --- | --- | --- |
-| `data.transition/one-shot` | List entrance, and a later inserted crumb; opacity | One short entrance | Short opacity | Immediate |
-| `exit.fade/one-shot` | Retained leaving crumb; opacity | Fade, then lifecycle removal | Short opacity | Immediate removal |
-| `geometry.resize/measured` | List block height, one owner per revision | Clamped height continuity | Immediate height | Immediate height |
-| `layout.move/one-shot` | Each surviving crumb's own position | Project to the final path | Immediate placement | Immediate placement |
-| `text.change/changed-runs` | Plain link and page labels; changed runs | Changed graphemes only, no stagger | Short changed opacity | Exact final text immediately |
-| `state.color/css-transition` | Link, page, separator and ellipsis foreground | Scoped colour feedback | Short colour feedback | Zero clock |
+| Recipe                       | Owner / properties                                 | Action                             |
+| ---------------------------- | -------------------------------------------------- | ---------------------------------- |
+| `data.transition/one-shot`   | List entrance, and a later inserted crumb; opacity | One short entrance                 |
+| `exit.fade/one-shot`         | Retained leaving crumb; opacity                    | Fade, then lifecycle removal       |
+| `geometry.resize/measured`   | List block height, one owner per revision          | Clamped height continuity          |
+| `layout.move/one-shot`       | Each surviving crumb's own position                | Project to the final path          |
+| `text.change/changed-runs`   | Plain link and page labels; changed runs           | Changed graphemes only, no stagger |
+| `state.color/css-transition` | Link, page, separator and ellipsis foreground      | Scoped colour feedback             |
 
 A committed path revision is one cause: the list measures the final crumb boxes once, every retained crumb projects from its own previous box, and the list alone owns the block height. Unchanged ancestor labels do not replay. A wrapped path that moves a crumb between rows, a passive viewport or font reflow, a clipped or oversized path, or a retained node that now points at another destination keeps native layout. The caret, focus outline, link activation, `aria-current` and the current page's non-focusable state never wait for an animation, and this component never derives a trail from the URL or navigates on its own.
 

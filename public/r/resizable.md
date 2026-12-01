@@ -86,27 +86,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -192,13 +171,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -213,7 +192,7 @@ stylesheet is required.
 
 The wrapper owns one insertion opacity per inserted handle and grip, plus the rule's
 own scoped paint. Panel allocation, constraints, separator hit regions, keyboard
-resizing and every panel child stay with the engine and the caller in all modes.
+resizing and every panel child stay with the engine and the caller.
 
 External updates, Container resizing and Custom parts additionally use
 [Button manual installation](https://cadence.dev/components/button#installation).
@@ -257,8 +236,8 @@ reads `localStorage` during rendering, even in a `"use client"` caller.
 Initial mount and imperative updates can also report completed changes;
 an unchanged applied layout may emit no new completed callback.
 
-Resizable never makes the divider trail the pointer: full, reduced and none keep
-direct layout updates immediate, and separator preview still defers pointer
+Resizable never makes the divider trail the pointer: direct layout updates stay
+immediate, and the separator preview still defers pointer
 commitment until release instead of tweening geometry. The authored work is the
 divider's own appearance — one opacity entrance for an inserted rule and its
 decorative grip and its scoped hover/active paint — so avoid adding width/flex
@@ -350,7 +329,7 @@ export function HandleStyles() {
 
 ## Panel content revisions
 
-Panel children are caller content and render exactly as given, in every mode: a plain string, a number and a rich subtree all stay one exact native tree with no authored display host. Replacing that content commits immediately at the panel's current allocation; no replacement effect rewrites it, splits it or re-lays it out, so an editor, a selection or a live drag never competes with a second writer. Nothing here labels a panel size: sizes and ids are geometry and identity.
+Panel children are caller content and render exactly as given: a plain string, a number and a rich subtree all stay one exact native tree with no authored display host. Replacing that content commits immediately at the panel's current allocation; no replacement effect rewrites it, splits it or re-lays it out, so an editor, a selection or a live drag never competes with a second writer. Nothing here labels a panel size: sizes and ids are geometry and identity.
 
 <ComponentExample name="display-revision" />
 
@@ -489,7 +468,7 @@ export function ExternalUpdates() {
 
 ## Resize previews
 
-`resizePreviewMode="panel"` applies each drag immediately. The fixed `"separator"` example moves an overlay while panels keep their current sizes, then applies the layout on release. Its `preview` node customizes the overlay; keyboard updates remain immediate. These are interaction strategies, not motion modes or timed interpolation.
+`resizePreviewMode="panel"` applies each drag immediately. The fixed `"separator"` example moves an overlay while panels keep their current sizes, then applies the layout on release. Its `preview` node customizes the overlay; keyboard updates remain immediate. These are interaction strategies, not motion or timed interpolation.
 
 <ComponentExample name="resize-previews" />
 
@@ -648,23 +627,21 @@ Panel allocation, constraints, separator hit regions, keyboard resizing and pane
 children are direct manipulation or caller content, never an authored size or
 content animation.
 
-| Recipe | Owner and full behaviour | reduced | none |
-| --- | --- | --- | --- |
-| `data.transition/one-shot` | A genuinely inserted rule fades once on its own opacity host; its initial grip shares that envelope and a grip inserted later runs its own entrance. A presenting parent or a missing host keeps native paint. | Short opacity. | Visible immediately. |
-| `state.color/css-transition` | The rule owns only its declared surface and foreground, including the engine's `data-separator` hover/active state and theme changes. Focus within the rule or its own invalid state settles all of that paint immediately; hit regions, radius and geometry stay native. | Short eligible colour. | Zero duration and delay. |
+| Recipe | Action |
+| --- | --- |
+| `data.transition/one-shot` | A genuinely inserted rule fades once on its own opacity host; its initial grip shares that envelope and a grip inserted later runs its own entrance. A presenting parent or a missing host keeps native paint. |
+| `state.color/css-transition` | The rule owns only its declared surface and foreground, including the engine's `data-separator` hover/active state and theme changes. Focus within the rule or its own invalid state settles all of that paint immediately; hit regions, radius and geometry stay native. |
 
 Changed text and changed numbers are **not applicable**: this wrapper renders no
 display text or quantity of its own. A panel's plain or rich children are exact
 caller content with their own owners, so nothing here splits a run, reels a digit or
-re-lays a panel's text — replacing it commits immediately in every mode.
+re-lays a panel's text — replacing it commits immediately.
 
-Direct pointer and keyboard resizing stay immediate in every mode: a drag or a
+Direct pointer and keyboard resizing stay immediate: a drag or a
 keyboard resize sequence tracks the pointer exactly and the divider never trails it.
-Live reduction settles permitted paint through the reduced clock; `none` reaches the
-semantic target with zero duration and delay for every property, including colour and
-opacity, and this primitive has no continuous loop. Returning to full never replays an
-insertion that already happened, and closure or unmount releases the local writers
-before the group's gesture listeners retire.
+A zero duration settles the rule's own paint on the first frame; this primitive has no
+continuous loop. Restoring the clock never replays an insertion that already happened,
+and closure or unmount releases the local writers before the group's gesture listeners retire.
 
 Caller-added animation is application-owned. Do not transition flex or width/height on
 these panels: it makes the divider lag behind input and bypasses the geometry
@@ -701,7 +678,7 @@ not a total bundle claim.
 ## Notes for AI
 
 - Use v4 Group/Panel/Separator props and public refs; v3 direction/PanelGroup APIs do not apply.
-- Preserve constraints and immediate resizing in all modes; never tween flex or width/height.
+- Preserve constraints and immediate resizing; never tween flex or width/height.
 - Panel children are exact caller content: do not wrap them to add a display or motion host.
 - Use stable ids when persisting layouts and explicit units for panel sizes.
 

@@ -39,7 +39,7 @@ npx shadcn@latest add @cadence/checkbox
 [Manual installation files](https://cadence.dev/r/label.json)
 
 Install the complete listed closure and shared Cadence theme. The optional CadenceProvider
-controls mode and clock; without it, Label follows system preference. Keep the listed
+scopes the tokens; without it, Label uses the document clock. Keep the listed
 relative paths so copied helpers resolve. Associate the label with a control using
 `htmlFor` and a matching `id`, or wrap the control as shown below.
 
@@ -189,15 +189,15 @@ All native `label` props are forwarded.
 Authored intensity is **subtle**: Local opacity, changed name runs, compact quantity reels and readable intrinsic sizing preserve the native label association.
 Initial SSR and hydration remain visible.
 
-| Recipe | Owner and full behaviour | reduced | none |
-| ------ | ------------------------ | ------- | ---- |
-| `data.transition/one-shot` | Independent later insertion; root opacity only. A presenting parent consumes its initial child entrance. | Short opacity. | Immediate. |
-| `geometry.resize/measured` | Measured intrinsic width and destination-width block size; a coordinating parent consumes the child axes. Passive reflow and unsafe/clipped growth stay immediate. | Native size immediately. | Native size immediately. |
-| `state.color/css-transition` | Scoped foreground only. Verified readable neutral paths may transition; actual DOM focus-within or invalid state makes paint immediate. Unknown palettes and an inherited colour owner remain immediate. | Short eligible colour. | Zero duration and delay. |
-| `text.change/changed-runs` | Direct strings replace changed graphemes with no stagger; native label/Text and unchanged content survive. Rich descendants remain native. | Short changed-only opacity, no travel. | Exact text immediately. |
-| `number.roll/reels` | Direct quantities roll changed decimal places using exact React output. Strings remain text. Unsupported notation remains exact and immediate. | Final value immediately. | Final value immediately. |
+| Recipe | Action |
+| ------ | ------ |
+| `data.transition/one-shot` | Independent later insertion; root opacity only. A presenting parent consumes its initial child entrance. |
+| `geometry.resize/measured` | Measured intrinsic width and destination-width block size; a coordinating parent consumes the child axes. Passive reflow and unsafe/clipped growth stay immediate. |
+| `state.color/css-transition` | Scoped foreground only. Verified readable neutral paths may transition; actual DOM focus-within or invalid state makes paint immediate. Unknown palettes and an inherited colour owner remain immediate. |
+| `text.change/changed-runs` | Direct strings replace changed graphemes with no stagger; native label/Text and unchanged content survive. Rich descendants remain native. |
+| `number.roll/reels` | Direct quantities roll changed decimal places using exact React output. Strings remain text. Unsupported notation remains exact and immediate. |
 
-Rapid revisions converge on the latest value. Live mode downgrade and zero clock cancel
+Rapid revisions converge on the latest value. A zero duration cancels
 active writers. Parent removal owns retention; Label creates no second activation target.
 An external `htmlFor` control's focus does not create DOM focus-within on the label.
 There is no floating label or input event handler.

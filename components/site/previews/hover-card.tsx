@@ -136,22 +136,6 @@ function ControlledReviewer() {
     </div>
   );
 }
-
-function HoverCardMotionScopes() {
-  return (
-    <div className="flex flex-wrap gap-3">
-      <HoverCard>
-        <HoverCardTrigger render={<Button variant="outline" />}>Open without motion</HoverCardTrigger>
-        <HoverCardContent data-testid="initial-none">Immediate preview</HoverCardContent>
-      </HoverCard>
-      <HoverCard>
-        <HoverCardTrigger render={<Button variant="outline" />}>Open nested full</HoverCardTrigger>
-        <HoverCardContent data-testid="nested-full">The OS preference still wins</HoverCardContent>
-      </HoverCard>
-    </div>
-  );
-}
-
 export function HoverCardPreview({ example }: { example?: string }) {
   if (example === "action") return <FollowReviewer />;
   if (example === "sides") return <HoverCardSides />;
@@ -159,6 +143,5 @@ export function HoverCardPreview({ example }: { example?: string }) {
   if (example === "logical-sides") return <LogicalHoverCards />;
   if (example === "delay") return <DelayedReviewer />;
   if (example === "controlled") return <ControlledReviewer />;
-  if (example === "without-motion") return <HoverCardMotionScopes />;
   return <ReviewerCard />;
 }

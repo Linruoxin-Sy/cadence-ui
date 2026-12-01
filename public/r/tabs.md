@@ -121,27 +121,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -227,13 +206,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -246,11 +225,11 @@ the optional `CadenceProvider` wrapper.
 
 Complete the base theme setup linked above and ensure Tailwind scans the
 copied files. No additional item-specific CSS or external asset is required.
-Standalone components follow the system motion preference; use
-`CadenceProvider` to choose a product mode or override an inherited scope.
-Each list retains one decorative selection indicator. Full mode moves a safe line indicator;
-filled markers place immediately to preserve label contrast. Reduced, none and a zero clock place
-markers immediately. A newly active panel can fade and, where existing root padding provides a safe
+Standalone components use the document clock; `CadenceProvider` scopes a
+subtree's tokens. Each list retains one decorative selection indicator. The
+list moves a safe line indicator; filled markers place immediately to preserve
+label contrast. A zero duration places markers immediately. A newly active
+panel can fade and, where existing root padding provides a safe
 paint corridor, travel by distance.xs. Known content changes can resize the same panel and intrinsic
 list; plain strings replace changed runs and direct numbers roll changed places. Preserve merged children and refs
 when supplying a custom trigger render.
@@ -557,7 +536,7 @@ export function ChangingContent() {
 ## Quantities
 
 Direct numeric children are display quantities. Their native formatted text updates immediately while
-changed places roll in full mode. String identifiers such as `"0019"` remain text, and tab `value`
+changed places roll at the authored timing. String identifiers such as `"0019"` remain text, and tab `value`
 never becomes a counter. Rich numeric badges keep their own owner.
 
 <ComponentExample name="quantities" />
@@ -639,11 +618,9 @@ Authored intensity is **medium**: Selection projection and directional content p
 | Direct string revision | Changed-only opacity with one retained native Text node; no stagger | `text.change/changed-runs`, text.replace | Latest exact text |
 | Direct quantity revision | Changed place-value reels; no independent helper width spring | `number.roll/reels`, number.compact | Latest exact quantity |
 | Initial SSR / hydration | Current native selection and content | — | No entry replay |
-| Reduced | Immediate geometry/quantities; short eligible panel/text opacity and colour | Reduced recipe clocks | Running travel settles before paint |
-| None / zero clock | Current semantic presentation, no transition or delay | Zero recipe clocks | Running effects cancelled |
 
 The strip's natural content is its one real trigger tree. Its size clock owns the shell; retained
-positions and the marker attachment use one shared reflow projection, without per-frame DOM reads.
+positions and the marker attachment use one shared reflow projection, without per-frame DOM reads. A zero duration settles running travel before paint.
 An actual selection during that projection settles the affected list/marker transaction immediately.
 A label revision alone never starts a second selection spring. Final native label boxes must fit
 throughout the position path: a growth that would overlap labels places those positions immediately,
@@ -699,7 +676,7 @@ checks avoid guessing transformed coordinates. Resize/mutation observations inva
 
 - Preserve all five exports and the four upstream slots.
 - Use value/defaultValue, not the retired animated-tabs items API.
-- Keep each list scoped and preserve the explicit reduced/none static branch.
+- Keep each list scoped and resolve every marker and panel from the shared token clock.
 - Related: Accordion, Collapsible, ToggleGroup.
 
 ---

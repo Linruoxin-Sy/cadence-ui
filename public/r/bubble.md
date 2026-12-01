@@ -118,27 +118,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -224,13 +203,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -241,8 +220,8 @@ setup with Cadence theme CSS, including `ease-cadence-out`, ensure Tailwind CSS
 v4 scans the copied files, and apply `bg-background text-foreground` to your
 application root. No additional item-specific stylesheet is required. The
 provider files are required imports; wrapping the application is optional.
-Standalone parts follow the system motion preference; a provider selects a
-local mode or recipe clock.
+Standalone parts use the document clock; a provider scopes a subtree's
+tokens.
 
 Updating text and Custom parts additionally use Button. For a fully manual
 installation, copy its complete `files[].content` from the JSON below to
@@ -285,16 +264,16 @@ the overlay once instead of chasing its size. Bubble caps at 80% of
 its parent by default; ghost permits full width and rich content owns its
 overflow treatment.
 
-New Bubble nodes use one opacity entrance on the local recipe clock: full and
-reduced fade, reduced shortens it, and none paints the resting opacity
-immediately. A BubbleGroup fades its initial messages once and suppresses their
-individual entrances; a later reply inside a presented group enters on its own.
+New Bubble nodes use one opacity entrance on the local recipe clock. A
+BubbleGroup fades its initial messages once and suppresses their individual
+entrances; a later reply inside a presented group enters on its own.
 The message root, the group envelope and the reaction overlay each own that one
 envelope, so an align or variant revision never replays it. Direct plain strings
 replace changed runs only, and a direct number rolls its changed places; rich
 children keep their own structure and paint. Content height and the independent
 reaction overlay box are measured once per committed revision, an align revision
-reflows the message box once, and both stop immediately under reduced or none.
+reflows the message box once, and both commit immediately when a target cannot be
+measured.
 Removal of a message unmounts with its caller-owned parent; a retained reaction
 overlay fades out instead. Optional Button actions retain Button's separate
 `feedback.press` contract.
@@ -522,27 +501,6 @@ export function CustomParts() {
 }
 ```
 
-## Without motion
-
-This example explicitly sets a local CadenceProvider to none. Its Bubble has opacity 1 on its first frame and zero duration under every header and system setting. All other examples inherit the header mode, speed and theme; none is not a shortened reduced fade.
-
-<ComponentExample name="without-motion" />
-
-```tsx
-import { Bubble, BubbleContent, BubbleGroup } from "@/components/cadence/bubble";
-import { CadenceProvider } from "@/components/cadence/lib/provider";
-
-export function WithoutMotion() {
-  return (
-    <CadenceProvider mode="none">
-      <BubbleGroup className="w-full max-w-lg">
-        <Bubble variant="muted"><BubbleContent>This message is visible immediately.</BubbleContent></Bubble>
-      </BubbleGroup>
-    </CadenceProvider>
-  );
-}
-```
-
 ## When to use
 
 Use for conversational text, quoted replies, suggestion buttons and short
@@ -565,28 +523,28 @@ chat, message scroller, composer or streaming runtime.
 
 All four parts retain upstream bubble-* slots (root: bubble), native styles,
 refs and events. Classes merge last; Bubble styles merge after its local clock.
-Bubble exposes data-variant, data-align and data-motion; reactions expose data-side
+Bubble exposes data-variant and data-align; reactions expose data-side
 and data-align. No additional message-state or validation API is introduced.
 
 ## Motion contract
 
 Authored intensity is **subtle**: One message introduces itself and then limits motion to the fragments, own box, overlay anchors and reactions that actually change.
 
-| Cause / owner | Recipe / form | Full | Reduced | None |
-| --- | --- | --- | --- | --- |
-| Message insertion, Bubble | `data.transition/one-shot`, `exit.fade/one-shot` | One message opacity entrance; a retained reaction overlay fades out | Short opacity | Immediate |
-| Initial group insertion, BubbleGroup | `data.transition/one-shot` | One opacity envelope; member entrances are suppressed | Short opacity | Immediate |
-| Plain message string, BubbleContent display span | `text.change/changed-runs` | Changed runs only, no stagger, prefix kept | Short changed-text opacity | Final text immediately |
-| Direct numeric message value, BubbleContent display span | `number.roll/reels` | Compact place-value reels | Immediate | Immediate |
-| Content block size, BubbleContent | `geometry.resize/measured` | Measured block growth at the final text width | Immediate | Immediate |
-| Reaction overlay presence, BubbleReactions | `data.transition/one-shot`, `exit.fade/one-shot` | One overlay opacity entrance or retained exit | Short opacity | Immediate |
-| Reaction overlay size, BubbleReactions | `geometry.resize/measured` | Independent overlay box | Immediate | Immediate |
-| Reaction side or align, BubbleReactions | `layout.move/one-shot` | One bounded displacement from the safe position | Immediate | Immediate |
-| Message align, Bubble | `layout.move/one-shot` | One bounded message-box reflow | Immediate | Immediate |
-| Plain reaction string, reaction display span | `text.change/changed-runs` | Changed runs only on the retained span | Short changed-text opacity | Final text immediately |
-| Direct numeric reaction value, reaction display span | `number.roll/reels` | Compact place-value reels | Immediate | Immediate |
-| Variant or surface state, BubbleContent and BubbleReactions | `state.color/css-transition` | Scoped background and border transition | Short colour | Immediate |
-| Display foreground, message and reaction display spans | `state.color/css-transition` | Scoped text-colour transition | Short colour | Immediate |
+| Cause / owner                                               | Recipe / form                                    | Action                                                              |
+| ----------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------- |
+| Message insertion, Bubble                                   | `data.transition/one-shot`, `exit.fade/one-shot` | One message opacity entrance; a retained reaction overlay fades out |
+| Initial group insertion, BubbleGroup                        | `data.transition/one-shot`                       | One opacity envelope; member entrances are suppressed               |
+| Plain message string, BubbleContent display span            | `text.change/changed-runs`                       | Changed runs only, no stagger, prefix kept                          |
+| Direct numeric message value, BubbleContent display span    | `number.roll/reels`                              | Compact place-value reels                                           |
+| Content block size, BubbleContent                           | `geometry.resize/measured`                       | Measured block growth at the final text width                       |
+| Reaction overlay presence, BubbleReactions                  | `data.transition/one-shot`, `exit.fade/one-shot` | One overlay opacity entrance or retained exit                       |
+| Reaction overlay size, BubbleReactions                      | `geometry.resize/measured`                       | Independent overlay box                                             |
+| Reaction side or align, BubbleReactions                     | `layout.move/one-shot`                           | One bounded displacement from the safe position                     |
+| Message align, Bubble                                       | `layout.move/one-shot`                           | One bounded message-box reflow                                      |
+| Plain reaction string, reaction display span                | `text.change/changed-runs`                       | Changed runs only on the retained span                              |
+| Direct numeric reaction value, reaction display span        | `number.roll/reels`                              | Compact place-value reels                                           |
+| Variant or surface state, BubbleContent and BubbleReactions | `state.color/css-transition`                     | Scoped background and border transition                             |
+| Display foreground, message and reaction display spans      | `state.color/css-transition`                     | Scoped text-colour transition                                       |
 
 Message, group and reaction presence, the content block size, the overlay box,
 both changed-text owners and both quantity owners are default capabilities, and
@@ -599,12 +557,12 @@ palette that cannot be verified settles its colour immediately instead of
 passing through unreadable paint.
 
 Mount a message inside `AnimatePresence` to retain its exit; without a surviving
-owner, removal is immediate. A live mode change settles the pending entrance,
-measured height, placement and quantity on the same nodes, and reduced/none
-reach the semantic target with zero duration, including colour. Cycling a plain
-message between text and a direct number establishes the current display as the
-baseline instead of inventing a quantity source, and a focused, selected or
-composing message cancels presentation that would disturb the caret or copy.
+owner, removal is immediate. A zero duration settles the pending entrance,
+measured height, placement and quantity on the same nodes, including colour.
+Cycling a plain message between text and a direct number establishes the current
+display as the baseline instead of inventing a quantity source, and a focused,
+selected or composing message cancels presentation that would disturb the caret
+or copy.
 
 ## Keyboard interactions
 

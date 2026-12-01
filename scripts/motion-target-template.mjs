@@ -21,15 +21,15 @@ ${JSON.stringify({ schema: 1, target: "motion", parts: { root: [`${id}#${part}`]
 | --- | --- | --- |
 ${CAPABILITIES.map((name) => `| ${name} | TODO: assess applicability, actual owner and reason. | TODO |`).join("\n")}
 
-## Choreography and modes
+## Choreography
 
-| Trigger / owner | Full | Reduced | None | Binding → preset → recipe/form |
-| --- | --- | --- | --- | --- |
-| TODO: real trigger and region | TODO | TODO | TODO | TODO: ${id}.root.phase → preset → recipe/form |
+| Trigger / owner | Action | Binding → preset → recipe/form |
+| --- | --- | --- |
+| TODO: real trigger and region | TODO: what the action does at the authored timing | TODO: ${id}.root.phase → preset → recipe/form |
 
 ## Interruption and lifecycle
 
-TODO: rapid revisions, reversal/reopen, close/unmount, native operation and live mode/zero-clock cancellation.
+TODO: rapid revisions, reversal/reopen, close/unmount, native operation and zero-clock cancellation.
 
 ## Geometry and performance
 

@@ -33,13 +33,11 @@ popup itself uses CSS transitions; wrapping your application in
 
 Complete the base theme setup linked above, including Cadence's easing tokens,
 and ensure Tailwind scans the copied files. These payloads contain no additional
-Select-specific CSS or assets. Full mode animates the measured value-slot width,
-the changed-run pointer handoff, text replacement, scoped colours, the check and
-the popup. Reduced makes geometry instant, skips flight and scale, and retains
-short changed-run opacity and eligible colour feedback; none
-removes authored transitions from the first frame. Standalone Select follows
-the system motion preference; a nested full scope still respects system
-reduced motion.
+Select-specific CSS or assets. The authored motion covers the measured value-slot
+width, the changed-run pointer handoff, text replacement, scoped colours, the
+check and the popup. An action without a provable target commits immediately.
+Standalone Select uses the document clock; a nested provider scopes a subtree's
+tokens.
 
 Usage, Sizes, Groups and labels, Disabled and invalid, Multiple values, Panel
 placement and the top specimen need only this dependency graph. Controlled
@@ -550,8 +548,6 @@ Semantics and native focus are already final.
 | selection indicator | opacity / scale | `state.morph/one-shot` | yes |
 | trigger, value, popup, option, label, rule and scroll controls | scoped surface / foreground / border / shadow colours | `state.color/css-transition` | yes; focused or invalid regions settle all owned paint |
 | primitive value, item and group label changes | changed-only opacity, no stagger | `text.change/changed-runs` | yes; unchanged native Text identity survives |
-| reduced | intrinsic geometry, no flight or scale; short changed-run opacity and eligible colours | – | yes |
-| none / zero recipe clock | current semantic target, zero duration and delay | – | yes |
 
 The value uses one real native label and one separate width shell. Growth that would
 clip committed text is immediate; safe shrinking never crosses the readable final
@@ -574,14 +570,14 @@ current baseline; cancelled reset keeps the accepted presentation.
 The inert, clipped paint layer contains no second interactive tree or accessible label.
 A captured origin is frozen. Native source-popup retirement may leave an accepted
 flight running under its surviving trigger. Differential scroll, changed destination
-mapping, viewport/anchor invalidation, removal, hidden/print, live reduction, none or
-zero clock retires obsolete work. A cancelled flight reveals its current destination
-without starting another fade for that consumed change. Returning to full or reopening
+mapping, viewport/anchor invalidation, removal, hidden/print or a zero duration
+retires obsolete work. A cancelled flight reveals its current destination
+without starting another fade for that consumed change. Restoring the clock or reopening
 does not replay a retired origin. Visible trigger text/width owners survive popup closure
 and asynchronous label updates; hidden option changes establish their next baseline.
 
-Each portal resolves its local mode/tokens/clock, including nested full inside none,
-subject to the OS preference. Base UI retains selection, focus, typeahead, form values,
+Each portal resolves its local token clock; a nested provider inherits whatever
+its CSS does not override. Base UI retains selection, focus, typeahead, form values,
 placement, exit completion, `render`, ref cleanup and class/style callbacks.
 Closed retained popup content is inert and hidden from the accessibility tree; its
 original form/state tree remains mounted under Base UI’s retention policy. Caller
@@ -602,7 +598,7 @@ race the same width, opacity, transform or paint property.
   `aria-expanded` and `aria-controls`; keyboard navigation moves focus to the options.
 - Name the control with `aria-label` or a visible external label associated with the trigger; the value alone is not a name.
 - The selected item keeps `aria-selected="true"`; the check is a visual duplicate, not the only signal.
-- Under reduced motion the value still changes and the check still appears; nothing is conveyed by
+- The value changes and the check appears whether or not the changed run flies; nothing is conveyed by
   the flight alone.
 - The handoff paint is inert and `aria-hidden`: screen readers hear the value once, from the trigger.
 

@@ -32,7 +32,7 @@ export default async function HomePage() {
         </h1>
         <p className="mt-6 max-w-xl text-base text-muted-foreground">
           Cadence mirrors shadcn's API and adds a motion contract: Base UI for behaviour, Tailwind CSS v4 for styling,
-          Motion for animation, and a documented reduced-motion branch for every component.
+          Motion for animation, and a documented motion contract for every component.
         </p>
         <div className="mt-8 max-w-md">
           <PackageManagerFence source="npx shadcn@latest add @cadence/button" size="sm" />

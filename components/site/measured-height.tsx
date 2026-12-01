@@ -38,8 +38,7 @@ export interface MeasuredHeightProps {
  * So there is no tween here, and no recipe or token: the height is written in the
  * frame the content changed, and the only motion on screen is the motion the
  * content itself is doing. That is measured geometry applied at once, which
- * ADR-015 separates from motion — `full`, `reduced` and `none` therefore render
- * exactly the same box.
+ * ADR-015 separates from motion — every viewer therefore renders exactly the same box.
  *
  * Two details keep it honest:
  *

@@ -34,17 +34,17 @@ The active thumb feels attached to the user's input. Rich feedback comes from th
 | Changed text    | Composed: external labels/readouts own plain-text replacement; Slider does not add a tooltip or label.                                                                                                                                                                               | composed: `@root`                  |
 | Changed numbers | Composed: an explicit numeric readout may roll on discrete committed changes; it updates immediately during direct manipulation. Numeric `value` alone does not create a display, and Slider owns no counter.                                                                        | composed: `@readout`               |
 
-## Choreography and modes
+## Choreography
 
-| Trigger / owner                                          | Full                                                                                                                                                                                                                                                      | Reduced                                                                            | None                        | Binding → preset → recipe/form                                       |
-| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------------------- | -------------------------------------------------------------------- |
-| Independent insertion / root                             | Opacity entrance; already-correct value geometry.                                                                                                                                                                                                         | Short opacity.                                                                     | Final state immediately.    | `slider.root.enter` → `presence.inline` → `data.transition/opacity`  |
-| Pointer drag or keyboard manipulation / Base UI geometry | Thumb and range follow the accepted value immediately, including collision policy and bounds.                                                                                                                                                             | Same direct response.                                                              | Same direct response.       | `slider.position.input` → `engine.native` → `native/base-ui-slider`  |
-| Programmatic discrete value / Base UI geometry           | Accepted value is placed immediately on Base UI geometry. The designed bounded `state.indicator` retarget has no verified single-owner adapter, so this documented fallback stays immediate instead of adding a second writer or new prop.                | Immediate.                                                                         | Immediate.                  | `slider.position.update` → `engine.native` → `native/base-ui-slider` |
-| Thumb press / thumb visual face                          | The decorative face owns `scale.press`; the native thumb keeps its coordinate box, hit area and focus ring.                                                                                                                                               | No scale; the ring and fill carry the state.                                       | No tween.                   | `slider.thumb.press` → `feedback.press` → `feedback.press/scale`     |
-| Interaction state / track, range, thumb ring and face    | Verified noncritical surface/border colours follow the preset. DOM focus within an owner or an owner's own invalid state cancels that owner's colour clock and settles all its declared paint, including the focus shadow; disabled opacity is immediate. | Immediate focused/invalid-owner paint; other verified colour feedback stays short. | Target colours immediately. | `slider.surface.colour` → `state.color` → `state.color/surface`      |
+| Trigger / owner                                          | Action                                                                                                                                                                                                                                                    | Binding → preset → recipe/form                                       |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Independent insertion / root                             | Opacity entrance; already-correct value geometry.                                                                                                                                                                                                         | `slider.root.enter` → `presence.inline` → `data.transition/opacity`  |
+| Pointer drag or keyboard manipulation / Base UI geometry | Thumb and range follow the accepted value immediately, including collision policy and bounds.                                                                                                                                                             | `slider.position.input` → `engine.native` → `native/base-ui-slider`  |
+| Programmatic discrete value / Base UI geometry           | Accepted value is placed immediately on Base UI geometry. The designed bounded `state.indicator` retarget has no verified single-owner adapter, so this documented fallback stays immediate instead of adding a second writer or new prop.                | `slider.position.update` → `engine.native` → `native/base-ui-slider` |
+| Thumb press / thumb visual face                          | The decorative face owns `scale.press`; the native thumb keeps its coordinate box, hit area and focus ring.                                                                                                                                               | `slider.thumb.press` → `feedback.press` → `feedback.press/scale`     |
+| Interaction state / track, range, thumb ring and face    | Verified noncritical surface/border colours follow the preset. DOM focus within an owner or an owner's own invalid state cancels that owner's colour clock and settles all its declared paint, including the focus shadow; disabled opacity is immediate. | `slider.surface.colour` → `state.color` → `state.color/surface`      |
 
-The range extent follows the accepted value immediately in every mode: it is glued to the pointer and to
+The range extent follows the accepted value immediately: it is glued to the pointer and to
 Base UI's measurement, so neither a transition nor a second transform may interpolate it. A composed numeric
 readout belongs to its own display owner; on discrete non-manipulation updates it may roll changed places,
 while direct-input updates remain immediate.
@@ -56,10 +56,10 @@ while direct-input updates remain immediate.
   `position.input` and an immediate composed readout, including after release. Unknown correspondence
   takes that immediate path; it does not guess a new programmatic spring from a cleared dragging flag.
   Preserve a reliably identified later independent programmatic action's existing eligibility.
-- Native reset/restoration uses the same immediate native geometry/readout path in full, reduced and
-  none, after the primitive accepts the state. Cancel obsolete projections without changing reset
+- Native reset/restoration uses the same immediate native geometry/readout path, after the primitive
+  accepts the state. Cancel obsolete projections without changing reset
   cancellation, hidden inputs, thumb identity or callback counts. A rejected request, cancelled reset
-  or equal accepted value creates no new position action; mode/clock restrictions still apply.
+  or equal accepted value creates no new position action; a zero clock still applies to its decorative work.
 - Dragging or keyboard manipulation cancels any decorative press state before the next position is
   presented. Values, callbacks, hidden inputs and aria values never wait for motion.
 - A new accepted programmatic target replaces the old one; no out-of-bounds bounce. Preserve `push`,
@@ -69,9 +69,9 @@ while direct-input updates remain immediate.
   native placement immediately; a completion from the old role cannot move another thumb.
 - Disabling, losing capture, parent closure or removal clears press state and ends its writer; it must
   not invent a value commit or extra drag.
-- Live reduced/none cancels decorative press scale and settles colour/entrance clocks; the accepted
+- A zero clock cancels decorative press scale and settles colour/entrance clocks; the accepted
   value, native capture and an active pointer/keyboard operation keep their current accepted position.
-  An active native operation is not snapped to a pre-gesture target or disabled by the mode change.
+  An active native operation is not snapped to a pre-gesture target or disabled by a zero clock.
   Unmount follows Base UI's native cleanup and leaves no document listeners or detached readouts.
 
 ## Geometry and performance
@@ -94,12 +94,12 @@ while direct-input updates remain immediate.
 
 ## Acceptance scenarios
 
-Executed in `tests/components/slider.test.tsx`: the three authored actions in full/reduced/none on one
+Executed in `tests/components/slider.test.tsx`: the three authored actions on one
 live instance each — the independent entrance (hidden root shown again on the same instance), the
 decorative press scale (a real Base UI drag accepted on the same thumb face) and the four scoped colour
 owners (a committed palette change on the track, the range, the thumb ring and the thumb face); plus the
 `Text colour`, `Changed text` and `Changed numbers` boundaries, the two native position boundaries, a
 verified colour clock, DOM focus settling the owner's declared paint immediately, the shared
-`expectMotionContract` for all three modes, a live mode downgrade on the same instance, the same-thumb
+`expectMotionContract`, a live zero-clock change on the same instance, the same-thumb
 rapid/reversal drag and unmount cleanup. The two native bindings are verified as native/physical
 boundaries with real hosts, not as authored recipes.

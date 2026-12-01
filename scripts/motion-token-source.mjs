@@ -81,8 +81,14 @@ export async function generateMotionTokens(root = process.cwd()) {
   const cssPath = path.join(root, "app/globals.css");
   const css = postcss.parse(await readFile(cssPath, "utf8"));
   // Own only motion declarations in the supported scopes. Leave semantic theme and loop clocks alone.
-  const selectors = new Set([":root", "[data-cadence-scope]", "[data-motion]"]);
+  const selectors = new Set([":root", "[data-cadence-scope]"]);
+  const legacyMotionScope = /^\[data-motion(?:[~|^$*]?=.*)?\]$/;
   css.walkRules((rule) => {
+    // A pre-single-clock build emitted per-mode blocks; drop them instead of merging into one clock.
+    if (legacyMotionScope.test(rule.selector)) {
+      rule.remove();
+      return;
+    }
     if (!selectors.has(rule.selector)) return;
     for (let parent = rule.parent; parent && parent !== css; parent = parent.parent)
       if (parent.type === "atrule" && parent.name === "media") return;
@@ -120,14 +126,10 @@ export async function generateMotionTokens(root = process.cwd()) {
   theme.cssVars.light = mergeMotion(theme.cssVars.light, {});
   const base = theme.css["@layer base"];
   base[":root"] = mergeMotion(base[":root"], tokens.root);
-  if (base["[data-motion]"]) {
-    base["[data-motion]"] = mergeMotion(base["[data-motion]"], {});
-    if (!Object.keys(base["[data-motion]"]).length) delete base["[data-motion]"];
-  }
   base["[data-cadence-scope]"] = mergeMotion(base["[data-cadence-scope]"], tokens.scope);
-  const owned = new Set([":root", "[data-cadence-scope]", "[data-motion]", "@media (prefers-reduced-motion: reduce)"]);
+  const owned = new Set([":root", "[data-cadence-scope]"]);
   theme.css["@layer base"] = {
-    ...Object.fromEntries(Object.entries(base).filter(([key]) => !owned.has(key))),
+    ...Object.fromEntries(Object.entries(base).filter(([key]) => !owned.has(key) && !key.startsWith("[data-motion"))),
     ":root": base[":root"],
     "[data-cadence-scope]": base["[data-cadence-scope]"],
   };

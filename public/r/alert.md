@@ -115,27 +115,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -221,13 +200,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -235,7 +214,7 @@ Copy every file in the Manual list at its listed relative path. Alert uses `moti
 and `class-variance-authority`, plus the shared provider, measured geometry, text,
 number, colour and surface-presence helpers. It is a client component; its initial
 server-rendered message remains visible and hydration does not replay entrance.
-`CadenceProvider` is optional and controls full, reduced or none and the shared clock.
+`CadenceProvider` is optional and scopes the shared token clock.
 
 The icon examples use `lucide-react`. Changing messages and With an action also use
 [Button](/components/button); install them when retaining those examples:
@@ -453,18 +432,18 @@ The surface coordinates its changed content without travel or child entrance cas
 explicit title and description colours have their own disjoint owners. The currentColor icon
 inherits root paint once. Buttons retain their own interaction contract.
 
-| Recipe / form | Full | Reduced | None |
-| --- | --- | --- | --- |
-| `enter.pop/one-shot` | Dynamic surface opacity entrance; no initial SSR/hydration replay | Short opacity | Immediate |
-| `exit.fade/one-shot` | Retained opacity exit; actions become inert and the outgoing region loses its role immediately | Short opacity | Immediate removal |
-| `geometry.resize/measured` | Clamped, readable message/action height at destination width | Immediate | Immediate |
-| `state.color/css-transition` | Scoped readable root and explicit foreground colour feedback | Short colour | Zero duration and delay |
-| `text.change/changed-runs` | Primitive Title/Description string: changed-only opacity, no stagger; unchanged Text identity survives | Short changed opacity | Exact text immediately |
-| `number.roll/reels` | Direct numeric Title/Description quantity: compact place-value reels; semantic value immediate | Exact number immediately | Exact number immediately |
-| `data.transition/one-shot` | Explicit keyed decorative SVG: bounded outgoing/incoming opacity; no SVG path morph | Short opacity | Immediate |
+| Recipe / form                | Action                                                                                                 |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `enter.pop/one-shot`         | Dynamic surface opacity entrance; no initial SSR/hydration replay                                      |
+| `exit.fade/one-shot`         | Retained opacity exit; actions become inert and the outgoing region loses its role immediately         |
+| `geometry.resize/measured`   | Clamped, readable message/action height at destination width                                           |
+| `state.color/css-transition` | Scoped readable root and explicit foreground colour feedback                                           |
+| `text.change/changed-runs`   | Primitive Title/Description string: changed-only opacity, no stagger; unchanged Text identity survives |
+| `number.roll/reels`          | Direct numeric Title/Description quantity: compact place-value reels; semantic value immediate         |
+| `data.transition/one-shot`   | Explicit keyed decorative SVG: bounded outgoing/incoming opacity; no SVG path morph                    |
 
-Repeated updates replace the current target without queuing obsolete messages. Live reduced
-settles geometry/reels, and none or zero clock cancels all local effects. Reopening a retained
+Repeated updates replace the current target without queuing obsolete messages. A zero duration
+settles geometry and reels before the next paint. Reopening a retained
 surface uses the current message without remounting the live region. A parent entrance consumes
 the same cause once; independent later message updates keep their own owners.
 

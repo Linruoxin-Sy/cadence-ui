@@ -126,27 +126,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -232,18 +211,18 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
 Install the complete listed closure and shared Cadence theme. The optional CadenceProvider
-controls mode and clock; without it, Label follows system preference. Keep the listed
+scopes the tokens; without it, Label uses the document clock. Keep the listed
 relative paths so copied helpers resolve. Associate the label with a control using
 `htmlFor` and a matching `id`, or wrap the control as shown below.
 
@@ -393,15 +372,15 @@ All native `label` props are forwarded.
 Authored intensity is **subtle**: Local opacity, changed name runs, compact quantity reels and readable intrinsic sizing preserve the native label association.
 Initial SSR and hydration remain visible.
 
-| Recipe | Owner and full behaviour | reduced | none |
-| ------ | ------------------------ | ------- | ---- |
-| `data.transition/one-shot` | Independent later insertion; root opacity only. A presenting parent consumes its initial child entrance. | Short opacity. | Immediate. |
-| `geometry.resize/measured` | Measured intrinsic width and destination-width block size; a coordinating parent consumes the child axes. Passive reflow and unsafe/clipped growth stay immediate. | Native size immediately. | Native size immediately. |
-| `state.color/css-transition` | Scoped foreground only. Verified readable neutral paths may transition; actual DOM focus-within or invalid state makes paint immediate. Unknown palettes and an inherited colour owner remain immediate. | Short eligible colour. | Zero duration and delay. |
-| `text.change/changed-runs` | Direct strings replace changed graphemes with no stagger; native label/Text and unchanged content survive. Rich descendants remain native. | Short changed-only opacity, no travel. | Exact text immediately. |
-| `number.roll/reels` | Direct quantities roll changed decimal places using exact React output. Strings remain text. Unsupported notation remains exact and immediate. | Final value immediately. | Final value immediately. |
+| Recipe | Action |
+| ------ | ------ |
+| `data.transition/one-shot` | Independent later insertion; root opacity only. A presenting parent consumes its initial child entrance. |
+| `geometry.resize/measured` | Measured intrinsic width and destination-width block size; a coordinating parent consumes the child axes. Passive reflow and unsafe/clipped growth stay immediate. |
+| `state.color/css-transition` | Scoped foreground only. Verified readable neutral paths may transition; actual DOM focus-within or invalid state makes paint immediate. Unknown palettes and an inherited colour owner remain immediate. |
+| `text.change/changed-runs` | Direct strings replace changed graphemes with no stagger; native label/Text and unchanged content survive. Rich descendants remain native. |
+| `number.roll/reels` | Direct quantities roll changed decimal places using exact React output. Strings remain text. Unsupported notation remains exact and immediate. |
 
-Rapid revisions converge on the latest value. Live mode downgrade and zero clock cancel
+Rapid revisions converge on the latest value. A zero duration cancels
 active writers. Parent removal owns retention; Label creates no second activation target.
 An external `htmlFor` control's focus does not create DOM focus-within on the label.
 There is no floating label or input event handler.

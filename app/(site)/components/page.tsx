@@ -14,8 +14,8 @@ export default async function ComponentsPage() {
     <div className="mx-auto max-w-3xl py-12">
       <h1 className="text-3xl font-semibold tracking-tight">Components</h1>
       <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
-        {components.length} items, each shipping its source, its motion contract, and a reduced-motion branch. Install
-        any of them with the shadcn CLI.
+        {components.length} items, each shipping its source and its motion contract. Install any of them with the shadcn
+        CLI.
       </p>
 
       <ComponentCatalog

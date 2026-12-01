@@ -31,7 +31,7 @@
   "card": ["changing-content", "header-action", "sizes", "content-sized", "boundaries"],
   "aspect-ratio": ["square", "video", "grid", "switch"],
   "avatar": ["sizes", "image-fallback", "changing", "presence", "group"],
-  "skeleton": ["text-lines", "avatar-name", "swap-content", "without-motion"],
+  "skeleton": ["text-lines", "avatar-name", "swap-content"],
   "alert": ["changing", "action", "without-icon", "destructive"],
   "empty": ["changing", "boundaries", "second-action", "media", "without-media"],
   "item": ["whole-row-link", "variants", "sizes", "media", "separators", "header-footer"],
@@ -40,21 +40,12 @@
   "input-group": ["alignments", "button", "textarea", "invalid"],
   "breadcrumb": ["collapsed", "separator", "router", "membership"],
   "pagination": ["collapsed", "labels", "local-state", "sizes", "boundary"],
-  "spinner": ["button", "sizes", "label", "without-motion"],
-  "checkbox": ["states", "controlled", "invalid", "settings", "disabled", "form-submission", "without-motion"],
-  "radio-group": ["controlled", "invalid", "disabled", "locked", "horizontal", "form-submission", "without-motion"],
-  "switch": ["sizes", "controlled", "settings", "disabled", "without-motion"],
-  "slider": ["controlled", "range", "vertical", "disabled", "collisions", "alignment", "without-motion"],
-  "toggle": [
-    "changing-label",
-    "variants",
-    "sizes",
-    "label",
-    "controlled",
-    "disabled",
-    "form-submission",
-    "without-motion"
-  ],
+  "spinner": ["button", "sizes", "label"],
+  "checkbox": ["states", "controlled", "invalid", "settings", "disabled", "form-submission"],
+  "radio-group": ["controlled", "invalid", "disabled", "locked", "horizontal", "form-submission"],
+  "switch": ["sizes", "controlled", "settings", "disabled"],
+  "slider": ["controlled", "range", "vertical", "disabled", "collisions", "alignment"],
+  "toggle": ["changing-label", "variants", "sizes", "label", "controlled", "disabled", "form-submission"],
   "toggle-group": [
     "variants",
     "multiple",
@@ -64,18 +55,17 @@
     "sizes",
     "controlled",
     "disabled",
-    "without-motion",
     "changing-content"
   ],
-  "input-otp": ["controlled", "invalid", "disabled", "without-separator", "paste", "without-motion"],
-  "progress": ["labelled", "indeterminate", "complete", "range", "composed", "caller-progress", "without-motion"],
-  "dialog": ["editing", "controlled", "without-close", "footer-close", "long-content", "modality", "without-motion"],
-  "alert-dialog": ["sizes", "icon", "controlled", "pending", "without-motion"],
-  "popover": ["columns", "sides", "alignments", "logical-sides", "form", "controlled", "modal", "without-motion"],
-  "tooltip": ["sides", "alignments", "logical-sides", "delay", "disabled", "controlled", "without-motion"],
-  "hover-card": ["action", "sides", "alignments", "logical-sides", "delay", "controlled", "without-motion"],
-  "sheet": ["edges", "footer-close", "long-list", "controlled", "modality", "without-motion"],
-  "drawer": ["handle", "directions", "snap-points", "modality", "controlled", "without-motion"],
+  "input-otp": ["controlled", "invalid", "disabled", "without-separator", "paste"],
+  "progress": ["labelled", "indeterminate", "complete", "range", "composed", "caller-progress"],
+  "dialog": ["editing", "controlled", "without-close", "footer-close", "long-content", "modality"],
+  "alert-dialog": ["sizes", "icon", "controlled", "pending"],
+  "popover": ["columns", "sides", "alignments", "logical-sides", "form", "controlled", "modal"],
+  "tooltip": ["sides", "alignments", "logical-sides", "delay", "disabled", "controlled"],
+  "hover-card": ["action", "sides", "alignments", "logical-sides", "delay", "controlled"],
+  "sheet": ["edges", "footer-close", "long-list", "controlled", "modality"],
+  "drawer": ["handle", "directions", "snap-points", "modality", "controlled"],
   "dropdown-menu": [
     "items",
     "selection",
@@ -86,20 +76,9 @@
     "sides",
     "alignments",
     "logical-sides",
-    "modality",
-    "without-motion"
+    "modality"
   ],
-  "context-menu": [
-    "sides",
-    "alignments",
-    "logical-sides",
-    "row-menu",
-    "selection",
-    "submenus",
-    "items",
-    "controlled",
-    "without-motion"
-  ],
+  "context-menu": ["sides", "alignments", "logical-sides", "row-menu", "selection", "submenus", "items", "controlled"],
   "menubar": [
     "traversal",
     "orientation",
@@ -112,8 +91,7 @@
     "sides",
     "alignments",
     "logical-sides",
-    "modality",
-    "without-motion"
+    "modality"
   ],
   "combobox": [
     "groups",
@@ -128,8 +106,7 @@
     "alignments",
     "logical-sides",
     "modality",
-    "custom-trigger",
-    "without-motion"
+    "custom-trigger"
   ],
   "command": [
     "dialog",
@@ -141,10 +118,9 @@
     "navigation",
     "disabled",
     "mounted",
-    "custom-input",
-    "without-motion"
+    "custom-input"
   ],
-  "toast": ["types", "actions", "priority", "progress", "timers", "composition", "swipe", "without-motion"],
+  "toast": ["types", "actions", "priority", "progress", "timers", "composition", "swipe"],
   "code-block": [
     "line-numbers",
     "diff",
@@ -157,8 +133,7 @@
     "sizes",
     "controlled-fold",
     "controlled-tabs",
-    "updating-text",
-    "without-motion"
+    "updating-text"
   ],
   "accordion": [
     "controlled",
@@ -168,8 +143,7 @@
     "searchable",
     "changing-content",
     "custom-render",
-    "orientation",
-    "without-motion"
+    "orientation"
   ],
   "collapsible": [
     "controlled",
@@ -178,8 +152,7 @@
     "persistent",
     "searchable",
     "changing-content",
-    "custom-render",
-    "without-motion"
+    "custom-render"
   ],
   "table": [
     "footer-totals",
@@ -199,8 +172,7 @@
     "content",
     "api",
     "alignment",
-    "custom-controls",
-    "without-motion"
+    "custom-controls"
   ],
   "scroll-area": [
     "vertical",
@@ -225,8 +197,7 @@
     "disabled-dates",
     "grid-layout",
     "custom-day",
-    "browse-only",
-    "without-motion"
+    "browse-only"
   ],
   "navigation-menu": [
     "grouped-links",
@@ -239,8 +210,7 @@
     "disabled-triggers",
     "link-behavior",
     "hover-delay",
-    "rtl",
-    "without-motion"
+    "rtl"
   ],
   "resizable": [
     "horizontal",
@@ -268,8 +238,7 @@
     "loading-navigation",
     "caller-updates",
     "changing-labels",
-    "custom-parts",
-    "without-motion"
+    "custom-parts"
   ],
   "data-table": [
     "application-data",
@@ -279,8 +248,7 @@
     "empty-results",
     "row-selection",
     "updating-rows",
-    "native-container",
-    "without-motion"
+    "native-container"
   ],
   "date-picker": [
     "initial-values",
@@ -293,8 +261,7 @@
     "time",
     "controlled-month-and-open",
     "caller-errors",
-    "custom-parts",
-    "without-motion"
+    "custom-parts"
   ],
   "attachment": [
     "upload-state",
@@ -303,8 +270,7 @@
     "trigger-and-actions",
     "scrollable-groups",
     "caller-owned-file-selection",
-    "custom-parts",
-    "without-motion"
+    "custom-parts"
   ],
   "bubble": [
     "variants",
@@ -313,7 +279,6 @@
     "links-and-buttons",
     "reactions",
     "updating-text",
-    "custom-parts",
-    "without-motion"
+    "custom-parts"
   ]
 }

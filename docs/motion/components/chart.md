@@ -5,7 +5,7 @@ is `ChartContainer`, `ChartStyle`, `ChartTooltip`, `ChartTooltipContent`, `Chart
 `ChartLegendContent`; configuration labels/icons and caller-supplied Recharts children retain their meaning
 and identity.
 
-Recharts remains the data-geometry writer. Cadence supplies one data clock, the effective mode ceiling and
+Recharts remains the data-geometry writer. Cadence supplies one data clock and
 unknown-work settlement to Recharts' own animation controller; it does not add a second series writer,
 per-point observer, SVG clone or container-size tween.
 
@@ -48,14 +48,14 @@ type, data model or public engine selector.
 | Changed text    | Not applicable as an animated change. Tooltip labels follow pointer/keyboard scrubbing and caller formatters; legend labels are config/data-derived. Animated per-entry observers are explicitly excluded, and Chinese names, dates, prefixes, arrays and identifiers stay literal. | not-applicable: `@label`                                 |
 | Changed numbers | Not applicable: the only numeric annotation surface is the pointer/focus-driven tooltip value, which must always show the current payload immediately; caller formatters own grouping and precision, and arrays or numeric-looking identifiers are never reparsed as counters.      | not-applicable: `@value`                                 |
 
-## Choreography and modes
+## Choreography
 
-| Trigger and owner                             | Full                                                                                                  | Reduced                          | None                             | Binding → preset → recipe                                                |
-| --------------------------------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------- | -------------------------------- | ------------------------------------------------------------------------ |
-| Data changes; actual Recharts series          | Recharts interpolates the committed data through its animation controller under Cadence's data clock. | Final data geometry immediately. | Final data geometry immediately. | `chart.series.update` → `engine.native` → `native/recharts`              |
-| Independent later insertion; chart surface    | Surface opacity only, without duplicating same-cause series entry.                                    | Short opacity.                   | Visible immediately.             | `chart.surface.enter` → `presence.surface` → `enter.pop/opacity`         |
-| Tooltip/legend visibility change; owned paint | Short local opacity; tooltip position follows pointer/focus immediately.                              | Short opacity.                   | Immediate visibility.            | `chart.annotation.enter` → `presence.inline` → `data.transition/opacity` |
-| Pointer/focus scrub or responsive layout      | Native position, current value and chart dimensions update directly.                                  | Same direct operation.           | Same direct operation.           | `chart.interaction.direct` → `engine.native` → `native/recharts`         |
+| Trigger and owner                             | Action                                                                                                | Binding → preset → recipe                                                |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Data changes; actual Recharts series          | Recharts interpolates the committed data through its animation controller under Cadence's data clock. | `chart.series.update` → `engine.native` → `native/recharts`              |
+| Independent later insertion; chart surface    | Surface opacity only, without duplicating same-cause series entry.                                    | `chart.surface.enter` → `presence.surface` → `enter.pop/opacity`         |
+| Tooltip/legend visibility change; owned paint | Short local opacity; tooltip position follows pointer/focus immediately.                              | `chart.annotation.enter` → `presence.inline` → `data.transition/opacity` |
+| Pointer/focus scrub or responsive layout      | Native position, current value and chart dimensions update directly.                                  | `chart.interaction.direct` → `engine.native` → `native/recharts`         |
 
 Annotation exit is not claimed: Recharts removes tooltip and legend content when it becomes inactive or
 empty. Without a surviving owner that can retain a non-selectable, non-accessible visual, removal is
@@ -68,8 +68,8 @@ immediate and no exit recipe is installed.
   current display order, or mount a second geometry animation. Initial data is final on first paint; a
   newly inserted chart surface consumes the same-cause series entrance, while a later data revision still
   belongs to the series owner.
-- The controller's mode adapter cancels active engine interpolation on live reduced/none or a zero recipe
-  clock and commits terminal values before paint. A return to full does not replay settled data; unmount
+- The controller's adapter cancels active engine interpolation on a zero recipe
+  clock and commits terminal values before paint. A restored clock does not replay settled data; unmount
   releases the controller, its transaction registration and annotation writers.
 - Tooltip pointer/focus changes show the latest payload immediately, even if the same value occurs at
   another data point. Because no discrete, unambiguous annotation revision survives the direct scrub owner,
@@ -86,7 +86,7 @@ immediate and no exit recipe is installed.
 Recharts owns Bar, Line, Area, Pie, Scatter, Radar, RadialBar and Funnel interpolation through the existing
 supported controller path. Initial dimensions, custom interpolators and `isAnimationActive=false` opt-outs
 are preserved; per-series `animationDuration`/`animationBegin`/`animationEasing` do not bypass Cadence's
-controller clock or mode ceiling. Responsive width/height changes are immediate native layout; no
+controller clock. Responsive width/height changes are immediate native layout; no
 container-size tween, per-point observer or second transform on an SVG group. Tooltip text uses
 destination-width layout before local paint, not width springs while following a pointer.
 
@@ -114,11 +114,11 @@ their return values. A known empty/disabled series may legitimately consume zero
 ## Acceptance scenarios
 
 - Verified in unit tests: render a caller wrapper containing an otherwise supported series, and invoke the
-  engine controller without a verified work descriptor in full, reduced and none. Unknown work never starts
+  engine controller without a verified work descriptor. Unknown work never starts
   a supposedly zero-cost Cadence loop; exact final data and ordinary React invocation semantics survive.
 - Verified in unit tests: known empty/disabled series and known bounded siblings do not globally disable the
   fallback, and a retarget of the same stable series/sample does not count as a second retained copy.
-- Verified in browser: update each supported series repeatedly and change the mode mid-interpolation; the
+- Verified in browser: update each supported series repeatedly and change the clock mid-interpolation; the
   latest terminal geometry survives and custom interpolators/keys stay intact (`tests/e2e/chart.spec.ts`).
 - Verified in browser: keyboard scrub after a data revision keeps position and the current value, with no
   reel queue; the pointer follows immediately.
@@ -127,9 +127,9 @@ their return values. A known empty/disabled series may legitimately consume zero
 - Browser matrix: reorder payloads with duplicate series names, reuse a payload index for another
   datum, and resolve an obsolete controller after tooltip hide/reopen. Formatting stays unchanged and no old
   completion writes into the new payload.
-- Verified in browser: SSR and no-JS examples, later chart insertion, all modes, live downgrade and the
+- Verified in browser: SSR and no-JS examples, later chart insertion, a live scope change and the
   same-target cancellation; unmount releases only unit-verified engine work.
 - Browser matrix: exceed the aggregate mark/sample bound with a dense path whose dots are hidden,
   then return to a small dataset; verify exact final data without queues. Exercise a same-payload data
   update versus pointer movement, formatter arrays, series opt-out and attempted duration/delay overrides;
-  the controller/mode ceiling remains authoritative.
+  the controller's clock remains authoritative.

@@ -25,11 +25,11 @@ no appearance, geometry, colour or affix animation owner.
 | Changed text    | Affixes/format-only revisions remain immediate native text, with no second paint writer. | inherited: `@number`                   |
 | Changed numbers | Explicit numeric value, bounded changed-place reels.                                     | default: `animated-number.number.roll` |
 
-## Choreography and modes
+## Choreography
 
-| Trigger / owner                           | full                                                                                                    | reduced                                 | none                                    | Binding → preset → recipe/form                                      |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------- | --------------------------------------- | ------------------------------------------------------------------- |
-| Independently committed quantity / number | Whole-value trend by default, only changed places roll; explicit up/down/shortest; safe exact fallback. | Exact current native value immediately. | Exact current native value immediately. | `animated-number.number.roll` → `number.roll` → `number.roll/reels` |
+| Trigger / owner                           | Action                                                                                                  | Binding → preset → recipe/form                                      |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Independently committed quantity / number | Whole-value trend by default, only changed places roll; explicit up/down/shortest; safe exact fallback. | `animated-number.number.roll` → `number.roll` → `number.roll/reels` |
 
 No numeric inference from strings. Omitted formatting props retain String(original); explicit locales
 or format selects native Intl. Semantic output changes once per accepted commit, never each frame.
@@ -42,7 +42,7 @@ affix ownership is an explicit subset of the shared optional safe text-replaceme
 Only current departing/target cells are available. Compatible reversal reuses last painted subpixel
 offsets, drops opposing velocity, clamps monotonic travel to one cell and uses reviewed physics.
 Unsafe third digits or changed boxes settle latest immediately. Equal output preserves a legal flight;
-positive clock changes rebase without a jump. Reduced/none/zero and hidden/unmount/native selection,
+positive clock changes rebase without a jump. A zero clock and hidden/unmount/native selection,
 find/copy or editing cancel the actual writer. Native input or a differing editor buffer yields text
 ownership until editing ends; clean controlled display updates retain their existing semantics.
 Restoration never replays. Keyed entities start fresh.
@@ -68,6 +68,6 @@ unproven. Never add a second width owner or claim synchronization from equal tok
 
 Actual public source and payload copies: SSR/noJS/hydration, raw and Intl, original BigInt, 9↔10,
 99↔100, negative/cross-zero/-0, equal/format-only, all directions, real interrupted continuity,
-zero/live downgrade, native selection/copy/find/IME/undo/ref/events/focus, hidden/unmount and fallback
+a zero clock, native selection/copy/find/IME/undo/ref/events/focus, hidden/unmount and fallback
 mapping. Internal finite compositions prove mixed/aggregate bounds and geometry/readout fallback.
 Measure dedicated installed addition, provider cost and full production routes separately, and report a missing measurement as missing.

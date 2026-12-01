@@ -163,48 +163,11 @@ function PendingConfirmation() {
     </div>
   );
 }
-
-function AlertMotionScopes() {
-  return (
-    <div className="flex flex-wrap gap-3">
-      <AlertDialog>
-        <AlertDialogTrigger render={<Button variant="outline" />}>Open without motion</AlertDialogTrigger>
-        <AlertDialogContent data-testid="initial-none">
-          <AlertDialogHeader>
-            <AlertDialogTitle>Immediate confirmation</AlertDialogTitle>
-            <AlertDialogDescription>No transition runs on this panel or its overlay.</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Keep project</AlertDialogCancel>
-            <AlertDialogAction>Request deletion</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-      <AlertDialog>
-        <AlertDialogTrigger render={<Button variant="outline" />}>Open nested full</AlertDialogTrigger>
-        <AlertDialogContent data-testid="nested-full">
-          <AlertDialogHeader>
-            <AlertDialogTitle>Nested full confirmation</AlertDialogTitle>
-            <AlertDialogDescription>
-              The OS preference can still reduce this explicit full scope.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Keep project</AlertDialogCancel>
-            <AlertDialogAction>Request deletion</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </div>
-  );
-}
-
 export function AlertDialogPreview({ example }: { example?: string }) {
   if (example === "sizes") return <ConfirmationSizes />;
   if (example === "icon") return <IconConfirmation />;
   if (example === "controlled") return <ControlledConfirmation />;
   if (example === "pending") return <PendingConfirmation />;
-  if (example === "without-motion") return <AlertMotionScopes />;
   return (
     <PreviewRow>
       <Confirmation withIcon />

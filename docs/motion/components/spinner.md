@@ -1,6 +1,6 @@
 # Spinner motion contract
 
-Spinner communicates indeterminate activity through rotation in full mode and a visible, named static symbol in reduced and none. Inherit the [shared contract](../README.md) and [preset catalogue](../presets.md); bindings are internal design names.
+Spinner communicates indeterminate activity through continuous rotation; a visible, named symbol carries the same status wherever that rotation is paused. Inherit the [shared contract](../README.md) and [preset catalogue](../presets.md); bindings are internal design names.
 
 ## Contract references
 
@@ -27,7 +27,7 @@ Spinner communicates indeterminate activity through rotation in full mode and a 
 | Changed text    | not applicable to the SVG; aria-label updates are semantic and immediate; visible status copy is composed.                         | not-applicable: `@root`                            |
 | Changed numbers | not applicable: Spinner has no determinate value; a displayed progress quantity is a separate composition.                         | not-applicable: `@root`                            |
 
-## Choreography and modes
+## Choreography
 
 The presence.exit bindings below select the exit.fade recipe, not a popup ending phase.
 
@@ -36,17 +36,17 @@ inline preset's `data.transition/opacity`, because the installed declaration per
 recipe and the same `data.transition` recipe carries the rotation's continuous form here. The
 preset's optional scale envelope is not used: this glyph fades in place.
 
-| Trigger / owner                                                     | full                                                                           | reduced                                   | none                       | Binding → preset → recipe/form                                                                                                             |
-| ------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ----------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Independent insertion/removal / spinner or retained icon-slot owner | Opacity entrance/exit without delaying status availability.                    | Short opacity with a static glyph.        | Immediate.                 | `spinner.root.enter` → `presence.surface` → `enter.pop/opacity`; `spinner.root.exit` → `presence.exit` → `exit.fade/opacity`               |
-| Visible indeterminate activity / SVG transform                      | Continuous rotation.                                                           | Static glyph, no rotation.                | Static glyph, no rotation. | `spinner.glyph.busy` → `status.loop` → `data.transition/continuous`                                                                        |
-| Authored colour/size changes / SVG or parent slot                   | Scoped stroke colour; bounded owned size change if not controlled by a parent. | Colour may transition; size is immediate. | Immediate.                 | `spinner.glyph.colour` → `state.color` → `state.color/foreground`; `spinner.root.resize` → `geometry.compact` → `geometry.resize/measured` |
+| Trigger / owner                                                     | Action                                                                         | Binding → preset → recipe/form                                                                                                             |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Independent insertion/removal / spinner or retained icon-slot owner | Opacity entrance/exit without delaying status availability.                    | `spinner.root.enter` → `presence.surface` → `enter.pop/opacity`; `spinner.root.exit` → `presence.exit` → `exit.fade/opacity`               |
+| Visible indeterminate activity / SVG transform                      | Continuous rotation.                                                           | `spinner.glyph.busy` → `status.loop` → `data.transition/continuous`                                                                        |
+| Authored colour/size changes / SVG or parent slot                   | Scoped stroke colour; bounded owned size change if not controlled by a parent. | `spinner.glyph.colour` → `state.color` → `state.color/foreground`; `spinner.root.resize` → `geometry.compact` → `geometry.resize/measured` |
 
 ## Interruption and lifecycle
 
-Rotation does not encode completion and never chooses a success icon. Caller removal stops rotation before a retained fade; reinsertion uses the latest loading state with no artificial wait. Hidden/offscreen rotation is paused. Live reduced stops rotation and settles any owned size change immediately, while permitted presence opacity and eligible foreground colour reconcile under their reduced contracts. None also cancels those one-shot paint clocks and reaches the current static target immediately. A zero recipe clock settles one-shot work only and does not replace the separate continuous theme clock policy. Unmount releases all animation references, and the status name remains meaningful in every mode.
+Rotation does not encode completion and never chooses a success icon. Caller removal stops rotation before a retained fade; reinsertion uses the latest loading state with no artificial wait. Hidden/offscreen rotation is paused. A zero recipe clock settles one-shot work only and does not replace the separate continuous theme clock policy. Presence opacity and eligible foreground colour commit immediately when their target cannot be proved. Unmount releases all animation references, and the status name remains meaningful without rotation.
 
-The SVG's rotation writer never owns entry/exit opacity or slot positioning. Hidden/full-mode activity resumes only if it is still current and visible, using a fresh theme clock; reduced/none exposes the static rest orientation immediately. Returning to full may restart that continuous activity without replaying presence or historical updates; stale presence completion cannot restart a removed spinner. Parent closure cancels local presence and removes obsolete status semantics from any retained decorative visual.
+The SVG's rotation writer never owns entry/exit opacity or slot positioning. Hidden/offscreen activity resumes only if it is still current and visible, using a fresh theme clock; an action that cannot prove a visible target shows the static rest orientation immediately. Restoring visibility may restart that continuous activity without replaying presence or historical updates; stale presence completion cannot restart a removed spinner. Parent closure cancels local presence and removes obsolete status semantics from any retained decorative visual.
 
 ## Geometry and performance
 
@@ -58,8 +58,8 @@ Implemented: the glyph reads its own resolved `width`/`height` once per committe
 
 ## Acceptance scenarios
 
-Executed in `tests/components/spinner.test.tsx` for full, reduced and none: a later insertion opacity entrance, a retained removal that releases rotation first, an explicit icon-size revision on the same live SVG, a caller foreground-colour revision, removal stopping the loop, one unchanged `data-motion`/status name across the sequence, disposal on unmount, and the Surface colour/Changed text/Changed numbers native boundaries on the real part.
+Executed in `tests/components/spinner.test.tsx`: a later insertion opacity entrance, a retained removal that releases rotation first, an explicit icon-size revision on the same live SVG, a caller foreground-colour revision, removal stopping the loop, one unchanged `data-slot`/status name across the sequence, disposal on unmount, and the Surface colour/Changed text/Changed numbers native boundaries on the real part.
 
 Also executed: unequal native `width`/`height` attributes and a caller `size-*` class keep the SVG's own box and aspect policy; neither rotation nor cleanup squares or rescales it.
 
-Remaining browser-owned scenarios (the 3 modes × 2 OS preferences matrix and theme-clock downgrade) live in `tests/e2e/b2.spec.ts` and `tests/e2e/css-runtime.spec.ts`; they run against a production build and were not re-run in this session. Their assertions are updated to the migrated semantics: full rotates, reduced and none are static, and a live downgrade drops the animation family rather than pinning `animate-none`.
+Remaining browser-owned scenarios (the environment matrix) live in `tests/e2e/b2.spec.ts` and `tests/e2e/css-runtime.spec.ts`; they run against a production build and were not re-run in this session. Their assertions are updated to the migrated semantics: the glyph rotates while it is visible, and no OS preference is consulted to stop it.

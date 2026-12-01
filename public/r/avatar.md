@@ -112,27 +112,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -218,13 +197,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -233,7 +212,7 @@ relative paths so the shared imports resolve. Preserve the component's `"use cli
 directive: `@base-ui/react/avatar` manages image loading, errors and fallback visibility
 after hydration. Avatar installs the shared motion, provider, geometry, text and number
 registry items; its own motion is a presence fade, a measured size change, changed-run
-text and a scoped palette, all subject to the provider's full/reduced/none mode.
+text and a scoped palette, all at the authored timing.
 
 `AvatarBadge`, `AvatarGroup` and `AvatarGroupCount` are exports from the same Avatar
 file. Use them directly from the Usage import path; no separate Badge or group
@@ -484,14 +463,14 @@ and only a changed source on a retained image layer fades the current paint.
 | -------------------------------- | ----------------------------- | --------------------------------------------------------------------- |
 | Insertion, removal and image paint | `data.transition/one-shot`  | One opacity channel per retained avatar, badge, group or count tile.  |
 | Retained removal                 | `exit.fade/one-shot`          | Removes the retained host after the fade; no outgoing child copy.     |
-| Explicit size or membership      | `geometry.resize/measured`    | Measures the committed native box; reduced/none commit it immediately. |
+| Explicit size or membership      | `geometry.resize/measured`    | Measures the committed native box; unmeasurable targets commit.       |
 | Changed display text             | `text.change/changed-runs`    | Changed-run opacity only, with no travel, scale or stagger.           |
 | Direct count quantity            | `number.roll/reels`           | A plain numeric count only; `+3` strings remain text.                 |
 | Scoped palette                   | `state.color/css-transition`  | One surface/foreground owner per painted fallback, badge or count.    |
 
-Under `none`, every transition, delay and loop is disabled and the final size, text,
-quantity and palette commit immediately. `prefers-reduced-motion` keeps the short
-opacity and colour feedback while removing the measured size and any travel.
+At zero duration, every transition, delay and loop stops and the final size, text,
+quantity and palette commit immediately. A measured box or palette that cannot be
+proved commits its semantic target the same way, without a quieter variant.
 
 ## Accessibility
 

@@ -40,12 +40,12 @@ Complete the base theme setup linked above and ensure Tailwind scans the
 copied files. Include the Cadence easing, motion-scale and spring tokens the
 popup and measured-size owners read. There is no additional item-specific CSS
 or external asset. The panel and its backdrop are written by the shared modal
-presence controller: full fades and scales the panel in, reduced keeps opacity
-only, and none settles both on the first frame. The panel measures its own
+presence controller: the panel fades and scales in, the backdrop fades, both at
+the authored timing. The panel measures its own
 message height, so a longer explanation is a real revision. Each portalled
-surface resolves its own provider clock. Standalone components follow the
-system motion preference; an optional `CadenceProvider` controls a subtree,
-and nested full still respects system reduced motion. The included Button
+surface resolves its own provider clock. Standalone components use the
+document clock; an optional `CadenceProvider` scopes a subtree's tokens. The
+included Button
 retains its own press-feedback contract.
 
 Usage, Confirmation sizes and With an icon import `Trash2Icon`; the top
@@ -56,15 +56,14 @@ npm install lucide-react
 ```
 
 An icon is optional for the component. Controlled, A confirmation that is
-still working and Explicit motion scopes need no additional package or
-registry item. Button and `CadenceProvider` are already included above.
+still working and the top specimen need no additional package or
+registry item. Button is already included above.
 The site's preview shell is not consumer setup.
 
-In Next.js App Router, Usage, Confirmation sizes, With an icon, Controlled,
-the pending example and the top specimen need a caller client module for
-their `useState` and event handlers. Explicit motion scopes contains only
-serializable JSX and element-valued `render` props, so it can be composed in
-a synchronous Server Component. Caller refs, event handlers, function-valued
+In Next.js App Router, Usage, Confirmation sizes, With an icon, Controlled and
+the pending example need a caller client module for their `useState` and event
+handlers. The top specimen contains only serializable JSX and element-valued
+`render` props, so it can be composed in a synchronous Server Component. Caller refs, event handlers, function-valued
 `render`, `className(state)` or `style(state)` also need a caller client
 boundary. Synchronous `useId` alone does not require one. Preserve the
 installed sources' client directives.
@@ -455,69 +454,6 @@ export function PendingConfirmation() {
 }
 ```
 
-## Explicit motion scopes
-
-These fixed overrides demonstrate none from portal insertion and explicit full nested within none. The OS reduced preference still wins over full. Request deletion deliberately leaves these uncontrolled panels open, matching AlertDialogAction; use Cancel or Escape to dismiss. Ordinary examples inherit the site header.
-
-<ComponentExample name="without-motion" />
-
-```tsx
-"use client";
-
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/cadence/alert-dialog";
-import { Button } from "@/components/cadence/button";
-import { CadenceProvider } from "@/components/cadence/lib/provider";
-
-export function AlertMotionScopes() {
-  return (
-    <CadenceProvider mode="none">
-      <div className="flex flex-wrap gap-3">
-        <AlertDialog>
-          <AlertDialogTrigger render={<Button variant="outline" />}>Open without motion</AlertDialogTrigger>
-          <AlertDialogContent data-testid="initial-none">
-            <AlertDialogHeader>
-              <AlertDialogTitle>Immediate confirmation</AlertDialogTitle>
-              <AlertDialogDescription>No transition runs on this panel or its overlay.</AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Keep project</AlertDialogCancel>
-              <AlertDialogAction>Request deletion</AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-        <CadenceProvider mode="full">
-          <AlertDialog>
-            <AlertDialogTrigger render={<Button variant="outline" />}>Open nested full</AlertDialogTrigger>
-            <AlertDialogContent data-testid="nested-full">
-              <AlertDialogHeader>
-                <AlertDialogTitle>Nested full confirmation</AlertDialogTitle>
-                <AlertDialogDescription>
-                  The OS preference can still reduce this explicit full scope.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Keep project</AlertDialogCancel>
-                <AlertDialogAction>Request deletion</AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
-  );
-}
-```
-
 ## When to use
 
 - A destructive or irreversible action — deleting a project, revoking a key, overwriting a draft — that the
@@ -555,7 +491,7 @@ Button: clicking it invokes the caller’s handler and leaves the popup open. Us
 
 Authored intensity is **medium**: Alert Dialog owns its panel presence, measured message height, scoped paint and the title/description display; the composed action and cancel buttons keep Button's own press, paint, label and box owners, and Base UI keeps mounting, modality, focus and dismissal.
 
-Each portal surface resolves its own mode and token clock. A nested full scope restores timing inside none (subject to the system preference). Base parts accept `className(state)` and `style(state)`; caller values merge last. Live reduced drops the panel's scale envelope and keeps a short opacity; none settles every target on the first frame and cancels the running writer.
+Each portal surface resolves its own token clock; a nested provider inherits whatever its CSS does not override. Base parts accept `className(state)` and `style(state)`; caller values merge last. A zero duration settles every target on the first frame and retires the active writer.
 
 | Phase | Properties | Token | Interruptible |
 | --- | --- | --- | --- |

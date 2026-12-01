@@ -44,7 +44,7 @@ installs the Cadence motion runtime and provider: one surface envelope and one s
 row/footer colour owner. The text module is reached only by `nativeTextContext`, which
 keeps the entrance native inside an editable or form context; Table declares no text
 recipe and animates no cell text. Cell content, rich children, editors and caller paint
-keep their own owners, and all three motion modes keep the native table hierarchy.
+keep their own owners, and the native table hierarchy stays intact.
 
 Usage, Footer totals, Density and alignment, Horizontal overflow, and Empty
 results pass serializable props and children and can be composed in a Server
@@ -482,15 +482,13 @@ head, cell and caption keep their authored static colours so a large table gains
 no per-cell clock. A caller-painted row or footer commits its colours
 immediately, and focus or an invalid state inside that region settles its whole
 paint. Changed cell text and quantities are the caller's own native content: Table
-declares no text or number recipe, so a new value commits at once in every mode and
+declares no text or number recipe, so a new value commits at once and
 a virtualized cell carries no stale controller state.
 
 | Phase | Properties | Token | Interruptible |
 | --- | --- | --- | --- |
 | Independent late insertion of the table surface | container opacity; first SSR/hydration paint stays visible | `enter.pop/one-shot` | Yes, retargets the same host |
 | Row hover/expanded/selected, footer surface, footer rule | scoped background, foreground and the footer's top rule at one owner per host | `state.color/css-transition` | Yes, latest paint wins |
-| reduced | short surface opacity and eligible colour, no travel | Same recipes | Live cancellation |
-| none / zero clock | immediate current semantic target; no duration, delay or loop, colour included | Same recipes, zero clock | Cancels active work |
 
 Native table layout owns every column width, row height and wrap decision: Table
 adds no measured size writer, no per-cell observer and no inferred sort. The
@@ -510,8 +508,8 @@ instead of asking the primitive to spring each cell.
   can scroll that ancestor without adding grid keyboard semantics.
 - No layout measurement or data processing runs. Render large datasets through
   application-owned pagination or virtualization; the server markup remains native HTML.
-- Reduced motion keeps only short opacity and eligible colour feedback; the
-  `none` mode commits every declared property, including colour, immediately.
+- A zero duration commits every declared property, including colour, immediately;
+  the entrance and the colour owners otherwise run at the authored timing.
 
 ## Responsiveness and performance
 

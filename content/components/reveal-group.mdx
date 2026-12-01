@@ -27,7 +27,7 @@ The group installs Reveal as an explicit dependency.
 [Manual installation files](https://cadence.dev/r/reveal-group.json)
 
 Keep the dependency-first sibling tree and theme setup from the expanded instructions. A provider
-wrapper is optional; use CadenceProvider for explicit mode/timeScale. No ordinary component gains
+wrapper is optional; use CadenceProvider to scope the shared token clock. No ordinary component gains
 viewport reveal simply because these files are installed.
 
 ## Usage
@@ -47,7 +47,7 @@ export function Chapters() {
 ```
 
 Initial server content, first-screen hydration and no-JS content are visible. Only successfully
-registered offscreen targets may be enhanced. Reduced/none bypass the hidden state and observer.
+registered offscreen targets may be enhanced. An unobservable target stays visible, with no hidden state or observer.
 Default behavior is once with no stagger. Children remain one native semantic tree.
 
 ## Native composition
@@ -106,10 +106,10 @@ Authored intensity is **medium**: An explicit scope coordinates registered Revea
 | Phase | Properties | Recipe / tokens | Interruptible |
 | ----- | ---------- | --------------- | ------------- |
 | Explicit offscreen entrance | opacity, transform on registered Reveal host | `reveal/viewport` / `duration.base`, `ease.out`, `distance.md` | yes |
-| Reduced / none / zero | Visible native endpoint, no observer, delay or hidden state | — | immediate |
+| Unobservable target / zero clock | Visible native endpoint, no observer, delay or hidden state | — | immediate |
 
 The group coordinates the installed Reveal dependency; it creates no second animated part.
-Full restores neither bypassed nor consumed entrances. A live restrictive edit, hidden document,
+Restoring the clock does not revive bypassed or consumed entrances. A live restrictive edit, hidden document,
 focus/hash, print or failure cancels existing native CSS handles and restores visibility. Positive
 clock edits retain their finite captured entrance. Repeat leaves immediately, without exit stagger.
 Appearance is explicit; native layout/foreground are inherited. There are no surface colour,

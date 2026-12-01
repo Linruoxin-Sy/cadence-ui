@@ -122,27 +122,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -228,13 +207,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -244,7 +223,7 @@ Copy every file in the target list, keeping `pagination/index.tsx` and
 module's complete motion/provider dependency tree even though no `Button` is
 rendered. The provider files are required imports; wrapping your application is
 optional. Pagination animates only committed range, selection, text and state
-revisions: initial content stays readable, and reduced or none settles geometry
+revisions: initial content stays readable, and geometry it cannot prove settles
 immediately. Its own motion values come from the shared presets, so no
 item-specific CSS is needed beyond the base theme and Tailwind utilities.
 
@@ -579,15 +558,15 @@ content-driven height and one active decoration follows the current page only on
 caller-committed revision animates: initial render, hydration and passive reflow stay readable and do not
 replay an entrance.
 
-| Recipe / form | Owner / properties | Full | Reduced | None |
-| --- | --- | --- | --- | --- |
-| `data.transition/one-shot` | Content entrance, and each later inserted item; opacity | One short entrance | Short opacity | Immediate |
-| `exit.fade/one-shot` | Retained leaving link; opacity | Fade, then lifecycle removal | Short opacity | Immediate removal |
-| `layout.move/one-shot` | Each surviving destination's own position | Project to the final slot | Immediate placement | Immediate placement |
-| `layout.shared/selection` | The content's single active decoration | Travel to the current page | Immediate placement | Immediate placement |
-| `geometry.resize/measured` | Content block height, one owner per revision | Clamped height continuity | Immediate height | Immediate height |
-| `text.change/changed-runs` | Plain link label, Previous/Next text, ellipsis | Changed graphemes only | Short changed opacity | Exact final text immediately |
-| `state.color/css-transition` | Link surface/foreground and the active decoration | Scoped colour feedback | Short colour feedback | Zero clock |
+| Recipe / form                | Owner / properties                                      | Action                       |
+| ---------------------------- | ------------------------------------------------------- | ---------------------------- |
+| `data.transition/one-shot`   | Content entrance, and each later inserted item; opacity | One short entrance           |
+| `exit.fade/one-shot`         | Retained leaving link; opacity                          | Fade, then lifecycle removal |
+| `layout.move/one-shot`       | Each surviving destination's own position               | Project to the final slot    |
+| `layout.shared/selection`    | The content's single active decoration                  | Travel to the current page   |
+| `geometry.resize/measured`   | Content block height, one owner per revision            | Clamped height continuity    |
+| `text.change/changed-runs`   | Plain link label, Previous/Next text, ellipsis          | Changed graphemes only       |
+| `state.color/css-transition` | Link surface/foreground and the active decoration       | Scoped colour feedback       |
 
 One committed range revision is one cause: the content measures the final link boxes once, every retained
 link projects from its own previous box, and the content alone owns the block height. Two paginations on one

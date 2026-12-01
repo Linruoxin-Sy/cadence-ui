@@ -326,30 +326,6 @@ function MenuModality() {
     </div>
   );
 }
-
-function MenuMotionScopes() {
-  return (
-    <div className="flex flex-wrap gap-3">
-      <DropdownMenu>
-        <DropdownMenuTrigger render={<Button variant="outline" />}>Open without motion</DropdownMenuTrigger>
-        <DropdownMenuContent data-testid="initial-none">
-          <DropdownMenuGroup>
-            <DropdownMenuCheckboxItem>Comments</DropdownMenuCheckboxItem>
-          </DropdownMenuGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
-      <DropdownMenu>
-        <DropdownMenuTrigger render={<Button variant="outline" />}>Open nested full</DropdownMenuTrigger>
-        <DropdownMenuContent data-testid="nested-full">
-          <DropdownMenuGroup>
-            <DropdownMenuCheckboxItem>Comments</DropdownMenuCheckboxItem>
-          </DropdownMenuGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
-  );
-}
-
 export function DropdownMenuPreview({ example }: { example?: string }) {
   if (example === "items") return <MenuCommands />;
   if (example === "selection") return <ViewMenu />;
@@ -361,6 +337,5 @@ export function DropdownMenuPreview({ example }: { example?: string }) {
   if (example === "alignments") return <MenuAlignments />;
   if (example === "logical-sides") return <LogicalMenus />;
   if (example === "modality") return <MenuModality />;
-  if (example === "without-motion") return <MenuMotionScopes />;
   return <RowActions />;
 }

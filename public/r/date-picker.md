@@ -138,27 +138,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -244,13 +223,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -263,8 +242,7 @@ with Cadence theme CSS, ensure Tailwind CSS v4 scans the copied files, and apply
 no DayPicker stylesheet: its appearance comes from the copied Tailwind classes.
 Enabling DayPicker's optional `animate` engine or replacing its parts requires
 caller-owned styles and motion. `CadenceProvider` is optional; standalone
-controls follow the system motion preference, and the provider selects a local
-mode or clock.
+controls use the document clock, and the provider scopes a subtree's tokens.
 
 For the Date input and Time examples, also copy these four additional files in
 dependency order. Their complete recursive npm dependencies are `clsx`,
@@ -333,9 +311,8 @@ and sit beside each other at the Calendar's desktop breakpoint. Preserve a
 focusable button and supplied props when customizing the trigger render, and
 retain the popup title and Calendar keyboard semantics. Button owns the press
 recipe, Popover owns its anchored open/close recipes, and Calendar owns month
-transitions. Full plays their authored transforms and fades; reduced keeps
-fades and drops transforms; none settles immediately. Date labels, selection
-and calendar geometry update immediately in every mode.
+transitions. Each plays its authored transform and fade at the authored
+timing. Date labels, selection and calendar geometry update immediately.
 
 ## Usage
 
@@ -736,28 +713,6 @@ export function CustomParts() {
 }
 ```
 
-## Without motion
-
-This named specimen explicitly overrides the header with a fixed none provider. Trigger, popup and month navigation have zero animation from their first insertion. All other specimens inherit the header's motion, speed and theme.
-
-<ComponentExample name="without-motion" />
-
-```tsx
-"use client";
-import { DatePickerDemo } from "@/components/cadence/date-picker";
-import { CadenceProvider } from "@/components/cadence/lib/provider";
-
-const calendar = { defaultMonth: new Date(2026, 10, 1), today: new Date(2026, 10, 1) };
-
-export function WithoutMotion() {
-  return (
-    <CadenceProvider mode="none">
-      <DatePickerDemo label="Static appointment" defaultValue={new Date(2026, 10, 12)} calendarProps={calendar} />
-    </CadenceProvider>
-  );
-}
-```
-
 ## When to use
 
 - Appointment dates and optional calendar selection.
@@ -805,12 +760,12 @@ press action: Button creates its independent press layer only for a known plain
 label, so this icon-and-label trigger renders its children directly with no
 `button-feedback` host and activation stays native.
 
-| Recipe / form | Cause | full | reduced | none |
-| --- | --- | --- | --- | --- |
-| `geometry.resize/measured` / trigger label, panel content, month shell | Button inline size, Popover shell, Calendar month shell | clamped measured transition | destination size | destination size |
-| `state.color/css-transition` / trigger, panel, calendar paint | Button state paint, Popover surface, Calendar navigation | eligible colour under each actual-owner gate | eligible short colour | final colours |
-| `popup.anchored/one-shot` / open | the mounted Popover panel | settled entry: the composed Calendar focuses a day inside the panel, and a focused surface is never faded or delayed | settled for the same reason | visible first frame |
-| `data.transition/month-grid` / displayed month | the retained Calendar table | token direction travel and opacity once focus has left the grid | opacity only after focus leaves the grid | immediate |
+| Recipe / form                                                          | Cause                                                    | Action                                                                                                               |
+| ---------------------------------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `geometry.resize/measured` / trigger label, panel content, month shell | Button inline size, Popover shell, Calendar month shell  | clamped measured transition                                                                                          |
+| `state.color/css-transition` / trigger, panel, calendar paint          | Button state paint, Popover surface, Calendar navigation | eligible colour under each actual-owner gate                                                                         |
+| `popup.anchored/one-shot` / open                                       | the mounted Popover panel                                | settled entry: the composed Calendar focuses a day inside the panel, and a focused surface is never faded or delayed |
+| `data.transition/month-grid` / displayed month                         | the retained Calendar table                              | token direction travel and opacity once focus has left the grid                                                      |
 
 One inherited boundary applies to both appearance rows. Calendar's `autoFocus` puts
 a real day inside the panel and inside the month table, and the anchored presence
@@ -818,12 +773,12 @@ and the month-grid paint both refuse to animate a surface that already contains
 focus, because a focused surface must be readable at the semantic target. A
 keyboard-driven month change therefore paints natively, while a mouse-driven
 change — which moves focus to the navigation button — travels and fades. Measured
-in `tests/e2e/date-picker.spec.ts` across all three modes.
+in `tests/e2e/date-picker.spec.ts`.
 
-Popover resolves its own `duration.fast` clock with timeScale and reducedDurationScale
-inside the portal. Nested full can recover under outer none; OS reduce still wins.
-Live reduced drops the approach and live none cancels its writers immediately. Calendar
-cancels its WAAPI effect on mode changes without replacing the grid or focused day.
+Popover resolves its own `duration.fast` token clock inside the portal. A nested
+provider inherits whatever its CSS does not override.
+A live clock change cancels its writers immediately. Calendar
+cancels its WAAPI effect on clock changes without replacing the grid or focused day.
 The popup's close exit stays Popover's own installed form: this block mounts no
 Button that is removed, so it declares no exit of its own.
 

@@ -14,8 +14,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/cadence/tab
  * form state). If these work in Chromium, a component built on the same Base UI
  * primitives is assumed to work too — that is the trade this lane makes.
  *
- * Nothing here asserts a transform, an intermediate frame or a mode. That is the
- * motion contract, and `pnpm test:full` still holds it.
+ * Nothing here asserts a transform, an intermediate frame or a recipe timing. That is
+ * the motion contract, and `pnpm registry:check` still holds it.
  */
 test("button fires a click", async () => {
   let clicks = 0;

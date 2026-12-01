@@ -92,15 +92,15 @@ hydration. Responsive measurement, keyboard/pointer tooltips and update actions
 require JavaScript. Keep the adjacent text/table usable without it.
 
 The provider files are required imports; wrapping is optional. Standalone
-charts respect the system preference. Full animates SVG data geometry through
-`data.transition`; reduced and none settle it immediately with no chart fade.
-Static SVG coordinate transforms remain. Provider `timeScale` controls the
+charts use the document clock. SVG data geometry animates through
+`data.transition` at the authored timing, with no chart fade.
+Static SVG coordinate transforms remain. The scoped tokens set the
 clock; series `animationDuration`, `animationBegin` and `animationEasing`
 cannot bypass it, while `isAnimationActive={false}` opts a series out.
-ChartTooltip placement is immediate in every mode. Cadence traverses the
+ChartTooltip placement is immediate. Cadence traverses the
 provided chart elements for its installed Recharts series; custom component
 boundaries, shapes, nested animation controllers and independent CSS/WAAPI
-must implement the same motion policy themselves. Mode changes should keep
+must implement the same motion policy themselves. A clock change should keep
 the chart, axes, legend and caller state mounted.
 
 ## Usage
@@ -598,11 +598,11 @@ export function Tooltips() {
 ## Live data and motion ownership
 
 Each Update action replaces only its own chart data. Recharts owns interpolation and the data model
-through its own animation controller; Cadence supplies the `data.transition` clock, the mode ceiling and
+through its own animation controller; Cadence supplies the `data.transition` clock and the
 unknown-work settlement. The deliberately explicit series timing below cannot override the inherited clock.
-`isAnimationActive={false}` opts a series out. Reduced and none settle geometry immediately, including a
-running transition when the header mode changes. Custom shapes, nested controllers and independent
-CSS/WAAPI must honour the same modes. Tooltip position changes stay immediate; only the tooltip/legend
+`isAnimationActive={false}` opts a series out. An action that cannot prove its target settles geometry
+immediately, including a running transition. Custom shapes, nested controllers and independent
+CSS/WAAPI must honour the same policy. Tooltip position changes stay immediate; only the tooltip/legend
 surface may take one short opacity entrance.
 
 <ComponentExample name="live-data" />
@@ -741,7 +741,7 @@ export function LiveData() {
 
 ## Later insertion
 
-A chart added after the page has painted owns one short opacity entrance on its own surface. The first render, server output and hydration stay at their final paint, and switching the motion mode while the entrance runs settles it immediately.
+A chart added after the page has painted owns one short opacity entrance on its own surface. The first render, server output and hydration stay at their final paint, and a clock change while the entrance runs settles it immediately.
 
 <ComponentExample name="later-insertion" />
 
@@ -843,17 +843,15 @@ Authored intensity is **medium**: Recharts interpolates the plotted geometry; Ca
 | Later chart surface insertion | Opacity on the chart root only | `enter.pop/one-shot` | A caller interaction settles it early |
 | Tooltip / legend appearing after the baseline | Opacity on the owned annotation root | `data.transition/one-shot` | Replacement settles and re-commits |
 | Series data update | SVG data geometry written by Recharts | Recharts animation controller | Recharts retargets from its series state |
-| Reduced | Geometry jumps to final data; annotation opacity stays short | `data.transition/one-shot` reduced | Running controller completes |
-| None | Zero duration; final data and visible annotation | zero duration | Running controller completes |
 
-The initial chart and its first tooltip/legend paint present final content without an entrance. Full
-geometry uses duration.base / ease.out, scaled by provider timeScale. Annotation opacity uses the same
-local tokens. Reduced keeps the short annotation opacity but adds no geometry fade; none is immediate.
-Static SVG coordinate transforms are retained in all modes. This is not a DOM layout animation. Mode
-changes do not remount the chart.
+The initial chart and its first tooltip/legend paint present final content without an entrance. Geometry
+uses duration.base / ease.out at the authored timing. Annotation opacity uses the same
+local tokens. An action that cannot measure its target commits the final data immediately.
+Static SVG coordinate transforms are retained. This is not a DOM layout animation. A
+clock change does not remount the chart.
 
 Local tokens supply the clock and easing. Positive clock edits preserve each series' data action,
-including when ordinary callbacks or custom paint props are created inline. Restoring full motion
+including when ordinary callbacks or custom paint props are created inline. Restoring the clock
 after immediate presentation keeps the same data still; the next data revision can animate.
 Supported completion callbacks use the latest committed function. Callback availability, render
 functions, shapes, children and refs otherwise follow the pinned Recharts API.
@@ -887,8 +885,8 @@ short labels on narrow screens; a caption and data table remain available withou
 
 Recharts is an explicit dependency, loaded only on chart pages in this site. Limit plotted data
 and series rather than animating thousands of marks. Cadence uses one rAF per active series,
-cancels on cleanup, and completes immediately in reduced/none. No render-time DOM measurement
-or wrapper entrance is added. Browser evidence covers data updates, resize and mode downgrade.
+cancels on cleanup, and completes immediately at a zero duration. No render-time DOM measurement
+or wrapper entrance is added. Browser evidence covers data updates, resize and a clock change.
 
 ## Notes for AI
 

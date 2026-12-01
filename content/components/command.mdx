@@ -38,18 +38,18 @@ Complete the linked base theme setup, including Cadence's easing tokens, and
 ensure Tailwind scans the copied files. These payloads contain no additional
 Command-specific CSS or assets. An inline command inserted after presentation
 fades in once; a first render, a presenting parent or a focused editor keeps the
-native paint. CommandDialog inherits Dialog's scale and fade in full mode,
-opacity only in reduced, and zero-duration transitions in none. Filtering,
-highlighting and list height changes remain immediate. The system
-reduced-motion preference also applies without a provider and to an explicitly
-nested full provider.
+native paint. CommandDialog inherits Dialog's scale and fade at the authored
+timing. Filtering, highlighting and list height changes remain immediate.
+The document clock applies with or without a provider; `CadenceProvider` scopes
+a subtree's tokens, and a nested provider inherits whatever its CSS does not
+override.
 
 Usage, the top palette and all eleven body examples use this dependency graph.
 Button is already included through Dialog and Input Group; `cmdk` also supplies
 the examples' `useCommandState`. No example-only package or file is needed.
 
-Keep Usage and the stateful palette, keyword, shortcut, controlled, caller-owned
-result and Without motion compositions in client modules. A custom filter is
+Keep Usage and the stateful palette, keyword, shortcut, controlled and caller-owned
+result compositions in client modules. A custom filter is
 a function prop; SearchableList also subscribes to the actual Command store
 with `useCommandState`, so A custom filter and Composing the search input need
 a client caller too. Refs, event handlers and other function props require
@@ -669,97 +669,6 @@ export function CustomInput() {
 }
 ```
 
-## Without motion
-
-The first palette is explicitly inside mode=none from its first mount. The second opts back into full within that subtree; the operating system reduced-motion preference still wins. Ordinary examples inherit the site header mode and speed. Inline filtering and highlighting remain immediate in every mode.
-
-<ComponentExample name="without-motion" />
-
-```tsx
-"use client";
-
-import { useCommandState } from "cmdk";
-import { type ComponentProps, type ReactNode, useState } from "react";
-import { Button } from "@/components/cadence/button";
-import { InputGroupInput } from "@/components/cadence/input-group";
-import { CadenceProvider } from "@/components/cadence/lib/provider";
-import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/cadence/command";
-
-function SearchableList({ children, emptyMessage = "No actions found.", ...inputProps }: Omit<ComponentProps<typeof CommandInput>, "children" | "asChild"> & { children: ReactNode; emptyMessage?: string }) {
-  const empty = useCommandState((state) => state.search.length > 0 && state.filtered.count === 0);
-  return (
-    <>
-      <CommandInput {...inputProps} asChild>
-        <InputGroupInput aria-expanded={!empty} />
-      </CommandInput>
-      {empty && <CommandEmpty><span role="status">{emptyMessage}</span></CommandEmpty>}
-      <CommandList hidden={empty}>{children}</CommandList>
-    </>
-  );
-}
-
-function Palette({
-  label = "Open command palette",
-  showCloseButton = false,
-}: {
-  label?: string;
-  showCloseButton?: boolean;
-}) {
-  const [open, setOpen] = useState(false);
-  const [executed, setExecuted] = useState("No action yet");
-  return (
-    <div className="flex w-full max-w-sm flex-col gap-3">
-      <Button variant="outline" onClick={() => setOpen(true)}>
-        {label}
-      </Button>
-      <p role="status" className="text-sm text-muted-foreground">
-        {executed}
-      </p>
-      <CommandDialog
-        open={open}
-        onOpenChange={setOpen}
-        title="Workspace commands"
-        description="Find an action, then press Enter to run it."
-        showCloseButton={showCloseButton}
-      >
-        <Command label="Workspace actions">
-          <SearchableList placeholder="Search workspace...">
-
-            <CommandGroup heading="Workspace">
-              {["projects", "search", "settings"].map((value) => (
-                <CommandItem
-                  key={value}
-                  value={value}
-                  onSelect={(action) => {
-                    setExecuted(`Executed: ${action}`);
-                    setOpen(false);
-                  }}
-                >
-                  {value}
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          </SearchableList>
-        </Command>
-      </CommandDialog>
-    </div>
-  );
-}
-
-export function WithoutMotion() {
-  return (
-    <CadenceProvider mode="none">
-      <div className="flex w-full flex-wrap gap-4">
-        <Palette label="Open instant palette" />
-        <CadenceProvider mode="full">
-          <Palette label="Open nested full palette" />
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
-  );
-}
-```
-
 ## When to use
 
 - Search application actions without navigating a menu hierarchy.
@@ -802,19 +711,17 @@ Authored intensity is **medium**: The palette owns one root insertion and its ow
 | item / surface paint | scoped background, border, shadow and foreground feedback on the declaring region | `state.color/css-transition` · `duration.fast` | yes, settled immediately on focus or an unreadable palette |
 | changed label | changed runs replace in place, no stagger; digits and the query stay identities | `text.change/changed-runs` · enter `duration.fast`, exit `duration.instant` | retained identity survives |
 | filter / highlight / result height | instant replacement, native scrolling and native list height | cmdk/native engine | n/a |
-| reduced | opacity only; colour keeps the short clock; no spatial envelope | mode durations | yes |
-| none | every target settles immediately and the writer is cancelled | zero duration | n/a |
 
 The inline command fades in once when it is inserted after presentation; its own palette surfaces keep
-cmdk's native layout. `CommandDialog` inherits Dialog's recipes and mode branches and the composed Input
+cmdk's native layout. `CommandDialog` inherits Dialog's recipes and the composed Input
 Group frame keeps its own insertion and paint, so Command adds no transition of its own to either. Fixed
 centering translation is layout, not motion.
 
-Each portal resolves token durations from its local provider, including `full` nested inside
-`none` (the OS reduced-motion preference still wins). Full → reduced cancels running panel
-geometry and keeps the opacity transition; `none` cancels opacity too and is visible on the
-first mounted frame. Ordinary specimens inherit the site header; the named Without motion example
-uses explicit fixed local providers. The Dialog surface retains Base UI callback/render/ref semantics. Command parts use
+Each portal resolves token durations from its local provider, and a nested provider
+inherits whatever its CSS does not override. A reversal cancels running panel geometry
+and keeps the opacity transition; an action that cannot prove its target settles every
+property on the first mounted frame. Ordinary specimens use the document clock.
+The Dialog surface retains Base UI callback/render/ref semantics. Command parts use
 cmdk’s native string class and object style props; cmdk owns filtering and keyboard selection.
 
 ## Keyboard interactions

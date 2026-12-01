@@ -796,8 +796,8 @@ function CodeBlockCopyButton({
   }, [copiedText]);
 
   const morph = cm.parameters(bindMotionParameters(stateIndicator, "state.morph/indicator"));
-  // The scale is decoration: only a full clock may pose it. Under reduced motion
-  // and `none` the glyphs cross-fade at their natural size.
+  // The scale is decoration: the arriving glyph settles from its measured pose
+  // while the outgoing glyph fades.
   const pose = morph.kind === "indicator" ? morph.scale : 1;
 
   return (

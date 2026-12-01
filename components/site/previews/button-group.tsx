@@ -93,8 +93,8 @@ export function GroupRules() {
           Motion
         </a>
         <ButtonGroupSeparator orientation="horizontal" />
-        <a className={buttonVariants({ size: "sm" })} href="/docs/motion">
-          Modes
+        <a className={buttonVariants({ size: "sm" })} href="/docs/accessibility">
+          Accessibility
         </a>
       </ButtonGroup>
     </div>

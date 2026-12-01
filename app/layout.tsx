@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     template: "%s · Cadence UI",
   },
   description:
-    "Open source React components with motion built in. Base UI, Tailwind CSS v4, and Motion. Every component ships a motion contract and a reduced-motion branch.",
+    "Open source React components with motion built in. Base UI, Tailwind CSS v4, and Motion. Every component ships a motion contract.",
   openGraph: {
     title: "Cadence UI",
     description: "Animation-first React components for shadcn.",

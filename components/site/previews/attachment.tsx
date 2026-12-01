@@ -367,11 +367,6 @@ function CustomParts() {
     </div>
   );
 }
-
-function WithoutMotion() {
-  return <FileTile state="uploading" name="quiet-report.pdf" description="Uploading · 64%" aria-busy="true" />;
-}
-
 export function AttachmentPreview({ example }: { example?: string }) {
   let content = <ReadyFile />;
   switch (example) {
@@ -395,9 +390,6 @@ export function AttachmentPreview({ example }: { example?: string }) {
       break;
     case "custom-parts":
       content = <CustomParts />;
-      break;
-    case "without-motion":
-      content = <WithoutMotion />;
       break;
   }
   return (

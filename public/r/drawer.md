@@ -117,27 +117,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -223,13 +202,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -243,13 +222,11 @@ application in `CadenceProvider` is optional.
 Complete the base theme setup linked above, including Cadence's easing tokens,
 and ensure Tailwind scans the copied files. There is no additional
 Drawer-specific CSS or asset in these payloads. Each portalled popup, backdrop
-and owned display resolves its own motion clock, including provider `timeScale`:
-full plays the popup edge flight, the backdrop opacity, the measured content
-height, the changed title/description runs and the scoped paint; reduced keeps
-short opacity and colour feedback only; and none settles every target on the
-first frame. Direct finger tracking remains in all three modes. Without a
-wrapper, Drawer follows the system motion preference; a nested full scope still
-respects the system reduced-motion preference.
+and owned display resolves its own motion clock: the popup edge flight, the
+backdrop opacity, the measured content height, the changed title/description
+runs and the scoped paint all run at their authored timing. Direct finger
+tracking remains available. Without a wrapper, Drawer uses the document clock;
+a nested provider scopes its own tokens.
 
 Usage, the top Move conversation specimen and every body example additionally
 use [Button](/components/button). Controlled draft also needs
@@ -270,14 +247,13 @@ Input adds none beyond Drawer's complete dependency command:
 npm install class-variance-authority
 ```
 
-Explicit motion scopes uses the included provider. The site's preview shell
-is not consumer setup.
+The site's preview shell is not consumer setup.
 
 In Next.js App Router, Usage, the top Move conversation specimen, Snap points
 and Controlled draft need a client module for their state and event handlers.
-A visible swipe handle, Swiping from another edge, Non-modal and focus-only
-drawers, and Explicit motion scopes can be composed in a synchronous Server
-Component with their shown JSX elements and serializable props; their existing
+A visible swipe handle, Swiping from another edge, and Non-modal and focus-only
+drawers can be composed in a synchronous Server Component with their shown JSX
+elements and serializable props; their existing
 client directives may also be kept. `render={<Button />}` and synchronous
 `useId` alone do not require a caller client boundary. A ref, event handler,
 `useState`, function-valued `render`, `className(state)` or `style(state)` does
@@ -506,7 +482,7 @@ export function SnappingDrawer() {
 
 ## Non-modal and focus-only drawers
 
-Compare true, false and trap-focus. Only true renders a backdrop and locks page scrolling. false allows page focus; trap-focus keeps focus inside without scroll lock. Close controls remain available in every mode.
+Compare true, false and trap-focus. Only true renders a backdrop and locks page scrolling. false allows page focus; trap-focus keeps focus inside without scroll lock. Close controls remain available in each modality setting.
 
 <ComponentExample name="modality" />
 
@@ -614,64 +590,6 @@ export function ControlledDrawer() {
 }
 ```
 
-## Explicit motion scopes
-
-Ordinary drawers inherit the header. This example alone fixes none and nests a full override, subject to the OS preference. Direct finger tracking remains in every mode; none removes the authored enter, exit and release duration.
-
-<ComponentExample name="without-motion" />
-
-```tsx
-"use client";
-
-import { Button } from "@/components/cadence/button";
-import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from "@/components/cadence/drawer";
-import { CadenceProvider } from "@/components/cadence/lib/provider";
-
-export function DrawerMotionScopes() {
-  return (
-    <CadenceProvider mode="none">
-      <div className="flex flex-wrap gap-3">
-        <Drawer showSwipeHandle>
-          <DrawerTrigger render={<Button variant="outline" />}>Open without motion</DrawerTrigger>
-          <DrawerContent data-testid="initial-none">
-            <DrawerHeader>
-              <DrawerTitle>Immediate drawer</DrawerTitle>
-              <DrawerDescription>No authored transition.</DrawerDescription>
-            </DrawerHeader>
-            <DrawerFooter>
-              <DrawerClose render={<Button variant="outline" />}>Close</DrawerClose>
-            </DrawerFooter>
-          </DrawerContent>
-        </Drawer>
-        <CadenceProvider mode="full">
-          <Drawer showSwipeHandle>
-            <DrawerTrigger render={<Button variant="outline" />}>Open nested full</DrawerTrigger>
-            <DrawerContent data-testid="nested-full">
-              <DrawerHeader>
-                <DrawerTitle>Nested full drawer</DrawerTitle>
-                <DrawerDescription>The OS preference still wins.</DrawerDescription>
-              </DrawerHeader>
-              <DrawerFooter>
-                <DrawerClose render={<Button variant="outline" />}>Close</DrawerClose>
-              </DrawerFooter>
-            </DrawerContent>
-          </Drawer>
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
-  );
-}
-```
-
 ## When to use
 
 - A short task opened from the bottom of the screen, where the thumb is: move to, share, quick actions.
@@ -706,10 +624,8 @@ Authored intensity is **medium**: Drawer owns its popup edge flight, the indepen
 popup's measured content height, scoped paint and owned title/description display while Base UI keeps the swipe, snap
 and release gesture.
 
-Each portal surface resolves its own mode and token clock. A nested full scope restores timing inside none (subject to
-the system preference). Base parts accept `className(state)` and `style(state)`; caller values merge last. Live
-reduced drops the edge flight, the measured height and the text/number replacement and keeps a short opacity/colour
-feedback; none settles every target on the first frame and cancels the running writer.
+Each portal surface resolves its own token clock. Base parts accept `className(state)` and `style(state)`; caller
+values merge last. A zero duration settles every target on the first frame and cancels the running writer.
 
 | Phase | Properties | Token | Interruptible |
 | --- | --- | --- | --- |

@@ -35,13 +35,12 @@ even without an application wrapper.
 Complete the base theme setup linked above and ensure Tailwind scans the copied
 files. There is no additional Checkbox-specific CSS or asset. `lucide-react`
 supplies the tick and mixed-state icons. The box paints its own state chrome and
-the indicator carries the mark: `state.morph` fades and scales the mark in full,
-keeps opacity with immediate full size in reduced, and settles immediately in
-none, including an initially checked control. `state.color` owns the background,
-foreground and border paint, and a checkbox inserted into an already-presented
-page fades in once. Standalone checkboxes follow the system motion preference; the
-optional `CadenceProvider` controls a subtree's mode and timing. A nested full
-scope still respects the system reduced-motion preference.
+the indicator carries the mark: `state.morph` fades and scales the mark in,
+replaces it in place and reverses it from the current paint, including an
+initially checked control. `state.color` owns the background, foreground and
+border paint, and a checkbox inserted into an already-presented page fades in
+once. Standalone checkboxes use the document clock; the optional
+`CadenceProvider` scopes a subtree's tokens.
 
 Usage, the top specimen and the labelled examples also need
 [Label](/components/label). Controlled and Native form submission additionally
@@ -59,9 +58,8 @@ Checkbox's target list. Label adds no npm package; Button also requires:
 npm install class-variance-authority
 ```
 
-Explicit motion scopes uses only Checkbox and the included provider. No example
-needs another package or external asset. The site's preview shell is not consumer
-setup.
+No example needs another package or external asset. The site's preview shell is
+not consumer setup.
 
 In Next.js App Router, Controlled and Native form submission need a client
 module for their state and event handlers. The other snippets can be composed
@@ -80,8 +78,7 @@ mixed state but does not set `checked` or derive a child selection for you.
 
 Keep the default root as a flex or grid item, as Usage does. Inside a plain
 block wrapper, give Checkbox `className="inline-flex"` so its `span` respects
-the control's width and height, as the wrapped Static checkbox in Explicit
-motion scopes demonstrates.
+the control's width and height.
 
 For native submission, supply `name` and `value`: a checked, enabled input
 contributes that entry; an unchecked input is omitted unless you supply
@@ -317,34 +314,6 @@ export function CheckboxForm() {
 }
 ```
 
-## Explicit motion scopes
-
-The checked control is explicitly `none` from its first render, so its tick appears immediately and still toggles. Its neighbour explicitly restores `full` inside that scope; the system reduced-motion preference still takes precedence. These are deliberate local overrides. Ordinary examples follow the site header.
-
-<ComponentExample name="without-motion" />
-
-```tsx
-"use client";
-
-import { Checkbox } from "@/components/cadence/checkbox";
-import { CadenceProvider } from "@/components/cadence/lib/provider";
-
-export function StaticCheckbox() {
-  return (
-    <CadenceProvider mode="none">
-      <div className="flex items-center gap-6">
-        <div data-testid="initial-none">
-          <Checkbox aria-label="Static checkbox" className="inline-flex" defaultChecked />
-        </div>
-        <CadenceProvider mode="full">
-          <Checkbox aria-label="Explicit full checkbox" />
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
-  );
-}
-```
-
 ## When to use
 
 - One independent yes/no choice: accept the terms, remember this device, include
@@ -387,18 +356,17 @@ box is checked or mixed, replaces itself in place when the state changes again, 
 reverses from the current visual state when it is cleared. The box itself owns the
 state paint around it.
 
-| Recipe / form | Owner and full behaviour | reduced | none |
-| ------------- | ------------------------ | ------- | ---- |
-| `data.transition/one-shot` | One opacity entrance on a box inserted into an already-presented page. A presenting parent, a hidden or unusable host and an already-visible control keep native paint, and no hit-area or geometry moves. | Short opacity. | Immediate. |
-| `state.morph/one-shot` | The indicator's own opacity and `scale.in` pose to rest, with the check-to-minus glyph replaced in place. A rapid revision retargets the same mark; clearing reverses from the current state. | Opacity only, the mark appears at full size. | Final glyph immediately. |
-| `state.color/css-transition` | The box's background, foreground, border and scoped ring paint on one clock. Real DOM focus or invalid state settles all of it at its target, and a palette we cannot prove does the same. | Short eligible colour. | Zero duration and delay. |
+| Recipe / form | Action |
+| --- | --- |
+| `data.transition/one-shot` | One opacity entrance on a box inserted into an already-presented page. A presenting parent, a hidden or unusable host and an already-visible control keep native paint, and no hit-area or geometry moves. |
+| `state.morph/one-shot` | The indicator's own opacity and `scale.in` pose to rest, with the check-to-minus glyph replaced in place. A rapid revision retargets the same mark; clearing reverses from the current state. |
+| `state.color/css-transition` | The box's background, foreground, border and scoped ring paint on one clock. Real DOM focus or invalid state settles all of it at its target, and a palette we cannot prove does the same. |
 
 The box keeps a fixed 16px size and a 44px hit area, so neither is ever interpolated or
-scaled: caller layout applies immediately in every mode. `indeterminate` and the native
-hidden input keep working with no transition at all. Live reduction finishes an eligible
-colour or mark revision, `none` or a zero clock cancels them without touching the accepted
-state, and a native form reset stays Base UI's own path — Cadence adds no callback, revision
-or replay for it.
+scaled: caller layout applies immediately. `indeterminate` and the native
+hidden input keep working with no transition at all. A zero duration settles an eligible
+colour or mark revision without touching the accepted state, and a native form reset stays
+Base UI's own path — Cadence adds no callback, revision or replay for it.
 
 ## Keyboard interactions
 
@@ -412,8 +380,8 @@ or replay for it.
 
 - Base UI renders `role="checkbox"` on the visible element plus a hidden
   `<input type="checkbox">`, so the control is in the form and in the tab order.
-- The tick is not the announcement: the state lives in `aria-checked`, which is
-  why the reduced and `none` branches stay usable.
+- The tick is not the announcement: the state lives in `aria-checked` and announces
+  independently of the mark.
 - Always pair the box with a `Label` (`htmlFor`) or an `aria-label`; a bare box
   has no accessible name.
 - `indeterminate` announces as "mixed". Do not use it as a substitute for

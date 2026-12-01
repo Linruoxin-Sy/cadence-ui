@@ -30,7 +30,7 @@ Copy every file in the target list, keeping `pagination/index.tsx` and
 module's complete motion/provider dependency tree even though no `Button` is
 rendered. The provider files are required imports; wrapping your application is
 optional. Pagination animates only committed range, selection, text and state
-revisions: initial content stays readable, and reduced or none settles geometry
+revisions: initial content stays readable, and geometry it cannot prove settles
 immediately. Its own motion values come from the shared presets, so no
 item-specific CSS is needed beyond the base theme and Tailwind utilities.
 
@@ -365,15 +365,15 @@ content-driven height and one active decoration follows the current page only on
 caller-committed revision animates: initial render, hydration and passive reflow stay readable and do not
 replay an entrance.
 
-| Recipe / form | Owner / properties | Full | Reduced | None |
-| --- | --- | --- | --- | --- |
-| `data.transition/one-shot` | Content entrance, and each later inserted item; opacity | One short entrance | Short opacity | Immediate |
-| `exit.fade/one-shot` | Retained leaving link; opacity | Fade, then lifecycle removal | Short opacity | Immediate removal |
-| `layout.move/one-shot` | Each surviving destination's own position | Project to the final slot | Immediate placement | Immediate placement |
-| `layout.shared/selection` | The content's single active decoration | Travel to the current page | Immediate placement | Immediate placement |
-| `geometry.resize/measured` | Content block height, one owner per revision | Clamped height continuity | Immediate height | Immediate height |
-| `text.change/changed-runs` | Plain link label, Previous/Next text, ellipsis | Changed graphemes only | Short changed opacity | Exact final text immediately |
-| `state.color/css-transition` | Link surface/foreground and the active decoration | Scoped colour feedback | Short colour feedback | Zero clock |
+| Recipe / form                | Owner / properties                                      | Action                       |
+| ---------------------------- | ------------------------------------------------------- | ---------------------------- |
+| `data.transition/one-shot`   | Content entrance, and each later inserted item; opacity | One short entrance           |
+| `exit.fade/one-shot`         | Retained leaving link; opacity                          | Fade, then lifecycle removal |
+| `layout.move/one-shot`       | Each surviving destination's own position               | Project to the final slot    |
+| `layout.shared/selection`    | The content's single active decoration                  | Travel to the current page   |
+| `geometry.resize/measured`   | Content block height, one owner per revision            | Clamped height continuity    |
+| `text.change/changed-runs`   | Plain link label, Previous/Next text, ellipsis          | Changed graphemes only       |
+| `state.color/css-transition` | Link surface/foreground and the active decoration       | Scoped colour feedback       |
 
 One committed range revision is one cause: the content measures the final link boxes once, every retained
 link projects from its own previous box, and the content alone owns the block height. Two paginations on one

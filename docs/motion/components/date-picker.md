@@ -60,7 +60,7 @@ recipe would have no executable owner in this composition.
 | Appearance      | Inherited: the Popover panel owns anchored entry, and each Calendar month-grid table owns the later month-change paint. The outer `date-picker` div adds no duplicate entrance and no second grid paint.                                                                                                                                                             | inherited: `date-picker.popup.enter`, `date-picker.grid.change`                                      |
 | Size            | Inherited: Button owns the trigger's measured inline box when the formatted label changes, Popover owns the panel's natural width/height, and Calendar's month shell owns the week-row height. The block adds no wrapper, no second spring and no per-month observer.                                                                                                | inherited: `date-picker.trigger.resize`, `date-picker.popup.resize`, `date-picker.month.resize`      |
 | Surface colour  | Inherited: the trigger surface stays Button's, the panel surface stays Popover's, and Calendar owns day and navigation state paint per real cell/button. The block writes no extra background or border.                                                                                                                                                             | inherited: `date-picker.trigger.colour`, `date-picker.popup.colour`, `date-picker.navigation.colour` |
-| Text colour     | Inherited: Button owns the trigger foreground, including the placeholder-to-selected `data-empty` swap, which arrives as a caller class and therefore commits immediately in every mode; Calendar owns each navigation/day foreground. There is no block-level colour writer.                                                                                        | inherited: `date-picker.trigger.colour`, `date-picker.navigation.colour`                             |
+| Text colour     | Inherited: Button owns the trigger foreground, including the placeholder-to-selected `data-empty` swap, which arrives as a caller class and commits immediately regardless of the clock; Calendar owns each navigation/day foreground. There is no block-level colour writer.                                                                                        | inherited: `date-picker.trigger.colour`, `date-picker.navigation.colour`                             |
 | Changed text    | Not applicable to this block: the formatted value lives inside the Button's rich trigger content, so Button's plain-label adapter never renders for it, and a local adapter would become a second text owner in the same installed closure without an executable Button counterpart. The retained label span swaps its whole string natively at the semantic target. | not-applicable: `@label`                                                                             |
 | Changed numbers | Not applicable: the digits in a formatted date or range identify a date, not a scalar quantity. A caller's own quantitative accessory keeps its separate owner; the block parses and rolls nothing.                                                                                                                                                                  | not-applicable: `@label`                                                                             |
 
@@ -68,31 +68,31 @@ recipe would have no executable owner in this composition.
 per-day surfaces and the second navigation button stay each real cell's own Calendar owner, which is why the
 block cites the region it can bind one-to-one rather than a shared aggregate.
 
-## Choreography and modes
+## Choreography
 
-| Trigger and owner                              | Full                                                                                                                                                                                      | Reduced                                                           | None                            | Binding → preset → recipe/form                                                     |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------- | ---------------------------------------------------------------------------------- |
-| Formatted label change; trigger box            | Button's clamped measured inline-size transition at its destination width.                                                                                                                | Destination width immediately.                                    | Destination width immediately.  | `date-picker.trigger.resize` → `geometry.compact` → `geometry.resize/measured`     |
-| Calendar month or range content; Popover panel | Popover's measured natural width/height transition inside its available constraints.                                                                                                      | Final geometry immediately.                                       | Final geometry immediately.     | `date-picker.popup.resize` → `geometry.compact` → `geometry.resize/measured`       |
-| Week-row count change; Calendar month shell    | Calendar's clamped block-size continuity for the single displayed month.                                                                                                                  | Final height immediately.                                         | Final height immediately.       | `date-picker.month.resize` → `geometry.compact` → `geometry.resize/measured`       |
-| Empty/selected/disabled/hover state; trigger   | Button's eligible surface and foreground clock, one writer, under its actual-owner gate.                                                                                                  | Eligible short colour under the same gate.                        | Final colours immediately.      | `date-picker.trigger.colour` → `state.color` → `state.color/surface-foreground`    |
-| Panel semantic paint changes                   | Popover's scoped surface transition on the panel shell, once.                                                                                                                             | Eligible short colour under the same gate.                        | Final colours immediately.      | `date-picker.popup.colour` → `state.color` → `state.color/surface`                 |
-| Calendar selection/navigation paint            | Calendar's own scoped colour owner on the real navigation button, settled immediately while it holds focus.                                                                               | Eligible short colour under the same gate.                        | Final colours immediately.      | `date-picker.navigation.colour` → `state.color` → `state.color/surface-foreground` |
-| Popover opens                                  | Popover's anchored presence, which settles the entry at its resting paint here: the composed Calendar autofocuses a day inside the panel and a focused surface is never faded or delayed. | Short opacity only, and it also settles when the day holds focus. | Final open surface immediately. | `date-picker.popup.enter` → `presence.popup` → `popup.anchored/presence`           |
-| Displayed month changes                        | Calendar's month-grid paint travels and fades once focus has left the grid; a change that keeps keyboard focus inside the table settles natively.                                         | Grid opacity only after focus leaves the grid.                    | Immediate Calendar target.      | `date-picker.grid.change` → `content.month` → `data.transition/month-grid`         |
+| Trigger and owner                              | Action                                                                                                                                                                                    | Binding → preset → recipe/form                                                     |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Formatted label change; trigger box            | Button's clamped measured inline-size transition at its destination width.                                                                                                                | `date-picker.trigger.resize` → `geometry.compact` → `geometry.resize/measured`     |
+| Calendar month or range content; Popover panel | Popover's measured natural width/height transition inside its available constraints.                                                                                                      | `date-picker.popup.resize` → `geometry.compact` → `geometry.resize/measured`       |
+| Week-row count change; Calendar month shell    | Calendar's clamped block-size continuity for the single displayed month.                                                                                                                  | `date-picker.month.resize` → `geometry.compact` → `geometry.resize/measured`       |
+| Empty/selected/disabled/hover state; trigger   | Button's eligible surface and foreground clock, one writer, under its actual-owner gate.                                                                                                  | `date-picker.trigger.colour` → `state.color` → `state.color/surface-foreground`    |
+| Panel semantic paint changes                   | Popover's scoped surface transition on the panel shell, once.                                                                                                                             | `date-picker.popup.colour` → `state.color` → `state.color/surface`                 |
+| Calendar selection/navigation paint            | Calendar's own scoped colour owner on the real navigation button, settled immediately while it holds focus.                                                                               | `date-picker.navigation.colour` → `state.color` → `state.color/surface-foreground` |
+| Popover opens                                  | Popover's anchored presence, which settles the entry at its resting paint here: the composed Calendar autofocuses a day inside the panel and a focused surface is never faded or delayed. | `date-picker.popup.enter` → `presence.popup` → `popup.anchored/presence`           |
+| Displayed month changes                        | Calendar's month-grid paint travels and fades once focus has left the grid; a change that keeps keyboard focus inside the table settles natively.                                         | `date-picker.grid.change` → `content.month` → `data.transition/month-grid`         |
 
 One inherited boundary applies to both appearance rows, and the browser matrix measures it: Calendar's
 `autoFocus` puts a real day inside the panel and inside the month table. `createAnchoredPresence` and
 `createContentTransition` both refuse to animate a surface that already contains focus, because a focused
 surface must be readable at the semantic target. The popover therefore appears settled, and a keyboard-driven
 month change paints natively; a mouse-driven change, which moves focus to the navigation button, travels and
-fades. Neither branch is a second writer, and no mode suppresses a property the block does not own.
+fades. Neither branch is a second writer.
 
 ### Measured in the shipped composition
 
 The site demo is the measured subject: single-month Calendar, its own caller paint classes, and a label that
-is already formatted. Browser samples live in `tests/e2e/date-picker.spec.ts`; the mode × preference × scheme
-× width captures and the frame samples below were taken from `next start` on the production build.
+is already formatted. Browser samples live in `tests/e2e/date-picker.spec.ts`; the browser captures
+and the frame samples below were taken from `next start` on the production build.
 
 - `date-picker.popup.enter` — settled: 60 frames with `opacity: 1`, `transform: none` and
   `data-cadence-entry-settled` on the panel, because Calendar autofocuses a day inside it and the anchored
@@ -128,10 +128,9 @@ same installation closure also reaches. Popover remains the exit owner for this 
   Calendar/content geometry and its hidden decoration; reopening invalidates old popup completions. The
   retained visible Button trigger keeps its own size/paint owners through popup close, subject to native
   return-focus and readability gates, and no old value or stale range is replayed on reopen.
-- Unmount cancels every inherited writer with its owning component. Live reduced settles trigger/popup/month
-  geometry and grid travel, while permitted presence opacity and eligible colour reconcile under their
-  reduced contracts. None or a zero recipe clock settles one-shot work to the effective mode's current label,
-  width and popup state through the existing primitive lifecycle. Returning to full does not replay the
+- Unmount cancels every inherited writer with its owning component. A zero clock settles trigger/popup/month
+  geometry and grid travel, and commits presence opacity and eligible colour to the current label,
+  width and popup state through the existing primitive lifecycle. Restoring the clock does not replay the
   current selection.
 - A caller that replaces the trigger render target or the Calendar content replaces the matching owner; the
   block never keeps a second writer alive beside it. Passive `contentProps` layout changes settle native
@@ -152,7 +151,7 @@ unverified shell. The block registers no resize observer of its own and observes
 
 ## Acceptance scenarios
 
-Executed in `tests/components/date-picker.test.tsx` in full, reduced and none unless a row states otherwise:
+Executed in `tests/components/date-picker.test.tsx` unless a row states otherwise:
 
 - Open the popover, select, clear and rapidly replace single and range values, including a partial range and a
   controlled `undefined`; the Calendar and label hosts stay the same elements and selection stays open.
@@ -162,8 +161,8 @@ Executed in `tests/components/date-picker.test.tsx` in full, reduced and none un
   truncation and placement remain correct and only one owner per property stays alive.
 - Close and reopen during month navigation or a label change, and update the value externally while open;
   focus and Calendar identity remain stable and no stale completion is replayed.
-- Switch mode live, evaluate a zero clock, initial SSR/no-JS and unmount; no presentation backlog survives and
-  returning to full does not replay the current value.
+- Change the clock live, evaluate a zero clock, initial SSR/no-JS and unmount; no presentation backlog survives and
+  restoring the clock does not replay the current value.
 - Move native focus from the trigger into a day and back while placeholder, panel and navigation colours
   change; each focused-containing owner settles its own declared paint and independent owners keep eligible
   feedback.

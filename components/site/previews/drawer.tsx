@@ -190,44 +190,11 @@ function ControlledDrawer() {
     </div>
   );
 }
-
-function DrawerMotionScopes() {
-  return (
-    <div className="flex flex-wrap gap-3">
-      <Drawer showSwipeHandle>
-        <DrawerTrigger render={<Button variant="outline" />}>Open without motion</DrawerTrigger>
-        <DrawerContent data-testid="initial-none">
-          <DrawerHeader>
-            <DrawerTitle>Immediate drawer</DrawerTitle>
-            <DrawerDescription>No authored transition.</DrawerDescription>
-          </DrawerHeader>
-          <DrawerFooter>
-            <DrawerClose render={<Button variant="outline" />}>Close</DrawerClose>
-          </DrawerFooter>
-        </DrawerContent>
-      </Drawer>
-      <Drawer showSwipeHandle>
-        <DrawerTrigger render={<Button variant="outline" />}>Open nested full</DrawerTrigger>
-        <DrawerContent data-testid="nested-full">
-          <DrawerHeader>
-            <DrawerTitle>Nested full drawer</DrawerTitle>
-            <DrawerDescription>The OS preference still wins.</DrawerDescription>
-          </DrawerHeader>
-          <DrawerFooter>
-            <DrawerClose render={<Button variant="outline" />}>Close</DrawerClose>
-          </DrawerFooter>
-        </DrawerContent>
-      </Drawer>
-    </div>
-  );
-}
-
 export function DrawerPreview({ example }: { example?: string }) {
   if (example === "handle") return <DrawerHandles />;
   if (example === "directions") return <DrawerDirections />;
   if (example === "snap-points") return <SnappingDrawer />;
   if (example === "modality") return <DrawerModality />;
   if (example === "controlled") return <ControlledDrawer />;
-  if (example === "without-motion") return <DrawerMotionScopes />;
   return <MoveConversation />;
 }

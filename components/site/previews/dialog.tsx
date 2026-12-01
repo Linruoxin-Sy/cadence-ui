@@ -168,36 +168,6 @@ function DialogModality() {
     </div>
   );
 }
-
-function DialogMotionScopes() {
-  return (
-    <div className="flex flex-wrap gap-3">
-      <Dialog>
-        <DialogTrigger render={<Button variant="outline" />}>Open without motion</DialogTrigger>
-        <DialogContent data-testid="initial-none">
-          <DialogHeader>
-            <DialogTitle>Immediate dialog</DialogTitle>
-            <DialogDescription>Both overlay and panel start with zero duration.</DialogDescription>
-          </DialogHeader>
-          <DialogFooter showCloseButton />
-        </DialogContent>
-      </Dialog>
-      <Dialog>
-        <DialogTrigger render={<Button variant="outline" />}>Open nested full</DialogTrigger>
-        <DialogContent data-testid="nested-full">
-          <DialogHeader>
-            <DialogTitle>Nested full dialog</DialogTitle>
-            <DialogDescription>
-              This explicit scope restores timing; the system reduced preference still wins.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter showCloseButton />
-        </DialogContent>
-      </Dialog>
-    </div>
-  );
-}
-
 export function DialogPreview({ example }: { example?: string }) {
   if (example === "editing") return <EditingDialog />;
   if (example === "controlled") return <ControlledDialog />;
@@ -205,7 +175,6 @@ export function DialogPreview({ example }: { example?: string }) {
   if (example === "footer-close") return <FooterCloseDialog />;
   if (example === "long-content") return <LongContentDialog />;
   if (example === "modality") return <DialogModality />;
-  if (example === "without-motion") return <DialogMotionScopes />;
   return (
     <PreviewRow>
       <EditingDialog />

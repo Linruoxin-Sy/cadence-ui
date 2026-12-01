@@ -404,34 +404,6 @@ function MenuModality() {
     </div>
   );
 }
-
-function MenuMotionScopes() {
-  return (
-    <div className="flex flex-wrap gap-3">
-      <Menubar aria-label="Instant menu">
-        <MenubarMenu>
-          <MenubarTrigger>Open without motion</MenubarTrigger>
-          <MenubarContent data-testid="initial-none">
-            <MenubarGroup>
-              <MenubarCheckboxItem>Sidebar</MenubarCheckboxItem>
-            </MenubarGroup>
-          </MenubarContent>
-        </MenubarMenu>
-      </Menubar>
-      <Menubar aria-label="Nested full menu">
-        <MenubarMenu>
-          <MenubarTrigger>Open nested full</MenubarTrigger>
-          <MenubarContent data-testid="nested-full">
-            <MenubarGroup>
-              <MenubarCheckboxItem>Sidebar</MenubarCheckboxItem>
-            </MenubarGroup>
-          </MenubarContent>
-        </MenubarMenu>
-      </Menubar>
-    </div>
-  );
-}
-
 export function MenubarPreview({ example }: { example?: string }) {
   if (example === "traversal") return <MenuTraversal />;
   if (example === "orientation") return <MenuOrientations />;
@@ -445,6 +417,5 @@ export function MenubarPreview({ example }: { example?: string }) {
   if (example === "alignments") return <MenuAlignments />;
   if (example === "logical-sides") return <RtlMenus />;
   if (example === "modality") return <MenuModality />;
-  if (example === "without-motion") return <MenuMotionScopes />;
   return <EditorMenubar />;
 }

@@ -99,27 +99,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -205,18 +184,18 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
 Keep the dependency-first sibling tree and theme setup from the expanded instructions. A provider
-wrapper is optional; use CadenceProvider for explicit mode/timeScale. No ordinary component gains
+wrapper is optional; use CadenceProvider to scope the shared token clock. No ordinary component gains
 viewport reveal simply because these files are installed.
 
 ## Usage
@@ -236,7 +215,7 @@ export function Chapters() {
 ```
 
 Initial server content, first-screen hydration and no-JS content are visible. Only successfully
-registered offscreen targets may be enhanced. Reduced/none bypass the hidden state and observer.
+registered offscreen targets may be enhanced. An unobservable target stays visible, with no hidden state or observer.
 Default behavior is once with no stagger. Children remain one native semantic tree.
 
 ## Native composition
@@ -295,10 +274,10 @@ Authored intensity is **medium**: An explicit scope coordinates registered Revea
 | Phase | Properties | Recipe / tokens | Interruptible |
 | ----- | ---------- | --------------- | ------------- |
 | Explicit offscreen entrance | opacity, transform on registered Reveal host | `reveal/viewport` / `duration.base`, `ease.out`, `distance.md` | yes |
-| Reduced / none / zero | Visible native endpoint, no observer, delay or hidden state | — | immediate |
+| Unobservable target / zero clock | Visible native endpoint, no observer, delay or hidden state | — | immediate |
 
 The group coordinates the installed Reveal dependency; it creates no second animated part.
-Full restores neither bypassed nor consumed entrances. A live restrictive edit, hidden document,
+Restoring the clock does not revive bypassed or consumed entrances. A live restrictive edit, hidden document,
 focus/hash, print or failure cancels existing native CSS handles and restores visibility. Positive
 clock edits retain their finite captured entrance. Repeat leaves immediately, without exit stagger.
 Appearance is explicit; native layout/foreground are inherited. There are no surface colour,

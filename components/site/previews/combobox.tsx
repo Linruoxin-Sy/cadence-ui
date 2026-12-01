@@ -421,16 +421,6 @@ function SeparateTrigger() {
     </Combobox>
   );
 }
-
-function PickerMotion() {
-  return (
-    <div className="flex flex-wrap gap-4">
-      <Picker label="Instant framework" />
-      <Picker label="Nested full framework" />
-    </div>
-  );
-}
-
 export function ComboboxPreview({ example }: { example?: string }) {
   if (example === "groups") return <GroupedPicker />;
   if (example === "controls") return <PickerControls />;
@@ -445,6 +435,5 @@ export function ComboboxPreview({ example }: { example?: string }) {
   if (example === "logical-sides") return <LogicalPickers />;
   if (example === "modality") return <PickerModality />;
   if (example === "custom-trigger") return <SeparateTrigger />;
-  if (example === "without-motion") return <PickerMotion />;
   return <Picker label="Framework" />;
 }

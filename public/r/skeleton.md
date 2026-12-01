@@ -93,27 +93,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -199,13 +178,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -213,15 +192,15 @@ Keep `skeleton/index.tsx` and all shared `lib/` files at the listed relative pat
 including every file in the motion and provider items. Preserve the `"use client"`
 directives. Skeleton uses a CSS opacity pulse, but its `useCadenceMotion` import
 still requires the shared provider files and their `motion` dependency. Wrapping
-the application in `CadenceProvider` is optional; without it, Skeleton follows the
-system motion preference.
+the application in `CadenceProvider` is optional; without it, Skeleton reads the
+document clock.
 
-Full and reduced modes both keep Tailwind's `animate-pulse` opacity loop. None
-uses `animate-none` and keeps the placeholder at full opacity. The loop clock is
-the theme's `--animate-pulse` token; provider `timeScale` does not change it.
-Without motion uses the included provider with `mode="none"`, so that example is
-static from the server render. No additional item-specific CSS is required beyond
-the base theme and Tailwind utilities.
+A busy skeleton keeps Tailwind's `animate-pulse` opacity loop, and the loop clock
+is the theme's `--animate-pulse` token; a provider scopes the shared tokens without
+retiming it. The pulse is a continuous theme clock rather than a recipe clock, so a
+call site never shortens it; `busy={false}` releases the loop instead of pinning a
+static animation. No additional item-specific CSS is required beyond the base theme
+and Tailwind utilities.
 
 Swapping in the real content also uses [Button](/components/button). Install it
 when using that example:
@@ -233,7 +212,7 @@ npx shadcn@latest add @cadence/button
 For a manual Button installation, follow its Manual tab as well; it adds
 `@base-ui/react` and `class-variance-authority` alongside the shared dependencies
 already listed here. Keep the example's `"use client"` directive for React state.
-Usage, Text lines, Avatar and name, Without motion and the top preview need no
+Usage, Text lines, Avatar and name, and the top preview need no
 other registry items, npm packages or image assets. Their shapes use Skeleton and
 native elements; Avatar and name does not import the Avatar component. The caller
 owns sizes and loading state: set `aria-busy` on the containing region and reserve
@@ -338,27 +317,6 @@ export function SwappingContent() {
 }
 ```
 
-## Without motion
-
-This one example explicitly fixes its provider to `none`, including the server render and first paint. The shape stays at full opacity with no animation even when the header is full. All other examples inherit the header; reduced keeps their opacity pulse.
-
-<ComponentExample name="without-motion" />
-
-```tsx
-import { CadenceProvider } from "@/components/cadence/lib/provider";
-import { Skeleton } from "@/components/cadence/skeleton";
-
-export function StaticSkeleton() {
-  return (
-    <CadenceProvider mode="none">
-      <div className="w-full max-w-sm" role="status" aria-busy="true" aria-label="Loading without motion">
-        <Skeleton className="h-4 w-full" />
-      </div>
-    </CadenceProvider>
-  );
-}
-```
-
 ## When to use
 
 - A first load longer than about 300 ms, where the shape of the incoming content is
@@ -382,7 +340,7 @@ export function StaticSkeleton() {
 | ----------- | -------- | ------- | -------------------------------------------------- |
 | `className` | `string` | –       | Merged last — the shape (`h-4 w-2/3`) lives here.   |
 
-All native `div` props are forwarded. `data-slot="skeleton"` and `data-motion` are
+All native `div` props are forwarded. `data-slot="skeleton"` is
 always set.
 
 ## Motion contract
@@ -394,19 +352,19 @@ own measured box when you explicitly change its shape, and it transitions its ow
 fades in or out: the parent owns whether the placeholder exists, so a handoff is a native removal rather than
 a second writer competing with the pulse.
 
-| Owner              | full                                          | reduced                             | none                                | Recipe / form                              |
-| ------------------ | --------------------------------------------- | ----------------------------------- | ----------------------------------- | ------------------------------------------ |
-| Opacity pulse      | theme-clock opacity loop while busy            | static final opacity, no loop       | static final opacity, no loop       | `data.transition/continuous`               |
-| Owned box          | one measured width/height writer               | immediate                           | immediate                           | `geometry.resize/measured`                 |
-| Surface paint      | background/border/shadow clock                | short colour                        | immediate                           | `state.color/css-transition`               |
+| Owner              | Action                                        | Recipe / form                              |
+| ------------------ | --------------------------------------------- | ------------------------------------------ |
+| Opacity pulse      | theme-clock opacity loop while busy           | `data.transition/continuous`               |
+| Owned box          | one measured width/height writer              | `geometry.resize/measured`                 |
+| Surface paint      | background/border/shadow clock                | `state.color/css-transition`               |
 
 The pulse is CSS-backed (`--animate-pulse` on the theme clock, driven by `useContinuousMotion`) rather than a
 Motion loop, because a page can render dozens of placeholders. Only `opacity` changes, so the pulse can never
 trigger layout, and `busy={false}` releases the animation family instead of pinning a static animation.
 
-Reduced and none both carry the same informative grey block; reduced additionally keeps short colour feedback.
-A static block is easier to mistake for loaded content than a dim one, so the shape, not the loop, carries the
-meaning. `none` reaches the resting paint immediately, including colour.
+Every busy placeholder carries the same informative grey block; short colour feedback runs on the
+authored clock too. A static block is easier to mistake for loaded content than a dim one, so the shape, not the loop, carries the
+meaning. A surface whose target cannot be proved — a hidden box or an unreadable palette — commits its resting paint immediately.
 
 ## Keyboard interactions
 
@@ -421,7 +379,7 @@ the user was doing when the region started loading.
   change the user would notice.
 - Shape is a promise. Keep the placeholder's height close to the real content, or
   the swap reintroduces exactly the layout shift the skeleton was meant to avoid.
-- Under `data-motion="none"` the block stays visible at full opacity: the loading
+- The block is never hidden: the loading
   state is still communicated by shape and by `aria-busy`, never by motion alone.
 
 ## Responsive behavior

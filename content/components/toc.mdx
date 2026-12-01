@@ -31,8 +31,8 @@ tree, relative imports and shipped `"use client"` directives. Complete the
 linked manual base setup with Cadence theme CSS, ensure Tailwind CSS v4 scans
 the copied files, and apply `bg-background text-foreground` to your application
 root. No additional item-specific stylesheet is required. The provider files are
-required imports; wrapping the application is optional. Standalone Toc respects
-the system motion preference; a provider selects a local mode or recipe clock.
+required imports; wrapping the application is optional. Standalone Toc reads the
+document clock; a provider scopes a subtree's tokens.
 
 The Controlled active section example additionally uses Button. For a fully
 manual installation, install its complete recursive npm dependencies:
@@ -88,14 +88,13 @@ is restored on blur/unmount. Modified clicks, missing targets and
 caller-cancelled events retain native behavior. A nav `onClick` runs first;
 call `preventDefault()` only when the caller intends to suppress navigation.
 
-Full mode moves one persistent reading indicator with `layout.shared` and
-navigates explicit link activation with `scroll.navigate`. Initial measured
-placement is immediate, and a passive heading change only selects a cached
-entry box. Reduced/none place the indicator and navigate immediately; a live
-downgrade completes an active trip, while user input, resize, history, external
-hashes or unmount cancel it. Positive clock changes retime from the current
-position. Optional Button actions retain Button's separate `feedback.press`
-contract.
+One persistent reading indicator moves with `layout.shared` and an explicit link
+activation navigates with `scroll.navigate`. Initial measured placement is
+immediate, and a passive heading change only selects a cached entry box. A zero
+clock places the indicator and completes a navigation immediately, while user
+input, resize, history, external hashes or unmount cancel it. Positive clock
+changes retime from the current position. Optional Button actions retain Button's
+separate `feedback.press` contract.
 
 ## Usage
 
@@ -326,7 +325,7 @@ One persistent indicator follows the active entry as a single endpoint box insid
 coordinates, clamped to the measured rail. Wrapped labels determine the destination's length, an
 interrupted move keeps its velocity, and a first placement or a reappearance with no valid active
 entry is immediate. Text and `aria-current` follow the current section immediately. Activating a link
-smoothly scrolls the actual scrolling host to its heading in full mode. The destination respects the
+smoothly scrolls the actual scrolling host to its heading. The destination respects the
 heading's scroll margin and the host's scroll padding; movement stays within the host's scroll bounds.
 
 | Phase | Properties | Token | Interruptible |
@@ -338,15 +337,13 @@ heading's scroll margin and the host's scroll padding; movement stays within the
 | Rail and indicator paint | Indicator background | `state.color/css-transition` / `duration.fast` | Yes; independent of the selected endpoint geometry. |
 | Section link activation | Native scroll offset | `duration.page` / `ease.inOut` (explicit section navigation) | Yes; another link retargets from the current position. |
 | Initial measurement / restored selection | Instant placement, no entrance | — | — |
-| reduced | Instant indicator placement and section navigation; short colour and changed runs | — | Stops springs; completes an active navigation before paint. |
-| none | Instant placement, navigation and paint, no animation clock | — | Stops springs; completes an active navigation before paint. |
 
-Zero provider timeScale also places the indicator immediately. Restoring full motion keeps the
+A zero clock also places the indicator immediately. Restoring the clock keeps the
 settled position until the next section or size change. A ResizeObserver supplies geometry; a passive
 reading change reads the cached entry box and never measures during render or scroll. Navigation uses
 one token-backed tween, with no separate CSS/native smooth-scroll clock. Wheel, touch, pointer input,
 scrolling keys, resizing, history traversal and external hash changes cancel it at the current
-position. Positive clock changes retime the current trip; reduced/none or zero clock complete it
+position. A positive clock change retimes the current trip; a zero clock completes it
 immediately. No interrupted trip restarts later. Removed/replaced targets and passive scroll-host
 geometry changes cancel a trip before it can focus or snap to an obsolete destination.
 Hidden/offscreen links settle their reading indicator while a valid user-activated trip retains its
@@ -386,11 +383,11 @@ floating disclosure list avoids moving the article when opened.
 Automatic tracking uses passive window scroll events,
 resize events, and a ResizeObserver, with cleanup on unmount. It reads heading positions in those callbacks,
 updates state only when the active id changes, and selects the final heading at the page bottom. It tracks headings present when mounted; remount after dynamically replacing the document or pass new items. The server renders the first entry as current; hydration corrects it for a deep link or restored scroll position. Before measurement, a static border marks the current link, including without JavaScript. The first
-measured position is immediate. The indicator remains mounted through selection and mode changes. The indicator's two edge values animate; the list's layout does not interpolate. Section navigation
+measured position is immediate. The indicator remains mounted through selection changes. The indicator's two edge values animate; the list's layout does not interpolate. Section navigation
 measures its destination once on activation, then writes native offsets without per-frame layout reads. A ResizeObserver tracks
 wrapped labels, font changes, and a mobile disclosure becoming visible. Motion and the shared
-Cadence provider/runtime are installed dependencies; a provider is optional and system reduced
-motion is respected standalone.
+Cadence provider/runtime are installed dependencies; a provider is optional and standalone
+components use the document clock.
 
 ## Notes for AI
 

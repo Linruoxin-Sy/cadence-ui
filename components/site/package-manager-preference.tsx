@@ -31,7 +31,7 @@ function readStored(): PackageManager {
  *
  * Precedence is `localStorage` → pnpm. The server cannot read storage, so the first
  * paint is pnpm and the effect corrects it after hydration. That is the same trade the
- * theme and the motion mode already make: the preference is a property of the reader,
+ * theme already makes: the preference is a property of the reader,
  * not something the static HTML can promise.
  *
  * Another tab is the same reader, so a `storage` event from a sibling tab is applied

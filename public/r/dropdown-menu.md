@@ -111,27 +111,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -217,13 +196,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -250,8 +229,8 @@ Logical placement uses `DirectionProvider` from the already required
 In Next.js App Router, keep Usage, Items, shortcuts, and destructive actions,
 Checkbox and radio items, Submenus, Grouping and Controlled open in client
 modules: they own state and handlers. Disabled controls, Placement, Alignment,
-Logical placement, Non-modal menu and Explicit motion scopes are static
-compositions and can be rendered by a Server Component using serializable props,
+Logical placement and Non-modal menu are static compositions and can be
+rendered by a Server Component using serializable props,
 including the JSX element passed to `render`. Adding event handlers, refs or
 function-valued `render`, `className` or `style` props requires a client caller.
 Synchronous `useId` alone does not require one. The site's preview shell is not
@@ -282,12 +261,12 @@ does not register a key binding. Group labels name a DropdownMenuGroup;
 ungrouped labels are captions. This menu supplies no form-state or validation
 package, and the examples only update local status text.
 
-Full mode fades and briefly approaches the popup, measures a content revision, animates scoped paint and
-animates the checkbox/radio mark. Reduced keeps the short opacity and colour feedback, removes the
-approach and mark scale, and settles measured geometry; none settles every property on the first
-mounted frame. A nested provider can restore full inside none, subject to the system reduced-motion
-preference. Keep native menu focus and dismissal behavior when supplying custom render elements or
-handlers; use ordinary links or Navigation Menu for a navigation list and Popover for a task form.
+The popup fades and briefly approaches, measures a content revision, animates scoped paint and
+animates the checkbox/radio mark, all at the authored timing. An initially open surface renders its
+final state without replaying an entrance. A nested provider scopes the tokens of its subtree and
+inherits the rest. Keep native menu focus and dismissal behavior when supplying custom render
+elements or handlers; use ordinary links or Navigation Menu for a navigation list and Popover for
+a task form.
 
 ## Usage
 
@@ -397,7 +376,7 @@ export function MenuCommands() {
 
 ## Checkbox and radio items
 
-The caller owns Comments and Density; Description is an independent uncontrolled item. Choosing these keeps the menu open so several settings can change in one visit. Their indicators expose aria-checked and inherit the header mode. The status reads back local values only.
+The caller owns Comments and Density; Description is an independent uncontrolled item. Choosing these keeps the menu open so several settings can change in one visit. Their indicators expose aria-checked and animate at the authored timing. The status reads back local values only.
 
 <ComponentExample name="selection" />
 
@@ -828,53 +807,6 @@ export function MenuModality() {
 }
 ```
 
-## Explicit motion scopes
-
-Ordinary menus inherit the header. Only this example sets none and restores full in a nested provider; the OS reduced preference still wins. Popup and checkbox indicator both use that local clock.
-
-<ComponentExample name="without-motion" />
-
-```tsx
-"use client";
-
-import { Button } from "@/components/cadence/button";
-import { CadenceProvider } from "@/components/cadence/lib/provider";
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuTrigger,
-} from "@/components/cadence/dropdown-menu";
-
-export function MenuMotionScopes() {
-  return (
-    <CadenceProvider mode="none">
-      <div className="flex flex-wrap gap-3">
-        <DropdownMenu>
-          <DropdownMenuTrigger render={<Button variant="outline" />}>Open without motion</DropdownMenuTrigger>
-          <DropdownMenuContent data-testid="initial-none">
-            <DropdownMenuGroup>
-              <DropdownMenuCheckboxItem>Comments</DropdownMenuCheckboxItem>
-            </DropdownMenuGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
-        <CadenceProvider mode="full">
-          <DropdownMenu>
-            <DropdownMenuTrigger render={<Button variant="outline" />}>Open nested full</DropdownMenuTrigger>
-            <DropdownMenuContent data-testid="nested-full">
-              <DropdownMenuGroup>
-                <DropdownMenuCheckboxItem>Comments</DropdownMenuCheckboxItem>
-              </DropdownMenuGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
-  );
-}
-```
-
 ## When to use
 
 - A row of actions behind one trigger: a table row, a card, a file.
@@ -958,12 +890,12 @@ The highlighted row is a colour change, not motion: `data-highlighted` switches 
 which belongs to `tabs` and `toggle-group`, not to a menu that can be entered at any row. Checkbox and radio marks
 keep their independent state; there is no shared selection pill.
 
-Each portal resolves token durations from its local provider, including `full` nested inside `none` (the OS
-reduced-motion preference still wins). Full → reduced cancels the approach, the mark scale and measured geometry while
-keeping the short opacity and colour feedback; `none` settles every property on the first frame and cancels the running
-writers. The site header changes the inherited mode on the same component tree; the named Explicit motion scopes
-example demonstrates fixed local overrides. Base UI `className(state)` and `style(state)` callbacks are evaluated
-before merging; caller utilities and styles win. Native `render`, events, refs and focus remain owned by the primitive.
+Each portal resolves token durations from its local provider. A nested provider inherits the clock
+its CSS does not override. An action that cannot prove its target commits immediately and cancels the
+running writer; a zero duration settles every property on the first frame. Restoring the clock never
+replays an entrance. Base UI `className(state)` and `style(state)` callbacks are evaluated
+before merging; caller utilities and styles win. Native `render`, events, refs and focus remain owned
+by the primitive.
 
 A plain item, group-label or shortcut string is diffed into changed runs; a rich item or label child (links, mixed
 JSX, render callbacks) keeps its own content and is never split by the menu. An explicit `AnimatedNumber` child may
@@ -1028,11 +960,11 @@ is as wide as its widest item.
 - Do not put a form with validation inside a menu. A menu is a list of commands; `popover`
   is the surface for controls.
 
-The popup owns its `duration.fast` presence clock, including provider timeScale and the
-reduced duration multiplier. An explicit full provider restores the clock inside an outer none
-scope. In none mode every authored property reaches its target with zero duration and no delay,
-and Base UI still completes its own exit protocol. Function-valued popup `className` and `style`
-receive Base UI state and merge after the component defaults.
+The popup owns its `duration.fast` presence clock on the scoped tokens. A nested provider inherits
+the clock its CSS does not override, and an action that cannot prove its target reaches it with
+zero duration and no delay. A retained popup renders its final state without replaying the
+entrance, and Base UI still completes its own exit protocol. Function-valued popup `className` and
+`style` receive Base UI state and merge after the component defaults.
 
 ---
 

@@ -9,10 +9,8 @@
  *
  * Scopes:
  *   theme          `@theme inline` — the easing utilities
- *   root           `:root` — the authored durations
- *   reduced        `[data-motion="reduced"]`
- *   none           `[data-motion="none"]`
- *   system-reduced `@media (prefers-reduced-motion: reduce) :root`
+ *   root           `:root` — the authored durations and inputs
+ *   scope          `[data-cadence-scope]` — the inherited aliases
  *
  * Motion tokens are deliberately theme-independent: there is no `.dark` scope, so
  * a duration declared under `.dark` is reported as unknown instead of being
@@ -22,8 +20,6 @@
 /** Variables the ecosystem actually reads. Colours and radii are shadcn's. */
 const MOTION_TOKEN = /^--(motion-|ease-cadence-)/;
 
-const REDUCED_MEDIA = /^@media\b.*prefers-reduced-motion/;
-
 /** Selector → scope. Anything else that declares a motion token is an unknown scope. */
 const SCOPE_SELECTORS = new Map([
   [":root", "root"],
@@ -31,9 +27,6 @@ const SCOPE_SELECTORS = new Map([
   ["@theme inline", "theme"],
   ["@theme static", "theme"],
   ["[data-cadence-scope]", "scope"],
-  ['[data-motion="full"]', "full"],
-  ['[data-motion="reduced"]', "reduced"],
-  ['[data-motion="none"]', "none"],
 ]);
 
 const normaliseSelector = (text) => text.replace(/'/g, '"').replace(/\s+/g, " ").trim();
@@ -80,9 +73,6 @@ function declarationsOf(text) {
 
 function scopeOf(chain) {
   const selector = normaliseSelector(chain.at(-1) ?? "");
-  if (chain.some((header) => REDUCED_MEDIA.test(normaliseSelector(header)))) {
-    return selector === ":root" ? "system-reduced" : selector === '[data-motion="full"]' ? "system-reduced-full" : null;
-  }
   return SCOPE_SELECTORS.get(selector) ?? null;
 }
 

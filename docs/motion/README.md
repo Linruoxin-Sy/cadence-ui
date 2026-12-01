@@ -4,7 +4,7 @@ Every component has an individually authored motion design. The global visual st
 direction — clear causes, readable content, restrained travel, responsive controls, coherent rhythm —
 but it does not prescribe one universal entrance, one duration for every component, or identical
 effects on every part. The shared execution contract in
-[the motion design](../animation-system.md) remains mandatory: semantics, modes, ownership,
+[the motion design](../animation-system.md) remains mandatory: semantics, ownership,
 interruption, accessibility, compatibility and cost cannot be weakened by a local design.
 
 ## 1. Storage and authority
@@ -25,13 +25,13 @@ One file per component keeps a review local and compound parts together; do not 
 animation phase or per part. Families in the catalogue are navigation aids, never an animation
 category with its own allowance.
 
-| Location                      | Authoritative content                                            | Must not claim                               |
-| ----------------------------- | ---------------------------------------------------------------- | -------------------------------------------- |
-| `animation-system.md`         | Shared execution rules, recipe contracts and visual guidance     | Every component must look identical          |
-| `motion/presets.md`           | Token assignments, preset scope and override precedence          | A preset is a public API or a new recipe     |
-| `motion/components/<id>.md`   | Parts, six capabilities, actions, modes, interruption and bounds | A binding is a new export, prop or data-slot |
-| `content/components/<id>.mdx` | Shipped usage and the consumer-facing motion contract            | Internal binding names as public capability  |
-| `registry.json` and source    | Implemented declarations, dependencies and payload identity      | A design binding as a registry field         |
+| Location                      | Authoritative content                                        | Must not claim                               |
+| ----------------------------- | ------------------------------------------------------------ | -------------------------------------------- |
+| `animation-system.md`         | Shared execution rules, recipe contracts and visual guidance | Every component must look identical          |
+| `motion/presets.md`           | Token assignments, preset scope and override precedence      | A preset is a public API or a new recipe     |
+| `motion/components/<id>.md`   | Parts, six capabilities, actions, interruption and bounds    | A binding is a new export, prop or data-slot |
+| `content/components/<id>.mdx` | Shipped usage and the consumer-facing motion contract        | Internal binding names as public capability  |
+| `registry.json` and source    | Implemented declarations, dependencies and payload identity  | A design binding as a registry field         |
 
 Read the component file before changing its animation, and change the shared contract first if a local
 design needs a new property, engine or exception. Keep one source per decision: never copy a token
@@ -46,14 +46,14 @@ The current source and manifest establish the public surface.
 1. **Intent and scope:** the component's characteristic motion and the parts it owns.
 2. **Capability ownership:** all six baseline capabilities assessed individually, with cause,
    responsible part and relationship. Split a row when different parts differ.
-3. **Choreography and modes:** per action, its trigger/owner, full/reduced/none outcomes and a binding
-   to a named preset and recipe/form. Never leave reduced or none to an unspecified default.
+3. **Choreography:** per action, its trigger/owner, the behaviour at the authored timing and a binding
+   to a named preset and recipe/form.
 4. **Interruption and lifecycle:** rapid revisions, reversal and reopen, close/unmount, direct input,
-   live mode and clock changes, and the engine's cancellation responsibility.
+   a zero clock and token changes, and the engine's cancellation responsibility.
 5. **Geometry and performance:** animated axes, measured natural content, constraints, text reflow
    policy, clipping scope and bounded work specific to the component.
-6. **Acceptance scenarios:** the behaviour to prove, including the mode and interruption paths that
-   can actually fail.
+6. **Acceptance scenarios:** the behaviour to prove, including the interruption and immediate-fallback
+   paths that can actually fail.
 
 ### 2.1 Contract references
 
@@ -78,7 +78,7 @@ claims about the component, so they must match the source. `target` names this m
 Every default capability must resolve to an action row and binding; an inherited or composed
 capability names its actual owner and the reference contract without claiming a second local
 implementation. Conversely, every action needs a semantic cause, permitted properties, a
-preset/recipe form and all three mode outcomes.
+preset/recipe form and a named immediate fallback where the target cannot be proved.
 
 A binding anchor must cover every public part named in its action, including internal regions hosted
 by that part. A prose mention alone does not connect an omitted label, badge, submenu or backdrop to
@@ -112,8 +112,8 @@ These apply to every contract; a local file may add stricter rules, never weaker
 
 - **One writer per property.** CSS, Motion and an engine never write the same property on one node.
   A size has one owner per axis; placement, scroll and hit geometry stay with the primitive.
-- **Modes resolve at the writer.** A contract names what its own parts do in full, reduced and none,
-  including live changes and a zero clock. `none` removes duration and delay, not semantics.
+- **One clock at the writer.** A contract names what its own parts do at the authored timing,
+  including token changes and a zero clock. A zero duration removes duration and delay, not semantics.
 - **Cancellation is owned.** Each action names what cancels it: pointer release, lost capture, blur,
   disabled state, a new revision, parent close, unmount. Completion callbacks from a retired owner
   must not detach, cancel or overwrite the current one.
@@ -140,7 +140,7 @@ These apply to every contract; a local file may add stricter rules, never weaker
 A contract may select a reviewed preset and supply measured targets or semantic direction. It may not
 supply new literal durations, easing tuples, distances, scales or physical constants, and it may
 narrow a preset's optional properties but never widen them. Rhythm may differ between components;
-ownership, mode ceilings, readability and native behaviour may not. The preset catalogue owns the
+ownership, interruption, readability and native behaviour may not. The preset catalogue owns the
 values and the override order.
 
 ## 5. Catalogue

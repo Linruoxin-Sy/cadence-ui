@@ -121,27 +121,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -227,13 +206,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -247,12 +226,11 @@ optional.
 
 Complete the base theme setup linked above, including Cadence's easing tokens,
 and ensure Tailwind scans the copied files. There is no additional Sheet-specific
-CSS or asset. Each portalled panel and backdrop resolves its own motion clock,
-including provider `timeScale`: full slides the panel from its own edge and fades
-it while the backdrop fades on its own clock, reduced keeps opacity only, and none
-places the panel immediately. Without a wrapper, Sheet follows the system motion
-preference. An explicit nested full scope still respects the system
-reduced-motion preference.
+CSS or asset. Each portalled panel and backdrop resolves its own motion clock:
+the panel slides from its own edge and fades while the backdrop fades on its own clock, at the
+authored timing. An action that cannot prove its target places the panel immediately instead of
+animating it. Without a wrapper, Sheet uses the document clock. A nested provider inherits
+whatever its CSS does not override.
 
 Usage and the top filter specimen additionally need [Checkbox](/components/checkbox)
 and [Field](/components/field). Controlled form needs Field and
@@ -268,15 +246,15 @@ For manual installation, follow those pages' Manual tabs too. The filter adds
 `label/index.tsx`, `separator/index.tsx` and `input/index.tsx`. Reuse the shared
 files already listed here. These compositions add no npm packages beyond
 Sheet's complete dependency command. The remaining examples need only Sheet,
-the included Button and, for Explicit motion scopes, the included provider.
+the included Button.
 The built-in close icon comes from the required `lucide-react` dependency.
 The site's preview shell is not consumer setup.
 
 In Next.js App Router, Usage, the top filter specimen and Controlled form need
 a client module for their state and event handlers. A long list needs one for
-its initial-focus ref. The four edges, Without the built-in close button, Modal
-behavior and Explicit motion scopes can be composed in a synchronous Server
-Component with their shown JSX elements and serializable props; their existing
+its initial-focus ref. The four edges, Without the built-in close button and Modal
+behavior can be composed in a synchronous Server Component with their shown JSX
+elements and serializable props; their existing
 client directives may also be kept. `render={<Button />}` and synchronous
 `useId` alone do not require a caller client boundary. A ref, event handler,
 `useState`, `useRef`, function-valued `render`, `className(state)` or `style(state)`
@@ -597,56 +575,6 @@ export function SheetModality() {
 }
 ```
 
-## Explicit motion scopes
-
-Ordinary sheets inherit the header clock. This comparison alone fixes none and then restores full in a nested scope. The OS reduced-motion preference still wins. Both the panel and its backdrop resolve the local clock.
-
-<ComponentExample name="without-motion" />
-
-```tsx
-"use client";
-
-import { Button } from "@/components/cadence/button";
-import { CadenceProvider } from "@/components/cadence/lib/provider";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/cadence/sheet";
-
-export function SheetMotionScopes() {
-  return (
-    <CadenceProvider mode="none">
-      <div className="flex flex-wrap gap-3">
-        <Sheet>
-          <SheetTrigger render={<Button variant="outline" />}>Open without motion</SheetTrigger>
-          <SheetContent data-testid="initial-none">
-            <SheetHeader>
-              <SheetTitle>Immediate sheet</SheetTitle>
-              <SheetDescription>No entering motion.</SheetDescription>
-            </SheetHeader>
-          </SheetContent>
-        </Sheet>
-        <CadenceProvider mode="full">
-          <Sheet>
-            <SheetTrigger render={<Button variant="outline" />}>Open nested full</SheetTrigger>
-            <SheetContent data-testid="nested-full">
-              <SheetHeader>
-                <SheetTitle>Nested full sheet</SheetTitle>
-                <SheetDescription>The OS preference still wins.</SheetDescription>
-              </SheetHeader>
-            </SheetContent>
-          </Sheet>
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
-  );
-}
-```
-
 ## When to use
 
 - A task that should keep the page in view: filters, a details panel, settings for the thing behind it.
@@ -678,7 +606,7 @@ export function SheetMotionScopes() {
 
 Authored intensity is **medium**: Sheet owns its panel edge flight, the independently owned backdrop opacity, the panel's measured block size, scoped paint and owned title/description display while Base UI keeps mounting, modality and focus.
 
-Each portal surface resolves its own mode and token clock. A nested full scope restores timing inside none (subject to the system preference). Base parts accept `className(state)` and `style(state)`; caller values merge last. Live reduced drops the edge flight and keeps a short opacity; none settles every target on the first frame and cancels the running writer.
+Each portal surface resolves its own token clock. A nested provider inherits whatever its CSS does not override. Base parts accept `className(state)` and `style(state)`; caller values merge last. An action that cannot prove its target commits immediately and cancels the running writer.
 
 | Phase | Properties | Token | Interruptible |
 | --- | --- | --- | --- |
@@ -711,10 +639,10 @@ quantity and press behavior are that component's own owners, never a second shee
 | Escape | Closes the sheet and returns focus to the trigger. |
 | Enter / Space | Activates the focused control. |
 
-The panel and backdrop resolve local token clocks from the effective mode and time scale, including
-full inside a parent none scope. None places the panel at its open geometry on the first frame and
-cancels the running writer, so no hidden starting pose remains. Caller state callback classes/styles
-still merge last.
+The panel and backdrop resolve local token clocks from the scoped tokens. A nested provider inherits
+whatever its CSS does not override. An action that cannot prove its target places the panel at its
+open geometry immediately and cancels the running writer, so no hidden starting pose remains.
+Caller state callback classes/styles still merge last.
 
 ## Accessibility
 
@@ -741,7 +669,7 @@ reachable and the page behind does not move.
   viewport distance.
 - One measured block-size owner serves the panel's natural height; a side panel's inline size is never
   interpolated, so text does not rewrap per frame.
-- The close control is a `Button`, so its press feedback obeys the same motion mode as the sheet.
+- The close control is a `Button`, so its press feedback follows the same motion clock as the sheet.
 
 ## Notes for AI
 

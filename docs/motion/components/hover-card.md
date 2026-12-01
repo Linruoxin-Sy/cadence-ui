@@ -46,23 +46,23 @@ actual spans that carry a primitive preview string or a directly supplied numeri
 One panel is one declared palette: the same scoped writer covers its background, borders and the foreground that
 plain preview content inherits, so a token change cannot leave an inner paragraph on the old foreground. Actual DOM
 focus/focus-within inside the panel, or an unprovable caller palette, cancels that clock and settles the whole
-declared palette immediately in every mode; focus on the outside trigger alone does not activate this rule. Nested
+declared palette immediately; focus on the outside trigger alone does not activate this rule. Nested
 independently styled parts keep their own owners instead of gaining a second writer here.
 
-## Choreography and modes
+## Choreography
 
-| Trigger / owner                                                                           | Full                                                                                                                          | Reduced                                                      | None                        | Binding → preset → recipe/form                                                                                                  |
-| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Base UI preview open / content                                                            | Opacity and `distance.xs` approach from the resolved anchor side.                                                             | Short opacity only.                                          | Final surface immediately.  | `hover-card.content.enter` → `presence.popup` → `popup.anchored/presence`                                                       |
-| Preview close / content                                                                   | Opacity exit only; all children leave as one surface.                                                                         | Short opacity only.                                          | Closed target immediately.  | `hover-card.content.exit` → `presence.exit` → `exit.fade/opacity`                                                               |
-| Intentional preview content change / shell                                                | Clamp and animate measured natural dimensions; no bounce.                                                                     | Final geometry immediately.                                  | Final geometry immediately. | `hover-card.content.resize` → `geometry.compact` → `geometry.resize/measured`                                                   |
-| Primitive content replacement / text owner                                                | Changed-run replacement with `stagger: none`. Rich previews defer to their composed text owners.                              | Changed-run opacity only.                                    | Final text immediately.     | `hover-card.text.change` → `text.replace` → `text.change/changed-runs`                                                          |
-| Supplied tokens / content                                                                 | Scoped background/border/foreground colour transition. Colour eligibility and immediate-owner priority follow the rule above. | Short colour feedback. Colour obeys the same owner priority. | Final colours immediately.  | `hover-card.surface.colour` → `state.color` → `state.color/surface-foreground`                                                  |
-| Anchor/collision change / positioner                                                      | Correct native placement immediately and cancel obsolete approach direction.                                                  | Same placement.                                              | Same placement.             | `hover-card.position.place` → `engine.native` → `native/base-ui-preview-card` (Base UI PreviewCard positioning (no new recipe)) |
-| Direct numeric Content revision / owned slot, or explicit composed quantity / child owner | Roll changed places only; the same slot never also runs text replacement on its formatted digits.                             | Final number immediately.                                    | Final number immediately.   | `hover-card.quantity.change` → `number.compact` → `number.roll/reels`                                                           |
+| Trigger / owner                                                                           | Action                                                                                                                        | Binding → preset → recipe/form                                                                                                  |
+| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Base UI preview open / content                                                            | Opacity and `distance.xs` approach from the resolved anchor side.                                                             | `hover-card.content.enter` → `presence.popup` → `popup.anchored/presence`                                                       |
+| Preview close / content                                                                   | Opacity exit only; all children leave as one surface.                                                                         | `hover-card.content.exit` → `presence.exit` → `exit.fade/opacity`                                                               |
+| Intentional preview content change / shell                                                | Clamp and animate measured natural dimensions; no bounce.                                                                     | `hover-card.content.resize` → `geometry.compact` → `geometry.resize/measured`                                                   |
+| Primitive content replacement / text owner                                                | Changed-run replacement with `stagger: none`. Rich previews defer to their composed text owners.                              | `hover-card.text.change` → `text.replace` → `text.change/changed-runs`                                                          |
+| Supplied tokens / content                                                                 | Scoped background/border/foreground colour transition. Colour eligibility and immediate-owner priority follow the rule above. | `hover-card.surface.colour` → `state.color` → `state.color/surface-foreground`                                                  |
+| Anchor/collision change / positioner                                                      | Correct native placement immediately and cancel obsolete approach direction.                                                  | `hover-card.position.place` → `engine.native` → `native/base-ui-preview-card` (Base UI PreviewCard positioning (no new recipe)) |
+| Direct numeric Content revision / owned slot, or explicit composed quantity / child owner | Roll changed places only; the same slot never also runs text replacement on its formatted digits.                             | `hover-card.quantity.change` → `number.compact` → `number.roll/reels`                                                           |
 
 `surface.colour` owns the content popup's declared paint. Actual DOM focus/focus-within or that owner's invalid
-state cancels its colour clock and settles the entire declared palette immediately in every mode. Focus on the
+state cancels its colour clock and settles the entire declared palette immediately. Focus on the
 outside trigger alone does not activate this rule. Other colour interpolation requires a verified readable palette;
 nested independently styled parts retain their own owners.
 
@@ -73,7 +73,7 @@ competes with native placement, and a descendant portal is not clipped by the me
 ## Interruption and lifecycle
 
 If an existing shared/caller composition assigns the surviving preview to another trigger or record,
-establish the new direct text/number baseline immediately in all modes and retire the prior entity's
+establish the new direct text/number baseline immediately and retire the prior entity's
 decoration. Use existing trigger/payload identity or the composition's keys, never label equality or
 object allocation. A same-record edit stays eligible; a collision correction for the same anchor
 does not invent a new record. Unknown correspondence uses immediate content without a new public API.
@@ -91,7 +91,7 @@ unchanged.
 - Preserve Preview Card open/close delay, trigger/popup traversal and focus semantics. Animation does not introduce another hover timer or force focus into the preview.
 - Return before close completion reverses the existing surface. Updating a preview never remounts it merely to replay presence.
 - Closing cancels local geometry/text/numeric work. Anchor removal follows Base UI teardown; no retained interactive preview after semantic closure.
-- Live reduced cancels approach and resizing; none/zero clock cancels presentation clocks and completes the current Base UI exit protocol with no added timer hold. Unmount disconnects measurement and composed-owner registrations. Existing trigger/popup pointer and focus operation stays available in every mode.
+- A zero clock cancels approach and resizing; it completes the current Base UI exit protocol with no added timer hold. Unmount disconnects measurement and composed-owner registrations. Existing trigger/popup pointer and focus operation stays available.
 - Async preview content received while closed updates the next view without reopening or starting hidden size work. Reopen and collision/anchor changes invalidate stale exit/direction/size completions; a caller-controlled open value remains authoritative.
 
 Dispatch a direct Content string to the text owner and a supported direct numeric quantity to the numeric owner;
@@ -126,7 +126,7 @@ A focused native editor also takes priority when geometry would move its caret/c
   display slot keeps the exact current text, and a same-record revision keeps the one slot node.
 - Move between trigger and preview while open/close transitions are active; existing interaction delays and focus behavior remain intact, and Escape returns focus to the trigger without autofocusing into the card.
 - Replace a plain hint and update a rich preview with an image/count; only explicit owners animate and layout remains bounded. A direct number and a numeric-looking string stay separate owners.
-- Collision flips, anchor removal, all modes, live downgrade and zero-clock closure leave no orphan or stale measurement.
+- Collision flips, anchor removal and zero-clock closure leave no orphan or stale measurement.
 - A required preview label grows while a nested child resizes or an action has focus; the panel preserves immediate readability and one geometry owner, including async content after close.
 
 - Update a direct numeric Content value, a numeric-looking string and rich quantity content separately; switch string/number types while open and close mid-roll. Verify one display owner, exact accessible/copyable output and no inferred numeric origin.

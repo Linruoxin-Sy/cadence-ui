@@ -101,27 +101,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -207,13 +186,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -227,7 +206,7 @@ installs the Cadence motion runtime and provider: one surface envelope and one s
 row/footer colour owner. The text module is reached only by `nativeTextContext`, which
 keeps the entrance native inside an editable or form context; Table declares no text
 recipe and animates no cell text. Cell content, rich children, editors and caller paint
-keep their own owners, and all three motion modes keep the native table hierarchy.
+keep their own owners, and the native table hierarchy stays intact.
 
 Usage, Footer totals, Density and alignment, Horizontal overflow, and Empty
 results pass serializable props and children and can be composed in a Server
@@ -665,15 +644,13 @@ head, cell and caption keep their authored static colours so a large table gains
 no per-cell clock. A caller-painted row or footer commits its colours
 immediately, and focus or an invalid state inside that region settles its whole
 paint. Changed cell text and quantities are the caller's own native content: Table
-declares no text or number recipe, so a new value commits at once in every mode and
+declares no text or number recipe, so a new value commits at once and
 a virtualized cell carries no stale controller state.
 
 | Phase | Properties | Token | Interruptible |
 | --- | --- | --- | --- |
 | Independent late insertion of the table surface | container opacity; first SSR/hydration paint stays visible | `enter.pop/one-shot` | Yes, retargets the same host |
 | Row hover/expanded/selected, footer surface, footer rule | scoped background, foreground and the footer's top rule at one owner per host | `state.color/css-transition` | Yes, latest paint wins |
-| reduced | short surface opacity and eligible colour, no travel | Same recipes | Live cancellation |
-| none / zero clock | immediate current semantic target; no duration, delay or loop, colour included | Same recipes, zero clock | Cancels active work |
 
 Native table layout owns every column width, row height and wrap decision: Table
 adds no measured size writer, no per-cell observer and no inferred sort. The
@@ -693,8 +670,8 @@ instead of asking the primitive to spring each cell.
   can scroll that ancestor without adding grid keyboard semantics.
 - No layout measurement or data processing runs. Render large datasets through
   application-owned pagination or virtualization; the server markup remains native HTML.
-- Reduced motion keeps only short opacity and eligible colour feedback; the
-  `none` mode commits every declared property, including colour, immediately.
+- A zero duration commits every declared property, including colour, immediately;
+  the entrance and the colour owners otherwise run at the authored timing.
 
 ## Responsiveness and performance
 

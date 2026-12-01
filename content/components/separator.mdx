@@ -25,7 +25,7 @@ npx shadcn@latest add @cadence/separator
 [Manual installation files](https://cadence.dev/r/separator.json)
 
 Keep the listed component and shared runtime files at their relative install paths. The optional
-CadenceProvider controls inherited modes and clocks; without it Separator follows system preference.
+CadenceProvider scopes the shared token clock; without it Separator reads the document clock.
 
 The changing example uses Motion's AnimatePresence from Separator's installed dependencies to retain
 exits. A vertical separator needs a parent with a defined height, as shown in the Vertical example.
@@ -163,12 +163,12 @@ A retained exiting rule becomes inert and hidden from the accessibility tree imm
 
 Authored intensity is **subtle**: A single rule fades for independent presence and orientation replacement, interpolates definite owned lengths and transitions its scoped background.
 
-| Recipe | Owner and full behaviour | reduced | none |
-| --- | --- | --- | --- |
-| `data.transition/one-shot` | Independent entry and orientation replacement share rule opacity. | Short opacity. | Immediate. |
-| `exit.fade/one-shot` | Retained removal on the same opacity owner; re-entry reverses current paint. | Short opacity. | Immediate. |
-| `geometry.resize/measured` | Definite length on the current axis, spring.sizeCompact; old axis releases before orientation replacement. A coordinating parent consumes descendant axes. | Native target size immediately. | Native target size immediately. |
-| `state.color/css-transition` | Scoped background-color, duration.fast and ease.out; current theme/context wins. | Short colour. | Zero duration and delay. |
+| Recipe                       | Action                                                                                                                                                     |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data.transition/one-shot`   | Independent entry and orientation replacement share rule opacity.                                                                                          |
+| `exit.fade/one-shot`         | Retained removal on the same opacity owner; re-entry reverses current paint.                                                                               |
+| `geometry.resize/measured`   | Definite length on the current axis, spring.sizeCompact; old axis releases before orientation replacement. A coordinating parent consumes descendant axes. |
+| `state.color/css-transition` | Scoped background-color, duration.fast and ease.out; current theme/context wins.                                                                           |
 
 One real rule keeps its DOM identity through orientation changes. Parent appearance is consumed once;
 there are no text, number, hover, press or rotation effects. Passive reflow, unknown sizes, conflicting

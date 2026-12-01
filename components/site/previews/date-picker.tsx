@@ -223,9 +223,6 @@ function CustomParts() {
     </div>
   );
 }
-function WithoutMotion() {
-  return <DatePickerDemo label="Static appointment" defaultValue={new Date(2026, 10, 12)} calendarProps={calendar} />;
-}
 export function DatePickerPreview({ example }: { example?: string }) {
   let content = <Appointment />;
   switch (example) {
@@ -261,9 +258,6 @@ export function DatePickerPreview({ example }: { example?: string }) {
       break;
     case "custom-parts":
       content = <CustomParts />;
-      break;
-    case "without-motion":
-      content = <WithoutMotion />;
       break;
   }
   return (

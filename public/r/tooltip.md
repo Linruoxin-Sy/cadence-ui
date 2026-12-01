@@ -119,27 +119,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -225,13 +204,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -247,11 +226,10 @@ Complete the base theme setup linked above and ensure Tailwind scans the
 copied files. Include the Cadence easing and motion-scale tokens used by the
 popup classes. No additional item-specific CSS or external asset is required.
 The hint fades in and out on one short opacity envelope, with no travel or
-scale; reduced keeps the same short opacity at the reduced clock, and none
-settles it on the first frame. The portalled popup resolves its own mode and
-token clock. Standalone components follow the system
-motion preference; an optional `CadenceProvider` controls a subtree, and nested
-full still respects system reduced motion.
+scale, at the authored timing. The portalled popup keeps the token scope it was
+opened in. Standalone components use the document clock; an optional
+`CadenceProvider` scopes a subtree's tokens, and a nested provider inherits
+whatever its CSS does not override.
 
 [Button](https://cadence.dev/components/button#installation) is used by Usage,
 the top specimen and every body example. Copy its complete Manual setup,
@@ -263,8 +241,8 @@ npm install lucide-react
 ```
 
 Logical sides and RTL imports Base UI `DirectionProvider` from the already
-required `@base-ui/react` package. Explicit motion scopes uses the included
-Cadence provider. The site's preview shell is not consumer setup.
+required `@base-ui/react` package. The included Cadence
+provider is optional. The site's preview shell is not consumer setup.
 
 In Next.js App Router, Controlled needs a caller client module for its state
 and event handlers. The other examples and top specimen contain serializable
@@ -293,7 +271,7 @@ its Cadence default is `delay={0}`. Without a provider or trigger override,
 Base UI uses 600ms. A trigger's `delay` overrides the initial delay; an active
 provider group can show adjacent hints immediately. Keyboard focus opens
 immediately. Trigger `closeDelay` controls hover closing. These interaction
-delays are independent of motion mode, including none.
+delays are independent of the motion clock.
 
 Give icon-only triggers an accessible name such as `aria-label`. Cadence adds
 `role="tooltip"` and links the open popup through `aria-describedby`; the hint
@@ -534,39 +512,6 @@ export function ControlledTooltip() {
 }
 ```
 
-## Explicit motion scopes
-
-These explicit overrides show none from insertion and full restored within that none scope, subject to OS reduction. Other examples inherit the site header. The tooltip delay is interaction timing and is independent of its motion mode.
-
-<ComponentExample name="without-motion" />
-
-```tsx
-"use client";
-
-import { Button } from "@/components/cadence/button";
-import { CadenceProvider } from "@/components/cadence/lib/provider";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/cadence/tooltip";
-
-export function TooltipMotionScopes() {
-  return (
-    <CadenceProvider mode="none">
-      <div className="flex flex-wrap gap-3">
-        <Tooltip>
-          <TooltipTrigger render={<Button variant="outline" />}>Open without motion</TooltipTrigger>
-          <TooltipContent data-testid="initial-none">Immediate tooltip</TooltipContent>
-        </Tooltip>
-        <CadenceProvider mode="full">
-          <Tooltip>
-            <TooltipTrigger render={<Button variant="outline" />}>Open nested full</TooltipTrigger>
-            <TooltipContent data-testid="nested-full">The OS preference still wins</TooltipContent>
-          </Tooltip>
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
-  );
-}
-```
-
 ## When to use
 
 - An icon-only control whose meaning is not obvious from the icon alone.
@@ -593,7 +538,7 @@ export function TooltipMotionScopes() {
 
 Authored intensity is **medium**: Tooltip owns one short opacity envelope on its own hint surface, a clamped measured width and height when the hint changes, scoped surface and foreground paint, and the changed-run text and compact quantity owners; Base UI keeps positioning, focus, intent delays and unmount, and rich children keep their own composed owners.
 
-Each portal surface resolves its own mode and token clock. A nested full scope restores timing inside none (subject to the system preference). Base parts accept `className(state)` and `style(state)`; caller values merge last. Live reduced keeps the same short opacity on the reduced clock; none settles the hint on the first frame and cancels the running writer instead of post-dating the open/close event.
+Each portal surface keeps the token scope it was opened in, and a nested provider inherits whatever its CSS does not override. Base parts accept `className(state)` and `style(state)`; caller values merge last. A hint that cannot prove its target settles on the first frame and cancels the running writer instead of post-dating the open/close event.
 
 | Phase | Properties | Token | Interruptible |
 | --- | --- | --- | --- |

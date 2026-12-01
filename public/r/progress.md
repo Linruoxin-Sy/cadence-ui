@@ -111,27 +111,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -217,13 +196,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -241,16 +220,16 @@ package remain required imports.
 Complete the base theme setup linked above and ensure Tailwind scans the copied
 files. Progress needs no additional item-specific CSS, icon package or external
 asset. Its full-width indicator uses `scaleX` for determinate updates through
-`data.transition`; reduced and none place the new fraction immediately, as does
-a revised range or a determinate/indeterminate boundary. A null value pulses
-through one theme-clock opacity owner in full and stays static in reduced and
-none. Continuous loops follow the theme animation token, not the provider speed.
-Standalone bars follow the system motion preference; an optional `CadenceProvider`
-controls a subtree, and nested full still respects system reduced motion.
+`data.transition` at the authored timing; an action that cannot prove its target places the new
+fraction immediately, as does a revised range or a determinate/indeterminate boundary. A null value
+pulses through one theme-clock opacity owner. Continuous loops follow the theme animation token,
+not a recipe clock. Standalone bars use the document clock; an optional
+`CadenceProvider` scopes a subtree's tokens, and a nested provider inherits whatever its CSS does
+not override.
 
-Usage, the top specimen, Labelled, Indeterminate, Complete, Custom range,
-Composed track and Explicit motion scopes use only Progress and its included
-helpers. Caller-owned progress also needs [Button](/components/button):
+Usage, the top specimen, Labelled, Indeterminate, Complete, Custom range and
+Composed track use only Progress and its included helpers. Caller-owned
+progress also needs [Button](/components/button):
 
 ```install
 npx shadcn@latest add @cadence/button
@@ -270,9 +249,9 @@ is not consumer setup.
 In Next.js App Router, Usage, Labelled, Indeterminate, Complete, Composed track
 and the top specimen can be composed in synchronous Server Components with
 the shown serializable props. Custom range needs a caller client module for
-its function-valued `getAriaValueText`. Caller-owned progress and Explicit
-motion scopes need one for `useState` and slider change handlers; the former
-also handles a button click. Synchronous `useId` alone does not require a
+its function-valued `getAriaValueText`. Caller-owned progress needs one for
+`useState` and slider change handlers; it also handles a button click.
+Synchronous `useId` alone does not require a
 client boundary. Caller refs, event handlers, function-valued `render`,
 `className(state)`, `style(state)` or `ProgressValue` children also need a
 caller client boundary. Preserve the installed sources' client directives.
@@ -361,7 +340,7 @@ export function LabelledProgress() {
 
 ## Indeterminate
 
-A null value omits aria-valuenow and pulses the full track using opacity. The pulse stops under reduced and none, and follows the theme animation token rather than the provider speed when it runs.
+A null value omits aria-valuenow and pulses the full track using opacity. The pulse follows the theme animation token rather than a recipe clock.
 
 <ComponentExample name="indeterminate" />
 
@@ -496,50 +475,6 @@ export function CallerProgress() {
 }
 ```
 
-## Explicit motion scopes
-
-The first indeterminate indicator is fixed to none from its first DOM appearance, with no opacity loop. The second bar explicitly requests full within that outer none scope; its external slider changes only that value, and system reduced motion still wins. Ordinary bars inherit the header.
-
-<ComponentExample name="without-motion" />
-
-```tsx
-"use client";
-
-import { useId, useState } from "react";
-import { CadenceProvider } from "@/components/cadence/lib/provider";
-import { Progress } from "@/components/cadence/progress";
-
-export function StaticProgress() {
-  const id = useId();
-  const [value, setValue] = useState(20);
-  return (
-    <CadenceProvider mode="none">
-      <div className="grid w-full max-w-sm gap-4">
-        <div data-testid="initial-none">
-          <Progress value={null} aria-label="Static progress" />
-        </div>
-        <CadenceProvider mode="full">
-          <div data-testid="explicit-full" className="grid gap-3">
-            <label htmlFor={id} className="grid gap-2 text-sm">
-              Explicit full progress
-              <input
-                id={id}
-                type="range"
-                min={0}
-                max={100}
-                value={value}
-                onChange={(event) => setValue(Number(event.target.value))}
-              />
-            </label>
-            <Progress value={value} aria-label="Explicit full progress" />
-          </div>
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
-  );
-}
-```
-
 ## When to use
 
 - Work with a measurable end: an upload, an import, a multi-step build.
@@ -590,16 +525,13 @@ Recipes: `data.transition/one-shot`, `data.transition/continuous`, `state.color/
 | label text change  | changed runs only, `stagger: none`      | `text.change/changed-runs`     | yes           |
 | colour change      | track background, label/value foreground | `state.color/css-transition`  | yes           |
 | content growth     | measured root height, clamped            | `geometry.resize/measured`     | yes           |
-| reduced            | fill, text, digits and geometry settle; no pulse, short colour | –         | –             |
-| none               | no transition, delay or loop of any property, colour included | –          | –             |
 
 The fill is a `scaleX` transform on an element that keeps the full track width, so a value change never
-triggers layout. Under `reduced` the fill places the new value immediately — position is information, the
-animation is not — and the indeterminate pulse stops because a repeated opacity loop is decorative motion,
-not state. Under `none` every property, including colour, reaches its semantic target with no duration or
-delay. A revised `min`/`max`, `format` or `locale` that changes normalization, and any determinate ↔
-indeterminate boundary, settle the fill through a zero-length clock so the new geometry is placed instead
-of being interpolated from a full-width indeterminate shape.
+triggers layout. Position is information: the fill follows the authored timing, and an action that cannot
+prove its target places the new value immediately. A revised `min`/`max`, `format` or `locale` that
+changes normalization, and any determinate ↔ indeterminate boundary, settle the fill through a
+zero-length clock so the new geometry is placed instead of being interpolated from a full-width
+indeterminate shape.
 
 ## Keyboard interactions
 

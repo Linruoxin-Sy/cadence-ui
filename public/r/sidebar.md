@@ -149,27 +149,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -255,13 +234,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -319,8 +298,8 @@ containing transform and absolute desktop panels in these embedded examples
 are local layout choices. Caller `style.transform` on Sidebar takes ownership
 of desktop positioning and suppresses its offcanvas motion.
 
-Sidebar coordinates desktop offcanvas translation and icon widths from the occupied gap in full;
-reduced and none update geometry immediately. Unsupported layouts use native immediate geometry. Mobile Sheet, buttons, tooltips and loading
+Sidebar coordinates desktop offcanvas translation and icon widths from the occupied gap, and
+unsupported layouts use native immediate geometry. Mobile Sheet, buttons, tooltips and loading
 skeletons keep
 their own inherited motion contracts; install their helpers even if you only
 use desktop navigation.
@@ -1639,7 +1618,7 @@ export function Example() {
 
 ## Loading navigation
 
-The caller swaps two deterministic skeleton rows for a real navigation row. showIcon adds a skeleton glyph. The loading status supplies an accessible label; skeleton widths are stable between server and client. Pulse follows Skeleton's own inherited motion contract and stops in none.
+The caller swaps two deterministic skeleton rows for a real navigation row. showIcon adds a skeleton glyph. The loading status supplies an accessible label; skeleton widths are stable between server and client. Pulse follows Skeleton's own inherited motion contract.
 
 <ComponentExample name="loading-navigation" />
 
@@ -1727,7 +1706,7 @@ export function Example() {
 
 ## Caller updates
 
-Only this named behavior example adds and removes application data. Stable keys preserve surviving menu nodes. The input value lives above Sidebar and survives desktop toggles, header mode changes and mobile remounts. Sidebar does not fetch data, own permissions, validate the draft or animate row insertion.
+Only this named behavior example adds and removes application data. Stable keys preserve surviving menu nodes. The input value lives above Sidebar and survives desktop toggles and mobile remounts. Sidebar does not fetch data, own permissions, validate the draft or animate row insertion.
 
 <ComponentExample name="caller-updates" />
 
@@ -1828,8 +1807,8 @@ A changed plain label replaces its changed graphemes in place, so an untouched w
 while the rest of the row stays still. A plain numeric badge rolls only the digit places that
 changed, and a string badge is text, never a parsed count. A label update while the lane is hidden
 —a collapsed panel, or a closed mobile Sheet—establishes the current value without starting visual
-work, so nothing fades behind clip. Reduced keeps the short changed-run opacity and settles the count
-immediately; none does both at once. A formatted or rich badge needs an explicit composed numeric
+work, so nothing fades behind clip. The changed-run opacity keeps its authored short fade; an unprovable count
+settles at once. A formatted or rich badge needs an explicit composed numeric
 owner, and a MenuButton whose children are a link, ref or extra sibling keeps native text.
 
 Both bindings run only where the shared text engine proves the actual font: this example scopes a
@@ -2021,138 +2000,6 @@ export function Example() {
 }
 ```
 
-## Without motion
-
-This explicit local provider is fixed to none from the first render. Desktop positions and gaps update immediately; mobile Sheet, composed buttons and tooltips also inherit none. Other examples inherit the site header and system preference. This override does not configure neighboring examples.
-
-<ComponentExample name="without-motion" />
-
-```tsx
-"use client";
-
-import { Home, Inbox, Settings } from "lucide-react";
-import { type CSSProperties, type ReactNode, useId, useState } from "react";
-import { CadenceProvider } from "@/components/cadence/lib/provider";
-import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarInput, SidebarInset, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarRail, SidebarTrigger } from "@/components/cadence/sidebar";
-
-function Frame({
-  label,
-  children,
-  content,
-  side = "left",
-  defaultOpen = true,
-  open,
-  onOpenChange,
-}: {
-  label: string;
-  children: ReactNode;
-  content?: ReactNode;
-  side?: "left" | "right";
-  defaultOpen?: boolean;
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-}) {
-  return (
-    <SidebarProvider
-      defaultOpen={defaultOpen}
-      open={open}
-      onOpenChange={onOpenChange}
-      style={{ "--sidebar-width": "12rem" } as CSSProperties}
-      className={`relative isolate h-96 min-h-96 overflow-hidden rounded-lg border [transform:translateZ(0)] ${side === "right" ? "flex-row-reverse" : ""}`}
-    >
-      {children}
-      <SidebarInset render={<section />} aria-label={`${label} content`} className="min-w-0 gap-3 p-3">
-        <SidebarTrigger aria-label={`Toggle ${label}`} />
-        <p className="text-sm font-medium">Project overview</p>
-        {content ?? <p className="text-xs text-muted-foreground">Your workspace content.</p>}
-      </SidebarInset>
-    </SidebarProvider>
-  );
-}
-
-function Navigation({ label }: { label: string }) {
-  const target = useId();
-  const [query, setQuery] = useState("");
-  return (
-    <>
-      <SidebarHeader>
-        <strong className="truncate text-sm group-data-[collapsible=icon]:hidden">Acme workspace</strong>
-        <SidebarInput
-          className="group-data-[collapsible=icon]:hidden" aria-label={`Search ${label}`}
-          placeholder="Search workspace"
-          value={query}
-          onValueChange={setQuery}
-        />
-      </SidebarHeader>
-      <SidebarContent>
-        <nav aria-label={label}>
-          <SidebarGroup>
-            <SidebarGroupLabel>Workspace</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {(
-                  [
-                    [Home, "Overview"],
-                    [Inbox, "Inbox"],
-                    [Settings, "Settings"],
-                  ] as const
-                )
-                  .filter(([, text]) => text.toLowerCase().includes(query.toLowerCase()))
-                  .map(([Icon, text]) => (
-                    <SidebarMenuItem key={text}>
-                      <SidebarMenuButton
-                        render={<a href={`#${target}`} aria-current={text === "Overview" ? "page" : undefined} />}
-                        isActive={text === "Overview"}
-                        tooltip={text}
-                      >
-                        <Icon aria-hidden="true" />
-                        <span>{text}</span>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-            <p id={target} className="sr-only">
-              Workspace navigation destination
-            </p>
-          </SidebarGroup>
-        </nav>
-      </SidebarContent>
-      <SidebarFooter>
-        <span className="truncate text-xs group-data-[collapsible=icon]:hidden">Acme team</span>
-      </SidebarFooter>
-      <SidebarRail />
-    </>
-  );
-}
-
-function Workspace({
-  label,
-  side = "left",
-  variant = "sidebar",
-  collapsible = "offcanvas",
-  defaultOpen = true,
-}: {
-  label: string;
-  side?: "left" | "right";
-  variant?: "sidebar" | "floating" | "inset";
-  collapsible?: "offcanvas" | "icon" | "none";
-  defaultOpen?: boolean;
-}) {
-  return (
-    <Frame label={label} side={side} defaultOpen={defaultOpen}>
-      <Sidebar side={side} variant={variant} collapsible={collapsible} className="md:absolute md:h-full">
-        <Navigation label={label} />
-      </Sidebar>
-    </Frame>
-  );
-}
-
-export function Example() {
-  return <CadenceProvider mode="none"><Workspace label="Instant navigation" /></CadenceProvider>;
-}
-```
-
 ## When to use
 
 - Persistent workspace navigation in dashboards.
@@ -2216,8 +2063,8 @@ Authored intensity is **medium**: The reserved gap and panel position share a si
 | Changed plain label or string badge | changed-run opacity on that label host | `text.change/changed-runs` | Yes, a newer value retargets the run and a hidden lane settles it. |
 | Changed plain numeric badge | place-value translation of changed digits | `number.roll/reels` | Yes, a newer count retargets the same places. |
 
-Full drives the actual gap and panel position from one clamped size spring. Initial state is native;
-there is no mounting reveal. Reduced, none and zero clock reach the current destinations immediately.
+The gap and panel position follow one clamped size spring. Initial state is native;
+there is no mounting reveal. A target that cannot be measured reaches its destination immediately.
 Icon gap/container widths use the same scalar, including floating/inset endpoint differences. Plain
 GroupLabel text and a MenuButton with an icon and a final plain text span use destination-width label
 layout. The label stays hidden until the size owner actually completes, then may fade in. Collapse
@@ -2227,7 +2074,7 @@ and controls are never copied. Native CSS supplies the resting widths and
 positions; temporary effects are released on completion or cancellation. Caller `style.transform`
 owns panel placement and suppresses this coupled animation. Unsupported or unavailable geometry
 uses immediate native layout. Focused editing in the Sidebar/Inset, native pointer capture, passive
-width/viewport changes and live mode downgrades settle both dependent properties. The same desktop
+width/viewport changes and a live clock change settle both dependent properties. The same desktop
 panel and input nodes survive toggles.
 
 Two disjoint paint regions each own one short colour clock, and their properties never overlap.
@@ -2237,13 +2084,13 @@ surface region covers the shell, the inset, the submenu rule and the non-item gr
 paint. Hovering, an active route and a selected row are ordinary state paint; DOM focus
 (including focus-within) or the region's own invalid state cancels that region's clock and lands
 its declared paint at once, including the shell that contains the focused control. A focus in one
-region leaves an unrelated region eligible, and an active route is not treated as focus. Reduced
-keeps this short colour feedback; none reaches every declared value and every delay immediately.
+region leaves an unrelated region eligible, and an active route is not treated as focus. An unprovable
+palette reaches every declared value immediately.
 
 A menu action with `showOnHover` has one opacity owner: a pointer reveal fades in and a pointer hide
 fades out on that same host, while focus or an open popup exposes it immediately. Collapse stays
 authoritative, so collapsing to the icon rail retires a pending reveal instead of completing or
-replaying it. Reduced keeps the short pointer opacity and none settles both directions at once.
+replaying it. The pointer opacity keeps its authored short fade in both directions.
 Caller `style.opacity` and caller `transition` declarations revoke the channel instead of competing
 with it.
 
@@ -2258,13 +2105,13 @@ badge own one changed-run channel each: only changed graphemes are replaced, an 
 its identity, and rapid updates retarget instead of queueing. A caller-authored span keeps its
 element, props and ref. A direct numeric badge rolls only the digit places that changed, with carry
 and sign handled by the shared number semantics; a formatted or rich badge keeps its caller's numeric
-owner, and a badge string stays text. Reduced keeps the short changed-run opacity and settles counts
-immediately; none reaches both at once. While the label lane is hidden — the desktop panel collapsed,
+owner, and a badge string stays text. The changed-run opacity keeps its authored short fade; an
+unprovable count settles immediately. While the label lane is hidden — the desktop panel collapsed,
 or the mobile Sheet closed — a changed label or count establishes the current value without starting
 its own visual work, and a later expansion reveals the established value.
 
 Mobile delegates `popup.anchored` / `exit.fade` to Sheet. Button press, tooltip popup and Skeleton pulse
-are owned by those dependencies, not extra Sidebar recipes. Their effective mode follows the provider.
+are owned by those dependencies, not extra Sidebar recipes. Their effective clock follows the document or provider scope.
 
 SidebarSeparator inherits Separator’s independent `data.transition/one-shot` rule entrance.
 Native stretching stays immediate. This records the existing dependency owner; Sidebar retains
@@ -2300,7 +2147,7 @@ committed changes and invalidation, never on animation frames; no interactive co
 Icon labels use explicit part registrations and bounded destination reads. Their known paint and
 viewport regions join the shared 50-visual preflight before measurement. There is no persistent
 will-change or animation timer. Child input
-values survive desktop state and motion-mode updates. Render only the navigation items the application needs.
+values survive desktop state and token updates. Render only the navigation items the application needs.
 
 ## Notes for AI
 

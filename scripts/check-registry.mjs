@@ -6,7 +6,7 @@
  *   - the untracked llms files exist (build output); the full one matches the expanded docs
  *   - UI and block items declare `meta.batch`, `meta.upstream`, `meta.motion`, `meta.intensity`
  *   - the per-item source gzip is reported, not compared
- *   - no component imports a validation library or an alias, and every animated file has a reduced branch
+ *   - no component imports a validation library or an alias, and every animated file reads the shared clock
  *   - intra-registry dependencies are namespaced (`@cadence/<id>`) and exist
  *   - the three copies of the CSS motion tokens agree (globals.css, cadence-theme, animation-system.md §2.3)
  *   - export names are unique across items (so one `export *` index works)
@@ -232,17 +232,17 @@ for (const item of registry.items) {
     if (VALIDATION_IMPORT.test(source)) {
       problems.push(`${item.name}: ${file.path} imports a validation library (P11)`);
     }
-    // Non-JSX library controllers receive mode/host policy from their adapter;
-    // connected recipe evidence and executed mode coverage validate that path.
-    // The DOM branch requirements apply to component and JSX adapter files.
+    // Every animated component and JSX adapter reads the shared motion clock. Library
+    // controllers resolve their recipes through that same source; the check only proves
+    // the component does not start a private animation surface.
     const componentSource = isComponent(item) && (file.type !== "registry:lib" || /\.[jt]sx$/.test(file.path));
     if (componentSource && !source.includes("data-slot")) {
       problems.push(`${item.name}: ${file.path} has no data-slot attribute`);
     }
 
     const animated = componentSource && ANIMATION_IMPORT.test(source);
-    if (animated && !/useCadenceMotion|useReducedMotion|data-motion/.test(source)) {
-      problems.push(`${item.name}: ${file.path} animates without a reduced-motion branch`);
+    if (animated && !source.includes("useCadenceMotion")) {
+      problems.push(`${item.name}: ${file.path} animates without useCadenceMotion`);
     }
     if (isComponent(item)) bytes += gzipSync(source).length;
   }
