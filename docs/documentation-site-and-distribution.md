@@ -146,8 +146,8 @@ visible; initial SSR folds are CSS-reserved and no-JS retains readable complete 
 Every component page requires Command/Manual; there is no separate source disclosure or legacy
 rendering path. Build/check parse the Markdown boundaries and require a real, nonempty install
 fence under Command and exactly one canonical standalone source link under Manual. Marker-like
-text inside code is ordinary source text. The browser suite enumerates every registry component,
-so a missing installation method cannot silently remove a page from acceptance.
+text inside code is ordinary source text. `pnpm registry:check` requires a documented page for every
+registry item, so a missing installation method cannot silently remove a page from acceptance.
 Expanded installation bodies use LF, matching `.gitattributes`. CRLF authoring is accepted and
 normalized before expansion so committed JSON docs agree with text in a fresh checkout.
 
@@ -403,10 +403,10 @@ The switcher is the registry's tab block with `tab` / `onTabChange` wired to
 `cadence-package-manager`, so a click in one fence moves every other fence on the page and the next
 visit starts on the same manager. The command stays in the markdown, so the payload an agent reads
 at `/r/<id>.md` is still something it can run. Every `content/components/*.mdx` uses the `install`
-fence for its Installation section, and every package-manager fence in the installation guide
-parses, which `tests/site/package-manager.test.tsx` enforces; the shared, remembered selection is
-proven in `tests/site/package-manager-block.test.tsx` and, after hydration in a real browser, in
-`tests/e2e/package-manager.spec.ts`.
+fence for its Installation section, and `pnpm registry:check` verifies each page keeps the ordered
+Command/Manual boundaries, a nonempty fence and the manual-install link (`scripts/doc-template.mjs` →
+`scripts/installation.mjs`). The shared, remembered selection lives in
+`components/site/package-manager-preference.tsx` and is not asserted by the gate.
 
 ### 2.4 Document entrance
 

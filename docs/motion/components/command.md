@@ -126,7 +126,8 @@ required command labels, shortcut glyphs and focus rings are never temporarily t
 
 ## Acceptance scenarios
 
-Executed in `tests/components/command.test.tsx`: the inline root entrance, the composed Dialog panel entrance and
+No current lane asserts these scenarios — `pnpm check` only resolves this id and checks its exports
+(`tests/smoke/registry-imports.test.tsx`): the inline root entrance, the composed Dialog panel entrance and
 exit, the composed Input Group frame entrance, the composed Dialog title replacement, surface and foreground colour
 owners for the root, empty state, input divider, separator, item, shortcut and composed Dialog regions, and the
 item/empty/shortcut changed-run replacement. Each action runs at the authored timing and again with a zero

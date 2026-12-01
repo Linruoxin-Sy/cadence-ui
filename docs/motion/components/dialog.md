@@ -98,7 +98,9 @@ animate per dialog; no per-child entrances or resize feedback are added.
 
 ## Acceptance scenarios
 
-Executed in `tests/components/dialog.test.tsx`: the panel and backdrop entrance/exit, the measured content revision,
+No current lane asserts these scenarios — `pnpm check` only resolves this id and checks its exports
+(`tests/smoke/registry-imports.test.tsx`): the panel and backdrop entrance/exit, the measured content revision,
 changed title and description strings, changed direct quantities, the content and overlay surface colour owners and
 the title/description foreground owner. Each runs at the authored timing, and the native
-built-in close regions are verified as non-animated boundaries.
+built-in close regions are verified as non-animated boundaries. `tests/smoke/interactions.test.tsx` opens and
+closes a dialog, but asserts nothing about that motion.

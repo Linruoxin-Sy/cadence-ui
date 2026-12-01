@@ -7,8 +7,8 @@ import { describe, expect, test } from "vitest";
  * its registry entry fails here in milliseconds instead of in an installed-payload audit.
  *
  * It deliberately asserts nothing about what the component renders. The interaction file
- * covers behaviour for the primitives that own the shared plumbing; a per-component
- * appearance contract is what `pnpm test:full` is for, and that lane is opt-in now.
+ * covers behaviour for the primitives that own the shared plumbing; the per-component
+ * appearance contracts in `docs/motion/components/` are manual acceptance, not a lane.
  */
 const entries = import.meta.glob<Record<string, unknown>>("../../registry/cadence/*/index.tsx");
 

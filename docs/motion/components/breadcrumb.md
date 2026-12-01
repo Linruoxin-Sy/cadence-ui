@@ -68,8 +68,9 @@ The shipped adapter follows that rule as follows: the list commits `geometry.res
 
 ## Acceptance scenarios
 
-Executed in the component suite (`tests/components/breadcrumb.test.tsx`) through one
-bounded scene with exactly one host per owned slot:
+No current lane asserts these rows; `pnpm check` only resolves this id and checks its exports
+(`tests/smoke/registry-imports.test.tsx`). The deleted contract suite ran one bounded scene with exactly one
+host per owned slot:
 
 - List insertion runs `breadcrumb.list.enter` only; a later crumb insertion or removal runs the item causes on
   each retained host and keeps the existing DOM nodes.

@@ -91,8 +91,9 @@ fades. Neither branch is a second writer.
 ### Measured in the shipped composition
 
 The site demo is the measured subject: single-month Calendar, its own caller paint classes, and a label that
-is already formatted. Browser samples live in `tests/e2e/date-picker.spec.ts`; the browser captures
-and the frame samples below were taken from `next start` on the production build.
+is already formatted. The captures and frame samples below were taken from `next start` on the production
+build by a browser lane that was deleted with the contract suite, so they record a past measurement rather
+than a lane that can be rerun.
 
 - `date-picker.popup.enter` — settled: 60 frames with `opacity: 1`, `transform: none` and
   `data-cadence-entry-settled` on the panel, because Calendar autofocuses a day inside it and the anchored
@@ -151,7 +152,8 @@ unverified shell. The block registers no resize observer of its own and observes
 
 ## Acceptance scenarios
 
-Executed in `tests/components/date-picker.test.tsx` unless a row states otherwise:
+No current lane asserts these rows — `pnpm check` only resolves this id and checks its exports
+(`tests/smoke/registry-imports.test.tsx`) — unless a row states otherwise:
 
 - Open the popover, select, clear and rapidly replace single and range values, including a partial range and a
   controlled `undefined`; the Calendar and label hosts stay the same elements and selection stays open.

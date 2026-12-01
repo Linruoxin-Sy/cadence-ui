@@ -145,7 +145,8 @@ activation actually reaches the submenu. Do not postpone native focus or alter s
 
 ## Acceptance scenarios
 
-Executed in `tests/components/dropdown-menu.test.tsx`: the anchored entrance and exit, the measured shell revision,
+No current lane asserts these scenarios — `pnpm check` only resolves this id and checks its exports
+(`tests/smoke/registry-imports.test.tsx`): the anchored entrance and exit, the measured shell revision,
 changed plain item/label/shortcut strings, the per-row surface-foreground palette, the popup surface and the
 label/shortcut foreground and separator rule owners, the checkbox/radio indicator revision, and the native Base UI
 focus/typeahead and positioning boundaries plus the composed quantity and rich-content boundaries. Each action runs

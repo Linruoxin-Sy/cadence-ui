@@ -92,7 +92,8 @@ focus and hidden-until-found handling authoritative rather than holding empty sp
 
 ## Acceptance scenarios
 
-Executed in `tests/components/collapsible.test.tsx`: the measured content revision, the retained inner paint
+No current lane asserts these scenarios — `pnpm check` only resolves this id and checks its exports
+(`tests/smoke/registry-imports.test.tsx`): the measured content revision, the retained inner paint
 entrance and exit, the trigger colour owner with an unverifiable caller palette, changed plain trigger/body
 text, changed direct quantities, the native disclosure open/close phase, a live zero clock,
 and the composed rich-content boundaries on both label and value regions.

@@ -152,13 +152,17 @@ Navigation labels lay out at their destination inline-size before the separate s
 
 ## Acceptance scenarios
 
+No current lane asserts these rows: the contract suite that produced them was deleted with ADR-030, and
+`pnpm check` only resolves this id and checks its exports (`tests/smoke/registry-imports.test.tsx`). The rows
+below record what that suite and the local browser matrix covered.
+
 - independently slow the label fade and accelerate the size preset, then reverse collapse
   while labels change. The shell never waits for opacity; unusable label paint settles, the latest
   hidden text does not animate, and a retired reveal cannot expose collapsed content. Repeat with
   zero clock and a focus action during expansion, preserving accessible
   names and the same coupled container/gap owner. The changed-label half is now exercised: a label
-  update while the lane is hidden establishes content with no run and a later expansion reveals it
-  (`tests/components/sidebar.test.tsx`, `.cache/sidebar-s3/`). Still open: slowing that fade against
+  update while the lane is hidden establishes content with no run and a later expansion reveals it.
+  Still open: slowing that fade against
   the size preset and the focus action during expansion.
 
 - collapse from an external control while a SidebarInput or known Inset editor remains
@@ -171,21 +175,23 @@ Navigation labels lay out at their destination inline-size before the separate s
 - Proven for the desktop container/gap pair: reverse offcanvas transitions on both sides and the icon
   transition on the left rail, inspect the three variants (sidebar/floating/inset) at
   `--sidebar-width: 12rem`, and inspect matching container and page gap geometry.
-  `tests/e2e/sidebar-s1-geometry.spec.ts` records the paired projection frame by frame (reserved gap
+  The paired projection was recorded frame by frame (reserved gap
   width and panel offset obey one value), the in-flight reversal through that shell's own trigger, the
   icon rail resized from the same scalar, a width-token change issued mid-collapse that lands on the
   new extent, a live zero-duration change mid-collapse, and a
   breakpoint change that retires the desktop projection before the Sheet mounts. Screenshots for the
-  matrix (both sides × light/dark × narrow/wide) are written to `.cache/sidebar-s1/`.
-- resize across the mobile breakpoint during motion, reopen Sheet and navigate a route; no double entrance or stale transform remains. The desktop half is proven above: the panel unmounts and no running animation survives into the Sheet. The mobile half is now recorded: opening and closing the Sheet from the trigger inherits its own edge entry/exit with no desktop animation alongside it, and a breakpoint change retires the desktop projection before the panel mounts (`.cache/sidebar-s3/mobile-*`). Still open: navigating a route while the Sheet is mid-exit.
-- Proven: change a plain badge/label, use sidebar-input and keyboard navigation while collapsed, and verify accessibility/hit regions. `tests/components/sidebar.test.tsx` updates a plain GroupLabel, a MenuButton label, a string badge and a plain numeric badge in place and confirms the input keeps its native editing surface; `.cache/sidebar-s3/` holds the label and badge matrix across light/dark.
+  matrix (both sides × light/dark × narrow/wide) were recorded locally and are not committed.
+- resize across the mobile breakpoint during motion, reopen Sheet and navigate a route; no double entrance or stale transform remains. The desktop half is proven above: the panel unmounts and no running animation survives into the Sheet. The mobile half is now recorded: opening and closing the Sheet from the trigger inherits its own edge entry/exit with no desktop animation alongside it, and a breakpoint change retires the desktop projection before the panel mounts. Still open: navigating a route while the Sheet is mid-exit.
+- Proven: change a plain badge/label, use sidebar-input and keyboard navigation while collapsed, and verify accessibility/hit regions. The deleted component suite updated a plain GroupLabel, a MenuButton label, a string badge and a plain numeric badge in place and confirms the input keeps its native editing surface; the label and badge matrix across light/dark was recorded locally and is not committed.
 - verify zero clock, live clock change, SSR initial state and unmount during desktop/mobile exit. Live zero-duration change of the coupled geometry itself is proven above, and the changed label/count halves settle immediately. The SSR and mobile-exit halves remain open.
 - Partly proven: change side, width tokens or available space during a toggle, including floating/inset variants. Both sides and the three variants resolve from the actual variables, and a `--sidebar-width` change issued mid-collapse retires the running projection, lands on the new extent without a stale transform, and is the extent a later toggle resolves (above). Still open: changing the available page space under a constrained shell, and proving no temporary page overlap survives it.
 
-- update string and numeric badges, showOnHover actions and inherited menu skeletons while collapsing or changing theme; no duplicate colour/pulse, invisible focused action or stale hover completion survives. The colour half is exercised for the real menu button, action, rail, group label and badge by `tests/components/sidebar.test.tsx`, including a collapse that retires a pending pointer reveal; the changed label/count half is exercised there too, including a hidden lane that establishes content without work. Still open: a live theme switch during a badge update.
+- update string and numeric badges, showOnHover actions and inherited menu skeletons while collapsing or changing theme; no duplicate colour/pulse, invisible focused action or stale hover completion survives. The colour half was exercised for the real menu button, action, rail, group label and badge by the deleted
+  component suite, including a collapse that retires a pending pointer reveal; the changed label/count half was
+  exercised there too, including a hidden lane that establishes content without work. Still open: a live theme switch during a badge update.
 - exercise a zero duration during collapse plus label/action/text feedback, and edit a positive clock mid-toggle. Coupled geometry stays coherent, permitted short paint remains eligible, collapsed content stays hidden and no owner restarts from an old target. A zero duration settles one-shot work without breaking native Sheet completion or substituting the recipe clock for Skeleton's theme clock.
 - Partly proven: focus a menu action or SidebarInput during shell/item theme feedback, then invalidate an
   actual owner. Its whole paint and the paint of actual focused-containing regions settle; an independent
   rail/badge may continue eligible colour, without treating route-active state as focus. The gate is
   exercised on the real parts for focus, focus-within and an invalid SidebarInput; a live
-  theme switch during that feedback and the browser matrix are recorded in `.cache/sidebar-s2/`.
+  theme switch during that feedback and the browser matrix were recorded locally and are not committed.

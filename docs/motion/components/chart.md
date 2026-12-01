@@ -113,13 +113,16 @@ their return values. A known empty/disabled series may legitimately consume zero
 
 ## Acceptance scenarios
 
+No current lane asserts these rows. They record what the deleted contract suite covered; `pnpm check` only
+resolves this id and checks its exports (`tests/smoke/registry-imports.test.tsx`).
+
 - Verified in unit tests: render a caller wrapper containing an otherwise supported series, and invoke the
   engine controller without a verified work descriptor. Unknown work never starts
   a supposedly zero-cost Cadence loop; exact final data and ordinary React invocation semantics survive.
 - Verified in unit tests: known empty/disabled series and known bounded siblings do not globally disable the
   fallback, and a retarget of the same stable series/sample does not count as a second retained copy.
 - Verified in browser: update each supported series repeatedly and change the clock mid-interpolation; the
-  latest terminal geometry survives and custom interpolators/keys stay intact (`tests/e2e/chart.spec.ts`).
+  latest terminal geometry survives and custom interpolators/keys stay intact.
 - Verified in browser: keyboard scrub after a data revision keeps position and the current value, with no
   reel queue; the pointer follows immediately.
 - Verified in browser: plain/rich formatters, legend changes, localized quantities, missing payloads and

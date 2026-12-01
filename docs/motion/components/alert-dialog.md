@@ -132,7 +132,8 @@ takes priority over a decorative size axis that would move its caret or scroll p
 
 ## Acceptance scenarios
 
-Executed in `tests/components/alert-dialog.test.tsx`: the panel and backdrop entrance and exit, the measured
+No current lane asserts these scenarios — `pnpm check` only resolves this id and checks its exports
+(`tests/smoke/registry-imports.test.tsx`): the panel and backdrop entrance and exit, the measured
 content revision, changed title and description strings, changed direct quantities on both display slots, the
 content/media surface colour owner, the title/description foreground owner and the inherited Button press layer.
 Each runs at the authored timing and at a zero duration, and the composed action and cancel parts are verified as

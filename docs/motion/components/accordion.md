@@ -98,6 +98,8 @@ trigger ring or descendant portals.
 
 ## Acceptance scenarios
 
-Executed in `tests/components/accordion.test.tsx`: the measured content revision, the retained content entrance
+No current lane asserts these scenarios — `pnpm check` only resolves this id and checks its exports
+(`tests/smoke/registry-imports.test.tsx`): the measured content revision, the retained content entrance
 and exit, later item insertion, the trigger and item colour owners, the glyph indicator, changed trigger/content
 text, changed trigger/content quantities, the native disclosure open/close phase and a zero-duration close.
+`tests/smoke/interactions.test.tsx` opens and closes an accordion, but asserts nothing about that motion.

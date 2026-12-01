@@ -90,7 +90,8 @@ First active-marker placement and restoration after an absent/ambiguous active t
 
 ## Acceptance scenarios
 
-Executed in `tests/components/pagination.test.tsx` with explicit native layout fixtures: committed range
+No current lane asserts these scenarios (`pnpm check` only resolves this id and checks its exports in
+`tests/smoke/registry-imports.test.tsx`): committed range
 insertion and later membership changes; a retain-and-remove destination; label
 replacement on the link and on both Previous/Next text props; a single active-page change inside a stable
 range with an independently owned decoration; active-target absence and an ambiguous pair; colour, focus

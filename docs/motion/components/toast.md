@@ -148,7 +148,8 @@ messages, reduce the caller's limit or drop a queue entry to fit the budget.
 
 ## Acceptance scenarios
 
-Executed in `tests/components/toast.test.tsx`: the root entrance and exit, the managed stack's native
+No current lane asserts these scenarios — `pnpm check` only resolves this id and checks its exports
+(`tests/smoke/registry-imports.test.tsx`): the root entrance and exit, the managed stack's native
 height/offset owner, changed title and description strings, changed direct quantities on both display
 slots, the root surface colour owner, the title/description foreground owners, the loading clock, the
 inherited Button press layer and the native swipe owner. Each runs at the authored timing, and the
