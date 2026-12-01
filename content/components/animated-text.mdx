@@ -78,20 +78,20 @@ a captured origin. Use a stable React key for an existing entity boundary; a rem
 | `granularity` | `"auto" \| "grapheme" \| "word"` | `"auto"` | Rhythm for changed paint, without changing semantic text layout. |
 | Native span props | `ComponentProps<"span">` | — | Includes ref, className, style, events and ARIA; excludes children and dangerouslySetInnerHTML. |
 
-The span has `data-slot="animated-text"` and its effective `data-motion`. Mode and timeScale come from
-the optional CadenceProvider. There are no instance duration, easing, origin or identity props.
+The span has `data-slot="animated-text"`. The optional CadenceProvider scopes the shared token clock.
+There are no instance duration, easing, origin or identity props.
 
 ## Motion contract
 
 Authored intensity is **subtle**: Only changed safe display-text runs receive bounded replacement effects; unchanged native text survives.
 
-| Recipe | full | reduced | none |
-| --- | --- | --- | --- |
-| `text.change/changed-runs` | Changed-only opacity with default 12ms character rhythm; word mode uses the 35ms word token. Final delays cap at 120ms after timeScale; at most 20 changed graphemes animate. | Short changed-only opacity without stagger or travel. | Final native text immediately, without transition or delay. |
+| Recipe                     | Action                                                                                                                                                                        |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `text.change/changed-runs` | Changed-only opacity with default 12ms character rhythm; word mode uses the 35ms word token. Final delays cap at 120ms; at most 20 changed graphemes animate.                 |
 
 Appearance, size and colours remain native. Built-in component display bindings use no stagger when
 they opt in; installing this item does not change other components. Rapid revisions cancel previous paint.
-Live downgrade, zero clock, hidden documents and unmount remove decoration; restoring motion does not replay.
+A zero duration, hidden documents and unmount remove decoration; restoring the clock does not replay.
 
 Animation requires proven ASCII/default typography at unit device scale and supported CSS Custom Highlight
 and constructable stylesheet APIs. Other DPR/zoom mappings (including DPR2), connected scripts, RTL, emoji,

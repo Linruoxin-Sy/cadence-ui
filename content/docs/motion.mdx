@@ -1,6 +1,6 @@
 ---
 title: Motion
-description: The tokens, recipes, and reduced-motion rules every Cadence component follows.
+description: The tokens and recipes every Cadence component follows.
 ---
 
 ## Principles
@@ -10,7 +10,7 @@ description: The tokens, recipes, and reduced-motion rules every Cadence compone
 3. **Duration follows hierarchy.** Small controls are fast, panels are medium, whole sections are slow.
 4. **Interruptible by default.** A layout spring that is retargeted mid-flight keeps the velocity it
    already has.
-5. **Reduced motion is equivalent.** Drop travel and scale, keep the state change readable.
+5. **Motion never owns information.** A state change has to be readable without its animation.
 
 ## Tokens
 
@@ -44,9 +44,13 @@ Do not invent new values. If a component needs a different feel, add a recipe to
 and document it.
 
 Springs are authored as `visualDuration + bounce`. The two layout recipes (`layout.move`,
-`layout.shared`) are restated as physical springs at runtime, after `timeScale`, so an interrupted
-animation keeps its speed; the other springs stay time-defined because their travel is small enough
-that inherited velocity would oscillate.
+`layout.shared`) are restated as physical springs at runtime, so an interrupted animation keeps its
+speed; the other springs stay time-defined because their travel is small enough that inherited
+velocity would oscillate.
+
+There is one clock. A component resolves its recipe at the authored token and does not read a mode or
+a scale: `useCadenceMotion()` exposes the tokens, the distance and spring scales, and the resolver, not
+a switch. `CadenceProvider` is an optional scope for those tokens, not a settings panel.
 
 ## Recipes
 
@@ -65,15 +69,15 @@ writing durations inline.
 | `list.stagger` | staggered lists | 0.22s + stagger |
 | `gesture.drag` | carousel, sheet | snappy spring |
 | `scroll.progress` | scroll bar | smooth spring |
-| `scroll.navigate` | Toc section links | 0.45s ease-in-out; immediate under reduced/none |
+| `scroll.navigate` | Toc section links | 0.45s ease-in-out; immediate for a zero clock |
 | `scroll.story` | scroll narratives (optional GSAP) | 0.32s |
 | `text.reveal` | per-word reveals | 0.32s |
 | `text.change` | [Animated Text](/components/animated-text), input-otp characters | Changed-only opacity; immediate exact native text when proof is unavailable |
 | `text.split` | per-character reveals (optional GSAP) | 0.32s |
-| `number.roll` | [Animated Number](/components/animated-number) | Bounded two-cell reels, smooth physics; reduced/none immediately settle |
+| `number.roll` | [Animated Number](/components/animated-number) | Bounded two-cell reels, smooth physics; an unprovable value settles immediately |
 | `data.transition` | skeletons, loading surfaces, input-otp group entrance | opacity loop (CSS), 0.22s when one-shot |
 | `state.morph` | checkbox, radio, switch | morph spring |
-| `state.color` | Scoped background, foreground, border and SVG colour feedback | Explicit CSS properties; reduced shortens timing; none cancels active duration/delay |
+| `state.color` | Scoped background, foreground, border and SVG colour feedback | Explicit CSS properties; focus and invalid paint commit immediately |
 | `geometry.resize` | accordion, button width, select trigger | morph spring, physics, clamped |
 | `handoff` | select value, toast origin | travel spring, physics |
 | `feedback.press` | buttons | press spring |
@@ -98,28 +102,11 @@ anchor, isolated/unsupported scope or failed correspondence keeps the exact nati
 Rounded overflow clips permit only fully interior candidate paint; edge-clipped text stays native.
 
 Shadow feedback retains fixed geometry. A conflicting caller CSS transition/animation family keeps
-its writer through mode/clock edits; removing the override restores shared ownership.
+its writer; removing the override restores shared ownership.
 
-Migrated continuous owners use theme `--animate-*` clocks independently of provider timeScale.
-They stop in reduced/none and while hidden/offscreen, then resume eligible full activity without
-replaying missed work. Caller dimming remains static. Spinner and Skeleton still document their
-legacy reduced behavior. Native intent delays, Toast lifetime, focus and direct input keep their timing.
-
-## Reduced motion
-
-A component never invents its own reduced variant. It asks the provider which mode is live and
-renders accordingly:
-
-- `full` — the recipe as authored.
-- `reduced` — travel and scale dropped, tween durations ×0.6, opacity kept.
-- `none` — every duration zero.
-
-The mode comes from the OS `prefers-reduced-motion`, an enclosing `CadenceProvider`, or the
-`data-motion` attribute for plain CSS. Components branch on `useCadenceMotion().reduced`, so a
-reduced render never depends on a media query alone.
-
-The resolution order, the component contract, and the three-mode test matrix live in
-[Motion modes](/docs/motion-modes).
+Continuous owners use theme `--animate-*` clocks, independently of the recipe clock. They pause while
+hidden or offscreen and resume without replaying missed work. Caller dimming remains static. Native
+intent delays, Toast lifetime, focus and direct input keep their timing.
 
 ## Viewport entrances
 
@@ -141,7 +128,7 @@ export function Chapters() {
 ```
 
 Server HTML and first-screen hydration remain visible. Only successfully registered offscreen content
-arms; reduced/none bypass hiding and observation. Default once/no-stagger and shared root-height
+arms. Default once/no-stagger and shared root-height
 insets avoid replaying consumed content. Root/policy changes consume mounted entrances immediately.
 Nested Reveal consumes only the same parent entrance; later independent child mounts remain eligible.
 Use separate hosts for child press/layout/geometry. Existing ordinary components and the site's earlier
@@ -164,50 +151,17 @@ Five rules for new components:
    clamped `geometry.resize` for measured width/height, and `scroll.navigate` for section offsets.
    Shared `state.color` owns its declared colour/shadow properties, with verified readability or
    immediate fallback. Never use `transition: all`.
-3. Give every animation an explicit reduced branch: applicable short opacity/colour feedback,
-   immediate spatial targets and static migrated loops. None cancels owned duration and delay.
-   Shared support does not certify an unmigrated component; standalone primitives have explicit installs.
+3. Resolve the recipe; do not branch on a mode. A refused or unprovable action commits its semantic
+   target immediately instead of inventing a quieter variant. Shared support does not certify an
+   unmigrated component; standalone primitives have explicit installs.
 4. Use `data-slot` on each part so consumers can target it with CSS.
 5. Add a Motion contract table to the component's docs.
 
 ## Previewing motion
 
-The three modes and the playback speed are switched **once, in the header**, and apply to the whole
-site: they are settings, not properties of the page you happen to be reading. Both are remembered
-(`localStorage`) and written into the URL, so `?motion=reduced&speed=0.25` can be shared with a
-reviewer and still lands on exactly that state.
-
-The speed gear is `timeScale` with the fraction inverted — `0.25×` is `timeScale={4}` — and it
-covers the whole site rather than one preview, so a slow-motion pass shows a page's own entrances
-and the components on it in the same tempo.
-
-```
-?motion=full | reduced | none      the site-wide mode
-?speed=2 | 1 | 0.5 | 0.25          the site-wide playback speed
-?motion=none                       a link the Playwright matrix navigates to
-```
-
-`none` is a forced downgrade, not a quieter `reduced`: every duration resolves to zero, so CSS popups
-finish on the first frame exactly like Motion-driven ones.
-
-If you want the slowdown inside your own app, it is a provider prop, not a token edit:
-
-```tsx
-<CadenceProvider timeScale={4}>…</CadenceProvider>  // 0.25×, same as the docs preview
-```
-
-`timeScale` multiplies durations, spring `visualDuration`, and delays, and re-derives the physical
-springs after scaling. It never changes a token, and it cannot revive a transition under `none`.
-Continuous CSS loops retain the theme's `--animate-pulse` / `--animate-spin` clock;
-retune those theme tokens to change their speed. Provider `timeScale` does not multiply them.
-
-A nested provider inherits whatever it does not set, which is how the preview slows down without
-resetting the header's mode:
-
-```tsx
-<CadenceProvider timeScale={4}>…</CadenceProvider>        // keeps the enclosing mode
-<CadenceProvider mode="full">…</CadenceProvider>          // deliberately opts back in
-```
+Every component page renders its live specimen at the authored clock. There is no site-wide switch and
+no playback gear to set: what you see is what ships. To watch one action again, re-run it (a second
+click, an open, a scroll) rather than slowing the page down.
 
 ## Performance budget
 
@@ -223,17 +177,8 @@ resetting the header's mode:
 | Total stagger | ≤ 400 ms |
 | Animated properties | explicit recipe properties: visual transform/opacity/bounded filter, measured geometry and scoped colour; documented native engine/scroll exceptions |
 
-Run `pnpm registry:check` before opening a pull request; it reports the per-item source size and
-checks the reduced-motion branch. Cost limits are measured by a release sweep, not by that check.
+Run `pnpm registry:check` before opening a pull request; it reports the per-item source size. Cost
+limits are measured by a release sweep, not by that check.
 
 These are the limits a release sweep measures. A green `pnpm check` says nothing about them, and
 shared policy support does not certify performance.
-
-`timeScale` accepts finite non-negative numbers. `0` makes newly started or retargeted
-recipes immediate (including springs and delays), while preserving the mode and its
-target pose. It inherits through nested providers and can override a positive clock
-on a nested provider or a single `cm.transition()` call. Negative and non-finite
-clock values throw `RangeError`. Continuous CSS loops retain their theme clock.
-Shared executors cancel existing owned writers at zero or a mode downgrade, including unchanged
-targets. Finite positive action clocks stay captured; physics owners retime from current paint.
-Other component/engine adapters still need their own adoption evidence.

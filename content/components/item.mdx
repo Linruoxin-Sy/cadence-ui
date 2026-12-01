@@ -27,8 +27,8 @@ npx shadcn@latest add @cadence/item
 Keep `item/index.tsx`, `lib/item-layout.ts` and the shared `motion`, `provider`,
 `geometry`, `text` and `number` files at the listed relative paths. `ItemSeparator`
 renders the Base UI Separator primitive directly and owns its own rule opacity and
-rule background, so Item needs no other registry item. An optional provider controls
-its mode.
+rule background, so Item needs no other registry item. An optional provider scopes
+the tokens its subtree inherits.
 Keep the source files' `"use client"` directives for Base UI behavior. The Usage
 and body examples can render these client parts from a Server Component in
 Next.js App Router; they do not call the exported variant functions or add event
@@ -50,9 +50,9 @@ npx shadcn@latest add @cadence/button
 
 For a manual Button installation, follow its Manual tab and copy every shared
 motion and provider file it lists. Item already lists `motion`; wrapping the
-application in its provider is optional. Button’s press scales in full mode and
-drops that scale in reduced and none modes, while Item’s own effects stay
-independent of that control. Put the preview's download event handler in a
+application in its provider is optional. Button’s press scale is its own;
+Item’s own effects keep their own owners and run on the same authored
+clock. Put the preview's download event handler in a
 `"use client"` module; the caller owns the download content and browser action.
 The body examples do not need Button. A whole-row link uses a native anchor
 through `render`, needs no extra registry item and keeps Item’s own row effects.
@@ -313,8 +313,8 @@ export function ItemMetadata() {
 `Item` writes `data-slot="item"`, `data-variant`, and `data-size`; the other parts
 write their own `data-slot` (`item-media`, `item-content`, `item-title`,
 `item-description`, `item-actions`, `item-header`, `item-footer`,
-`item-separator`). Every animated part also writes `data-motion` with the effective
-mode, and a plain display part wraps its own `item-text` or `item-number` span.
+`item-separator`). Every animated part reads the same authored clock, and a plain
+display part wraps its own `item-text` or `item-number` span.
 
 `ItemSeparator` accepts Base state callbacks for `className` and `style`; caller classes are merged last. `Item` render props use native string classes and style objects.
 
@@ -322,17 +322,17 @@ mode, and a plain display part wraps its own `item-text` or `item-number` span.
 
 Authored intensity is **medium**: Item coordinates one row's presence, content-driven block size, changed display text and scoped surface paint; ItemGroup places retained rows from committed boxes while composed controls keep their own owners.
 
-| Cause / owner | Recipe / form | Full | Reduced | None |
-| --- | --- | --- | --- | --- |
-| Row insert / retained removal, Item | `data.transition/one-shot`, `exit.fade/one-shot` | One row opacity entrance or fade | Short opacity | Immediate |
-| Header/footer/content or explicit size change, Item | `geometry.resize/measured` | Measured block height | Immediate | Immediate |
-| Group inserted, ItemGroup | `data.transition/one-shot` | One group envelope | Short opacity | Immediate |
-| Media or action region insert/remove | `data.transition/one-shot`, `exit.fade/one-shot` | That region only | Short opacity | Immediate |
-| Supplied media visual replaced, ItemMedia | `data.transition/one-shot` | Local opacity replacement | Short opacity | Immediate |
-| Plain title, description, content, header and footer strings | `text.change/changed-runs` | Changed-only opacity, no stagger | Short opacity | Immediate |
-| Direct numeric children in those parts | `number.roll/reels` | Compact place-value reels | Immediate | Immediate |
-| Row/media surfaces and explicit title/description foreground | `state.color/css-transition` | Scoped colour | Short colour | Immediate |
-| ItemSeparator rule insertion/removal and colour | `data.transition/one-shot`, `exit.fade/one-shot`, `state.color/css-transition` | One rule opacity channel and scoped rule background | Short opacity and colour | Immediate |
+| Cause / owner                                                | Recipe / form                                                                  | Action                                              |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------ | --------------------------------------------------- |
+| Row insert / retained removal, Item                          | `data.transition/one-shot`, `exit.fade/one-shot`                               | One row opacity entrance or fade                    |
+| Header/footer/content or explicit size change, Item          | `geometry.resize/measured`                                                     | Measured block height                               |
+| Group inserted, ItemGroup                                    | `data.transition/one-shot`                                                     | One group envelope                                  |
+| Media or action region insert/remove                         | `data.transition/one-shot`, `exit.fade/one-shot`                               | That region only                                    |
+| Supplied media visual replaced, ItemMedia                    | `data.transition/one-shot`                                                     | Local opacity replacement                           |
+| Plain title, description, content, header and footer strings | `text.change/changed-runs`                                                     | Changed-only opacity, no stagger                    |
+| Direct numeric children in those parts                       | `number.roll/reels`                                                            | Compact place-value reels                           |
+| Row/media surfaces and explicit title/description foreground | `state.color/css-transition`                                                   | Scoped colour                                       |
+| ItemSeparator rule insertion/removal and colour              | `data.transition/one-shot`, `exit.fade/one-shot`, `state.color/css-transition` | One rule opacity channel and scoped rule background |
 
 Appearance, safe block height, surface/foreground, owned strings and quantities are
 default capabilities. A row owns its own committed block height; ItemGroup writes no
@@ -344,9 +344,9 @@ links, inputs and controls retain their structure and their own motion owners.
 Mount an Item inside `AnimatePresence` to retain its exit; without a surviving owner,
 removal is immediate. An exiting row or region is inert and aria-hidden, keeps no
 duplicate action in keyboard order, and never clones its child tree to fade. Rapid
-record updates keep the same row identity and retarget its height. None and zero
-clock cancel pending effects; live reduction also finishes height interpolation and
-reels. Restoring full does not replay a settled action.
+record updates keep the same row identity and retarget its height. A zero duration
+settles height interpolation and reels before the next paint, and
+restoring the clock does not replay a settled action.
 
 Media replacement tracks the direct supplied visual's type, key or image `src`. Give
 same-type illustrations distinct keys when replacing them. Only the current media

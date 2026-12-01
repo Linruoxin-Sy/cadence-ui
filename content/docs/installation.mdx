@@ -58,8 +58,8 @@ items the same way. Cadence components do not import `next/*`, so they run uncha
 
 ## Wrap the app (recommended)
 
-`CadenceProvider` is optional, but it gives you one place to switch motion mode and to make
-sure `prefers-reduced-motion` is honored everywhere:
+`CadenceProvider` is optional, but it gives you one place to scope the motion tokens the installed
+components read:
 
 ```tsx
 // app/layout.tsx or src/main.tsx
@@ -69,7 +69,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
-        <CadenceProvider mode="full">{children}</CadenceProvider>
+        <CadenceProvider>{children}</CadenceProvider>
       </body>
     </html>
   );
@@ -188,8 +188,8 @@ If you did not initialize shadcn, add those tokens to your CSS first.
 
 ### Animations do not play
 
-Check that `motion` is installed and that `prefers-reduced-motion` is not enabled at the OS level.
-Cadence intentionally reduces or disables motion in that case.
+Check that `motion` is installed and that the component's own element is mounted with a measurable box
+— an action that cannot prove its target commits its semantic result immediately instead of animating.
 
 ### TypeScript cannot resolve `../lib/motion`
 

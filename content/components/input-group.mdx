@@ -308,23 +308,22 @@ the value are the browser's. The frame never interpolates the inline axis, becau
 `w-full` makes that size the parent's, and it yields the block axis to a focused
 editor, a pointer or composition gesture and any caller clock on the same axis.
 
-| Recipe | Owner and full behaviour | reduced | none |
-| ------ | ------------------------ | ------- | ---- |
-| `data.transition/one-shot` | The frame fades once on a later insertion, and each addon runs its own later-insertion opacity on its own host. A presenting parent, a hidden host or a missing presenting document keeps native paint. | Short opacity. | Immediate. |
-| `exit.fade/one-shot` | A retained keyed addon fades its own opacity out before its completion removes it; an unkeyed removal commits immediately instead of inventing an identity. | Short opacity. | Immediate removal. |
-| `layout.move/one-shot` | Retained addons project their previous committed box onto the destination through one transform owner, separate from the frame box and from any press transform. | Final positions immediately. | Final positions immediately. |
-| `geometry.resize/measured` | One committed block revision of the frame, measured after commitment and clamped to the CSS min/max height. A focused editor, a pointer or composition gesture, an unreadable destination and a caller clock on the block axis all settle immediately. | Immediate height. | Immediate height. |
-| `state.color/css-transition` | The frame owns its border, background and shadow; InputGroupText owns its display foreground. DOM focus-within, invalid state, a theme-owned switch and any palette we cannot prove settle the declared properties at their target. | Short eligible colour. | Zero duration and delay. |
-| `text.change/changed-runs` | Plain strings in InputGroupText or an addon replace only their changed runs with `stagger: none`; rich children keep their own composed owners and an editable value never becomes a text surrogate. | Changed-run opacity only. | Final text. |
-| `number.roll/reels` | A direct display quantity in InputGroupText or an addon reels on its own host and shares the frame's geometry transaction only when the displayed content actually changes. | Final digits immediately. | Final digits immediately. |
-| `feedback.press/one-shot` | A composed `InputGroupButton` keeps Button's single press visual on Button's own inner layer; the frame adds no press writer and moves no editor. | Inherited no-scale feedback. | Native activation without animation. |
+| Recipe | Owner / properties | Action |
+| --- | --- | --- |
+| `data.transition/one-shot` | The frame fades once on a later insertion, and each addon runs its own later-insertion opacity on its own host. A presenting parent, a hidden host or a missing presenting document keeps native paint. | One short entrance |
+| `exit.fade/one-shot` | A retained keyed addon fades its own opacity out before its completion removes it; an unkeyed removal commits immediately instead of inventing an identity. | Fade, then lifecycle removal |
+| `layout.move/one-shot` | Retained addons project their previous committed box onto the destination through one transform owner, separate from the frame box and from any press transform. | Project to the final slot |
+| `geometry.resize/measured` | One committed block revision of the frame, measured after commitment and clamped to the CSS min/max height. A focused editor, a pointer or composition gesture, an unreadable destination and a caller clock on the block axis all settle immediately. | Clamped height continuity |
+| `state.color/css-transition` | The frame owns its border, background and shadow; InputGroupText owns its display foreground. DOM focus-within, invalid state, a theme-owned switch and any palette we cannot prove settle the declared properties at their target. | Scoped colour feedback |
+| `text.change/changed-runs` | Plain strings in InputGroupText or an addon replace only their changed runs with `stagger: none`; rich children keep their own composed owners and an editable value never becomes a text surrogate. | Changed runs only, no stagger |
+| `number.roll/reels` | A direct display quantity in InputGroupText or an addon reels on its own host and shares the frame's geometry transaction only when the displayed content actually changes. | Compact place-value reels |
+| `feedback.press/one-shot` | A composed `InputGroupButton` keeps Button's single press visual on Button's own inner layer; the frame adds no press writer and moves no editor. | Button's own press visual |
 
 Removing an addon cancels its measurement and position work before the exit
-completes, and a retained addon is inert and `aria-hidden` while it fades. Live
-reduction settles frame and addon geometry and quantity reels while permitted
-addon and changed-run opacity and eligible colour reconcile under their reduced
-contracts. `none` or a zero clock settles one-shot work at the effective target,
-and returning to full never replays a consumed membership or content change.
+completes, and a retained addon is inert and `aria-hidden` while it fades. A zero
+duration settles frame and addon geometry and quantity reels before the next paint,
+and one-shot work commits at its effective target. A restored clock never replays
+a consumed membership or content change.
 
 ## Accessibility
 

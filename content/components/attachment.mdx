@@ -37,8 +37,8 @@ ensure Tailwind CSS v4 scans the copied files, and apply
 `bg-background text-foreground` to your application root. No additional
 item-specific stylesheet or upload runtime is required. The provider files
 are required imports; wrapping the application is optional. Standalone parts
-follow the system motion preference; a provider selects a local mode or
-recipe clock.
+use the document clock; a provider scopes the tokens of the subtree it wraps.
+Every action resolves at the authored timing.
 
 The icons in Usage and the examples additionally require:
 
@@ -87,10 +87,9 @@ filenames truncate, and AttachmentGroup scrolls horizontally with native
 snap points. The group does not own card orientation or list virtualization.
 
 Uploading and processing titles fade the theme's `animate-pulse` opacity loop
-in full only; reduced and none keep the filename static and fully opaque, and
-a live mode change stops or resumes it on the same span. The provider's
-`timeScale` controls recipes, not this continuous theme clock; retune
-`--animate-pulse` in the theme when needed. Default actions keep Button's own
+while the state is current and visible; a state change stops or resumes it on
+the same span. The loop follows the theme clock rather than a recipe; retune
+the token in the theme when needed. Default actions keep Button's own
 colour and press feedback. A tile, a later media or action region and a
 supplied preview revision each fade on its retained host; a supplied state
 change moves scoped surface and foreground colour, and a changed filename,
@@ -150,7 +149,7 @@ export function ReadyFile() {
 
 ## Upload state
 
-Pass all five caller-owned states directly: idle, uploading, processing, error and done. Uploading and processing pulse the filename only in full mode; readable status and the supplied `data-state` value remain when motion is reduced or off. These fixed cards do not upload anything. A busy region uses aria-busy; announce meaningful milestones in a separate polite status, rather than each percentage.
+Pass all five caller-owned states directly: idle, uploading, processing, error and done. Uploading and processing pulse the filename; readable status and the supplied `data-state` value remain alongside it. These fixed cards do not upload anything. A busy region uses aria-busy; announce meaningful milestones in a separate polite status, rather than each percentage.
 
 <ComponentExample name="upload-state" />
 
@@ -576,45 +575,6 @@ export function CustomParts() {
 }
 ```
 
-## Without motion
-
-This named example explicitly uses CadenceProvider mode="none". Its uploading title is fully opaque and has no loop from its first insertion. The other specimens inherit the site header mode and speed; full plays the opacity loop, while reduced and none keep the filename static. Entrance, state colour and the owned tile box reach their semantic target immediately in none.
-
-<ComponentExample name="without-motion" />
-
-```tsx
-import { FileTextIcon } from "lucide-react";
-import { type ComponentProps } from "react";
-import { Attachment, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle } from "@/components/cadence/attachment";
-import { CadenceProvider } from "@/components/cadence/lib/provider";
-
-function FileTile({
-  name = "project-notes.txt",
-  description = "Text file · 45 B",
-  ...props
-}: ComponentProps<typeof Attachment> & { name?: string; description?: string }) {
-  return (
-    <Attachment {...props}>
-      <AttachmentMedia aria-hidden="true">
-        <FileTextIcon />
-      </AttachmentMedia>
-      <AttachmentContent>
-        <AttachmentTitle title={name}>{name}</AttachmentTitle>
-        <AttachmentDescription>{description}</AttachmentDescription>
-      </AttachmentContent>
-    </Attachment>
-  );
-}
-
-export function WithoutMotion() {
-  return (
-    <CadenceProvider mode="none">
-      <FileTile state="uploading" name="quiet-report.pdf" description="Uploading · 64%" aria-busy="true" />
-    </CadenceProvider>
-  );
-}
-```
-
 ## When to use
 
 File previews in composers, upload lists, or message attachments with caller-owned
@@ -633,7 +593,7 @@ implement an uploader, drop zone, file parser or streaming message runtime.
 | `Attachment` | Native div props; state `done`, size `default`, orientation `horizontal` |
 | `AttachmentMedia` | Native div props; variant `icon` or `image`, default `icon` |
 | `AttachmentContent` | Native div props; wraps metadata |
-| `AttachmentTitle` | Native span props; filename, supplied `data-state`, busy pulse in full mode |
+| `AttachmentTitle` | Native span props; filename, supplied `data-state`, busy pulse while uploading or processing |
 | `AttachmentDescription` | Native span props; metadata/status text |
 | `AttachmentActions` | Native div props; independent action layer |
 | `AttachmentAction` | All Button props; size `icon-xs`, variant falls back to `ghost` |
@@ -650,15 +610,15 @@ upload action.
 
 Authored intensity is **subtle**: Attachment coordinates one tile's presence, supplied media/state envelope, busy title, changed display text, direct quantities and its own measured box; the group keeps native scroll and snap placement.
 
-| Cause / owner | Recipe / form | Full | Reduced | None |
-| --- | --- | --- | --- | --- |
-| Tile insert / retained removal, Attachment | `data.transition/one-shot`, `exit.fade/one-shot` | One tile opacity entrance or fade | Short opacity | Immediate |
-| Later media/action region insert, removal or preview replacement | `data.transition/one-shot`, `exit.fade/one-shot` | That region or preview envelope only | Short opacity | Immediate |
-| Supplied state change, Attachment and AttachmentMedia | `data.transition/one-shot`, `state.color/css-transition` | Scoped surface/foreground colour and preview envelope | Short colour and opacity | Immediate |
-| Explicit title/description foreground | `state.color/css-transition` | Scoped foreground colour | Short colour | Immediate |
-| Uploading/processing title, AttachmentTitle | `data.transition/continuous` | Theme `--animate-pulse` opacity loop | Static, no loop | Static, no loop |
-| Plain filename/description strings and structural revision, Attachment | `text.change/changed-runs`, `geometry.resize/measured` | Changed-only opacity, then the owned tile box | Short text opacity; box immediate | Immediate |
-| Direct numeric description quantity | `number.roll/reels` | Compact place-value reels | Immediate | Immediate |
+| Cause / owner                                                          | Recipe / form                                            | Action                                                |
+| ---------------------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------- |
+| Tile insert / retained removal, Attachment                             | `data.transition/one-shot`, `exit.fade/one-shot`         | One tile opacity entrance or fade                     |
+| Later media/action region insert, removal or preview replacement       | `data.transition/one-shot`, `exit.fade/one-shot`         | That region or preview envelope only                  |
+| Supplied state change, Attachment and AttachmentMedia                  | `data.transition/one-shot`, `state.color/css-transition` | Scoped surface/foreground colour and preview envelope |
+| Explicit title/description foreground                                  | `state.color/css-transition`                             | Scoped foreground colour                              |
+| Uploading/processing title, AttachmentTitle                            | `data.transition/continuous`                             | Theme `--animate-pulse` opacity loop                  |
+| Plain filename/description strings and structural revision, Attachment | `text.change/changed-runs`, `geometry.resize/measured`   | Changed-only opacity, then the owned tile box         |
+| Direct numeric description quantity                                    | `number.roll/reels`                                      | Compact place-value reels                             |
 
 Appearance, owned box, surface/foreground, changed strings and direct quantities
 are default capabilities; Button keeps its own colour and press ownership on
@@ -671,10 +631,10 @@ the documented fallback applies.
 
 Mount a tile inside `AnimatePresence` to retain its exit; without a surviving
 owner, removal and region exit are immediate. An exiting tile or region is inert
-and aria-hidden, keeps no tab stop and duplicates no id or caller ref. A live
-mode change stops the busy loop on the same span; error and done cancel it
-immediately rather than waiting for a cycle, and reduced/none reach the semantic
-target with zero duration, including colour.
+and aria-hidden, keeps no tab stop and duplicates no id or caller ref. A state
+change stops the busy loop on the same span; error and done cancel it
+immediately rather than waiting for a cycle, and a zero duration commits the
+semantic target, including colour.
 
 ## Keyboard interactions
 
@@ -704,7 +664,7 @@ The Caller-owned file selection example reports a local filename and simulates m
 Cards cap at their parent's width; long names truncate. Groups scroll horizontally
 with no document overflow when their parent can shrink. Large lists should be
 paginated or virtualized by the application. The busy opacity loop is a CSS theme
-animation with no per-frame JavaScript; reduced and none stop it on the same span. One committed revision measures the changed tile's own box, with no per-frame layout
+animation with no per-frame JavaScript; a state change stops it on the same span. One committed revision measures the changed tile's own box, with no per-frame layout
 read and no second writer over native scroll or snap placement. No @shadcn/react dependency or streaming runtime is needed for this pinned API.
 
 ## AI usage notes

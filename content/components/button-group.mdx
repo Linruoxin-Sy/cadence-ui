@@ -27,7 +27,7 @@ npx shadcn@latest add @cadence/button-group
 Copy the complete manual file list at its listed relative paths. Button Group includes shared
 presence, geometry, text, numeric and colour controllers, and imports Separator even when
 `ButtonGroupSeparator` is omitted. Separator retains its own rule owner. The optional provider
-controls modes and clocks. Keep the source files'
+scopes the shared token clock. Keep the source files'
 `"use client"` directives. In Next.js App Router, a Server Component can render
 these client parts with serializable props. Calling the exported
 `buttonGroupVariants` function belongs in a `"use client"` module.
@@ -185,8 +185,8 @@ export function GroupRules() {
           Motion
         </a>
         <ButtonGroupSeparator orientation="horizontal" />
-        <a className={buttonVariants({ size: "sm" })} href="/docs/motion-modes">
-          Modes
+        <a className={buttonVariants({ size: "sm" })} href="/docs/accessibility">
+          Accessibility
         </a>
       </ButtonGroup>
     </div>
@@ -280,11 +280,10 @@ Authored intensity is **medium**: A single joined-group destination coordinates 
 | `state.color/css-transition` | Text surface, border, shadow and foreground; inherited rule background | `state.color` | Yes; unknown/unreadable paint paths stay immediate |
 | `text.change/changed-runs` | Only changed runs in direct plain ButtonGroupText | `text.replace`, stagger none | Yes; retained text stays retained |
 | `number.roll/reels` | Direct numeric quantities in ButtonGroupText | `number.compact` | Yes; exact semantic value commits immediately |
-| reduced | Short eligible segment/text opacity and colour; immediate layout and quantities | Reduced policy | Active spatial work cancels |
-| none / zero clock | Current content and native geometry immediately; zero presentation delay | Immediate policy | Existing one-shot writers cancel |
+| zero duration | Current content and native geometry immediately; zero presentation delay | Immediate policy | Existing one-shot writers cancel |
 
 An independent group entrance includes its initial controls once. Composed Button and Separator
-retain their own later actions and mode scopes. Removed controls leave their tab, form and ref
+retain their own later actions and token scopes. Removed controls leave their tab, form and ref
 registrations immediately; only a bounded inert plain-text visual may finish its exit. Unavailable
 identities/layers, clipping, native size engines and dependent geometry use the affected immediate
 fallback. Parent removal cancels subordinate work. Ordinary focused controls can follow safe member

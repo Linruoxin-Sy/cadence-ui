@@ -33,11 +33,11 @@ Tune authored durations through source variables:
 }
 ```
 
-CSS popup clocks and Motion resolve these inputs through the provider's inherited mode/timeScale.
-The generated `--motion-duration-*` outputs retain their existing names. Explicit overrides of those
-legacy outputs are already effective clocks and are not scaled again; source inputs are the preferred
-way to tune a theme while retaining inherited scaling. None and zero recipe time still settle
-immediately. Scope and portal transport preserve local class/style overrides; keep the generated
+CSS popup clocks and Motion resolve these inputs through the provider's inherited scope. The
+generated `--motion-duration-*` outputs retain their existing names, and an explicit override of those
+outputs is already an effective clock — it is never scaled again. Source inputs are the preferred way
+to tune a theme while keeping inheritance. A zero duration still settles immediately. Scope and portal
+transport preserve local class/style overrides; keep the generated
 theme and provider source updated together.
 
 Easing accepts cubic-bezier curves and standard CSS easing keywords. Spring duration/bounce,
@@ -64,15 +64,16 @@ Cadence follows the shadcn convention: a `dark` class on `<html>`. Set it before
 </script>
 ```
 
-## Motion modes
+## One clock
 
-`CadenceProvider` accepts `mode`:
+`CadenceProvider` scopes tokens; it takes no mode and no speed.
 
 ```tsx
-<CadenceProvider mode="full">…</CadenceProvider>    // default
-<CadenceProvider mode="reduced">…</CadenceProvider> // transform/scale dropped, timing ×0.6
-<CadenceProvider mode="none">…</CadenceProvider>    // no animation
+<CadenceProvider>…</CadenceProvider>                    // inherits the document scope
+<CadenceProvider className="slow-region">…</CadenceProvider> // a subtree that overrides --motion-duration-*
 ```
 
-The OS setting `prefers-reduced-motion: reduce` always wins over `full`. The three modes, how
-they resolve, and how to narrow one to a region: [Motion modes](/docs/motion-modes).
+To change how fast a region feels, override the token in that subtree (`--motion-source-duration-base`
+or the generated `--motion-duration-base`); every installed action under it picks the value up, and
+nothing else in the application moves. The recipes, and what each one is used for, are in
+[Motion](/docs/motion).

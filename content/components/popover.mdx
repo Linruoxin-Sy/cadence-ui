@@ -38,13 +38,12 @@ omit the optional provider wrapper.
 Complete the base theme setup linked above and ensure Tailwind scans the
 copied files. Include the Cadence easing, motion-scale and motion-distance
 tokens used by the panel. No additional item-specific CSS or external asset is required.
-Full fades the panel in with a short approach from its resolved side and
-transitions its measured size, colour and title/description display; reduced
-keeps opacity only; none removes the writers and settles every target on the
-first frame. The portalled popup resolves its own mode and token clock.
-Standalone components follow the system motion preference; an optional
-`CadenceProvider` controls a subtree, and nested full still respects system
-reduced motion.
+The panel fades in with a short approach from its resolved side and
+transitions its measured size, colour and title/description display at the
+authored timing. The portalled popup keeps the token scope it was opened in.
+Standalone components use the document clock; an optional
+`CadenceProvider` scopes a subtree's tokens, and a nested provider
+inherits whatever its CSS does not override.
 
 The examples need additional registry items. Copy each item's complete Manual
 setup, including its npm dependencies and shared files:
@@ -59,13 +58,13 @@ setup, including its npm dependencies and shared files:
 
 Logical sides and RTL imports Base UI `DirectionProvider`, and Modal when it
 has to be imports Base UI `Popover.Close`; both come from the already required
-`@base-ui/react` package. Explicit motion scopes uses the included provider.
+`@base-ui/react` package. The optional provider is an included import.
 The site's preview shell is not consumer setup.
 
 In Next.js App Router, Usage, Column visibility, With a form, Controlled and
 the top specimen need a caller client module for their state and handlers.
-Positioned by side, Aligned to the trigger, Logical sides and RTL, Modal when
-it has to be and Explicit motion scopes contain serializable JSX and
+Positioned by side, Aligned to the trigger, Logical sides and RTL, and Modal when
+it has to be contain serializable JSX and
 element-valued `render` props, so they can be composed in synchronous Server
 Components. Caller refs, event handlers, function-valued `render`,
 `className(state)` or `style(state)` also need a caller client boundary.
@@ -162,7 +161,7 @@ export function ColumnPopover() {
 
 ## Column visibility
 
-The panel contains real checkboxes with independent caller-owned selection and unique label IDs. Its description follows the visible column count. This is the same common composition used above; ordinary examples inherit the site header.
+The panel contains real checkboxes with independent caller-owned selection and unique label IDs. Its description follows the visible column count. This is the same common composition used above.
 
 <ComponentExample name="columns" />
 
@@ -497,57 +496,6 @@ export function ModalPopovers() {
 }
 ```
 
-## Explicit motion scopes
-
-The first fixed scope uses none from portal insertion. The second restores full within that none provider; the OS reduced preference still wins. These explicit mode examples are separate from ordinary instances that inherit the header.
-
-<ComponentExample name="without-motion" />
-
-```tsx
-"use client";
-
-import { Button } from "@/components/cadence/button";
-
-import { CadenceProvider } from "@/components/cadence/lib/provider";
-import {
-  Popover,
-  PopoverContent,
-  PopoverDescription,
-  PopoverHeader,
-  PopoverTitle,
-  PopoverTrigger,
-} from "@/components/cadence/popover";
-
-export function PopoverMotionScopes() {
-  return (
-    <CadenceProvider mode="none">
-      <div className="flex flex-wrap gap-3">
-        <Popover>
-          <PopoverTrigger render={<Button variant="outline" />}>Open without motion</PopoverTrigger>
-          <PopoverContent data-testid="initial-none">
-            <PopoverHeader>
-              <PopoverTitle>Immediate popover</PopoverTitle>
-              <PopoverDescription>This portal starts at zero duration.</PopoverDescription>
-            </PopoverHeader>
-          </PopoverContent>
-        </Popover>
-        <CadenceProvider mode="full">
-          <Popover>
-            <PopoverTrigger render={<Button variant="outline" />}>Open nested full</PopoverTrigger>
-            <PopoverContent data-testid="nested-full">
-              <PopoverHeader>
-                <PopoverTitle>Nested full popover</PopoverTitle>
-                <PopoverDescription>The OS preference still wins over explicit full.</PopoverDescription>
-              </PopoverHeader>
-            </PopoverContent>
-          </Popover>
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
-  );
-}
-```
-
 ## When to use
 
 - A small set of controls that belongs to the thing it is attached to: column visibility, a filter, a
@@ -579,7 +527,7 @@ trigger and upstream's Base UI surface has no anchor part.
 
 Authored intensity is **medium**: Popover owns one anchored panel presence with a short anchor-side approach, clamped measured width and height, scoped surface paint and the title/description text, quantity and foreground owners; Base UI keeps positioning, focus, dismissal and unmount, and composed controls keep their own motion.
 
-Each portal surface resolves its own mode and token clock. A nested full scope restores timing inside none (subject to the system preference). Base parts accept `className(state)` and `style(state)`; caller values merge last. Live reduced drops the approach and keeps a short opacity; none settles every target on the first frame and cancels the running writer.
+Each portal surface keeps the token scope it was opened in, and a nested provider inherits whatever its CSS does not override. Base parts accept `className(state)` and `style(state)`; caller values merge last. A panel that cannot prove its target commits at zero duration and cancels the running writer.
 
 | Phase | Properties | Token | Interruptible |
 | --- | --- | --- | --- |
@@ -649,9 +597,9 @@ width when the content is wider than the default.
 - Modal popovers still dismiss on Escape and outside presses. Alert Dialog blocks outside dismissal;
   Escape can still cancel that confirmation.
 
-Popover resolves its local token clock inside the portal, including timeScale and
-reducedDurationScale. Callback classes/styles are evaluated with Base UI state and
-merged last. Live reduced drops the anchor-side approach and the measured axes; none
-cancels every writer and settles the panel, its colours and its display slots on the
-first frame, including nested provider overrides. Composed controls inside the panel
+Popover resolves its local token clock inside the portal. Callback classes/styles
+are evaluated with Base UI state and
+merged last. A panel that cannot prove its target cancels its writers and settles
+the panel, its colours and its display slots immediately, including nested provider
+overrides. Composed controls inside the panel
 (buttons, checkboxes, inputs, fields) keep their own motion owners.

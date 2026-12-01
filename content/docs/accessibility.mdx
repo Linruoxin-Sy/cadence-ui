@@ -1,6 +1,6 @@
 ---
 title: Accessibility
-description: Keyboard, motion preferences, focus, and application responsibilities.
+description: Keyboard, motion behaviour, focus, and application responsibilities.
 ---
 
 ## Keyboard and semantics
@@ -16,32 +16,31 @@ icon controls, meaningful image alternatives, and DialogTitle/SheetTitle for mod
 Do not replace a trigger with a non-focusable element through `render`. Preserve the caller's
 ref and event semantics when composing custom triggers; do not swallow keyboard handlers.
 
-## Motion preferences
+## Motion behaviour
 
-[Motion modes](/docs/motion-modes) describes provider resolution, OS preference and nesting.
-Full plays the declared recipes. Reduced removes spatial motion while retaining appropriate
-opacity feedback; Spinner retains its documented single-glyph rotation exception. None disables
-motion transitions. State, labels and access to content must remain usable in every mode.
+Components perform their declared recipes at the authored timing; there is no motion mode to resolve.
+An action that cannot prove its target commits its semantic result immediately. State, labels and
+access to content never depend on the animation.
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function AccessibleRegion({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="none">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
-Test with the OS preference as well as explicit full/reduced/none. An explicit nested full
-provider can restore full motion within an outer none region; the OS reduced preference still wins
-over full. Choose overrides deliberately. Site URL preferences resolve
-on hydration; they do not guarantee a none-mode first paint before hydration.
+Cadence does not branch on `prefers-reduced-motion`: an action performs the same choreography whatever
+the OS preference says. Accessibility therefore rests on the deliverables themselves — every state is
+readable as text, icon and native state, focus never waits for an entrance, and direct manipulation
+stays native. Test the action with the OS preference on and off; the result is identical by design.
 
 ## Application ownership
 
 The application owns initial focus choices, focus restoration when it removes a trigger,
 route-change announcements, asynchronous status messages, content order, contrast after theming,
 and testing with its actual assistive technology. Keep stable keys and avoid remounting controls
-on mode changes. Use a live status region for meaningful async results, not every animation frame.
+on token-scope changes. Use a live status region for meaningful async results, not every animation frame.
 
 Cadence is UI only: render errors using `aria-invalid`, `data-invalid`, labels and descriptions.
 The application owns validation, error text, submission, server requests and upload progress.
@@ -50,8 +49,8 @@ See [Field](/components/field) and [Attachment](/components/attachment).
 ## Verification and limits
 
 Exercise Tab and Shift+Tab, activation, widget arrows, Escape, pointer dismissal, disabled states,
-and focus after closing or removing content. Verify both themes, zoom, narrow layouts and all
-motion modes. Automated axe scans complement keyboard and screen-reader checks.
+and focus after closing or removing content. Verify both themes, zoom and narrow layouts. Automated axe
+scans complement keyboard and screen-reader checks.
 
 Current component suites exercise runtime motion contracts, and selected production browser
 flows have keyboard, focus and axe evidence. These are scoped proofs, not a claim of complete

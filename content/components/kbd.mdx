@@ -30,7 +30,7 @@ npx shadcn@latest add @cadence/button @cadence/tooltip
 
 [Manual installation files](https://cadence.dev/r/kbd.json)
 
-Install the complete listed closure and shared Cadence theme. The optional CadenceProvider controls mode and clock; without it, Kbd follows system preference. Keep the listed relative paths so copied helpers resolve.
+Install the complete listed closure and shared Cadence theme. The optional CadenceProvider scopes a subtree's tokens; without it, Kbd uses the document clock. Keep the listed relative paths so copied helpers resolve.
 
 For the Inside a tooltip example, also follow the installation instructions for
 [Button](/components/button#installation) and [Tooltip](/components/tooltip#installation),
@@ -92,7 +92,7 @@ A `Kbd` inside `data-slot="tooltip-content"` inverts its colours automatically, 
 the hint stays legible on the tooltip surface.
 Focus or hover the trigger to see it. Install `@cadence/tooltip` and `@cadence/button`
 for this composition; the application owns any save action or shortcut handler.
-Tooltip and Button keep their own motion contracts and inherit the site's motion settings.
+Tooltip and Button keep their own motion contracts and read the same document clock.
 
 <ComponentExample name="tooltip" />
 
@@ -161,16 +161,16 @@ KbdGroup keeps the pinned native div prop type while rendering a `kbd` element.
 
 Authored intensity is **medium**: Short key opacity and changed label runs accompany bounded key sizing and identity-preserving chord reflow. Initial SSR/hydration content stays readable and does not replay an entrance.
 
-| Recipe | Owner / properties | Full | Reduced | None |
-| --- | --- | --- | --- | --- |
-| `data.transition/one-shot` | Group or independently inserted key; opacity | Short entrance, consumed once by the parent | Short opacity | Immediate |
-| `exit.fade/one-shot` | Retained removed key; opacity | Fade before lifecycle removal | Short opacity | Immediate removal |
-| `geometry.resize/measured` | Measured key and group width, separate owners | Clamped width continuity where readable | Immediate width | Immediate width |
-| `layout.move/one-shot` | Surviving key position | Stable identity and bounded reflow | Immediate placement | Immediate placement |
-| `text.change/changed-runs` | Primitive key label; changed-runs opacity | Changed runs only, no stagger | Short changed opacity | Exact final text immediately |
-| `state.color/css-transition` | Key background, foreground and border | Scoped colour feedback | Short colour feedback | Zero clock |
+| Recipe                       | Owner / properties                            | Action                                      |
+| ---------------------------- | --------------------------------------------- | ------------------------------------------- |
+| `data.transition/one-shot`   | Group or independently inserted key; opacity  | Short entrance, consumed once by the parent |
+| `exit.fade/one-shot`         | Retained removed key; opacity                 | Fade before lifecycle removal               |
+| `geometry.resize/measured`   | Measured key and group width, separate owners | Clamped width continuity where readable     |
+| `layout.move/one-shot`       | Surviving key position                        | Stable identity and bounded reflow          |
+| `text.change/changed-runs`   | Primitive key label; changed-runs opacity     | Changed runs only, no stagger               |
+| `state.color/css-transition` | Key background, foreground and border         | Scoped colour feedback                      |
 
-Live downgrade cancels spatial writers; none or a zero clock cancels one-shot work without changing the shortcut. New revisions replace pending targets. Caller keys preserve surviving native key and Text identity. Group removal consumes child exits. Rich JSX keeps its own structure and can compose AnimatedText explicitly. A numeric shortcut such as 9 → 10 never becomes a counter.
+A live clock change cancels spatial writers; a zero duration cancels one-shot work without changing the shortcut. New revisions replace pending targets. Caller keys preserve surviving native key and Text identity. Group removal consumes child exits. Rich JSX keeps its own structure and can compose AnimatedText explicitly. A numeric shortcut such as 9 → 10 never becomes a counter.
 
 The group measures committed destination boxes rather than following animated key widths. Unsafe overlapping labels, clipping, unsupported coordinate maps and native focus/editing commit geometry immediately. Passive viewport/font reflow stays native. Tooltip retains popup placement and its own presence contract. Its intrinsic popup consumes the chord’s final allocation immediately; internal key widths/reflow can continue without a second popup size spring. Parent closure cancels the chord’s local envelope. Unknown palettes commit colour immediately.
 
@@ -178,7 +178,7 @@ The group measures committed destination boxes rather than following animated ke
 
 - Renders a real `<kbd>` element, which assistive technology reports as keyboard
   input — the same information a sighted user reads from the key shape.
-- The shortcut is text, so it survives every reduced-motion mode and every colour
+- The shortcut is text, so it survives any motion clock change and every colour
   theme.
 - If a hint is icon-only, put the key name in `aria-label` on the `Kbd`.
 - Do not attach `tabIndex`; a shortcut hint is not focusable.
