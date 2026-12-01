@@ -772,8 +772,9 @@ a real day inside the panel and inside the month table, and the anchored presenc
 and the month-grid paint both refuse to animate a surface that already contains
 focus, because a focused surface must be readable at the semantic target. A
 keyboard-driven month change therefore paints natively, while a mouse-driven
-change — which moves focus to the navigation button — travels and fades. Measured
-in `tests/e2e/date-picker.spec.ts`.
+change — which moves focus to the navigation button — travels and fades. The
+gate does not assert this boundary; the figures below come from a browser run on
+the production build.
 
 Popover resolves its own `duration.fast` token clock inside the portal. A nested
 provider inherits whatever its CSS does not override.
