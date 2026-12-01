@@ -159,7 +159,6 @@ function DialogOverlaySurface({
           ...elementProps,
           ...paint,
           "data-slot": "dialog-overlay",
-          "data-motion": cm.mode,
           className: cn("fixed inset-0 isolate z-50 bg-black/50", elementProps.className),
           style: { ...paint.style, ...clockVariables(cm), ...elementProps.style },
         },
@@ -293,7 +292,6 @@ function DialogContentSurface({
     const parameters = cm.parameters(bindMotionParameters(geometryPanel, "geometry.resize/measured"));
     if (parameters.kind !== "geometry") return;
     geometry.current.commit(transaction.revision("content", revision, node), {
-      reduced: cm.reduced,
       transition: parameters.transition,
       available: state.open,
     });
@@ -319,7 +317,6 @@ function DialogContentSurface({
           ...elementProps,
           ...paint,
           "data-slot": "dialog-content",
-          "data-motion": cm.mode,
           className: cn(
             "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg border bg-background p-6 shadow-lg outline-none sm:max-w-lg",
             elementProps.className,
@@ -409,7 +406,6 @@ function DialogTitle({ className, children, ...props }: DialogPrimitive.Title.Pr
       {...props}
       {...paint}
       data-slot="dialog-title"
-      data-motion={cm.mode}
       className={stateClasses(cn("text-lg font-semibold"), className)}
       style={mergeStyle(paint.style, props.style)}
     >
@@ -436,7 +432,6 @@ function DialogDescription({ className, children, ...props }: DialogPrimitive.De
       {...props}
       {...paint}
       data-slot="dialog-description"
-      data-motion={cm.mode}
       className={stateClasses(cn("text-sm text-muted-foreground"), className)}
       style={mergeStyle(paint.style, props.style)}
     >
@@ -456,7 +451,7 @@ function DialogTitleText({ value, entity }: { value: string; entity: object }) {
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false });
   return (
-    <span ref={ref} data-slot="dialog-title-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="dialog-title-text">
       {text}
     </span>
   );
@@ -467,7 +462,7 @@ function DialogTitleValue({ value, entity }: { value: number; entity: object }) 
   const cm = useCadenceMotion(node);
   const text = useNumberPresentation(node, value, cm, entity, { compact: true });
   return (
-    <span ref={ref} data-slot="dialog-title-number" data-motion={cm.mode}>
+    <span ref={ref} data-slot="dialog-title-number">
       {text}
     </span>
   );
@@ -478,7 +473,7 @@ function DialogDescriptionText({ value, entity }: { value: string; entity: objec
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false });
   return (
-    <span ref={ref} data-slot="dialog-description-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="dialog-description-text">
       {text}
     </span>
   );
@@ -489,7 +484,7 @@ function DialogDescriptionValue({ value, entity }: { value: number; entity: obje
   const cm = useCadenceMotion(node);
   const text = useNumberPresentation(node, value, cm, entity, { compact: true });
   return (
-    <span ref={ref} data-slot="dialog-description-number" data-motion={cm.mode}>
+    <span ref={ref} data-slot="dialog-description-number">
       {text}
     </span>
   );

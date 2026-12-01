@@ -68,7 +68,7 @@ export function createGroupPositions(transaction = createMotionTransaction()) {
           effect.animation === animation &&
           effect.lease.current() &&
           (animation.effect as KeyframeEffect | null)?.target === host &&
-          knownTextGeometry(animation, "full"),
+          knownTextGeometry(animation),
       );
     },
     prepare() {
@@ -87,7 +87,7 @@ export function createGroupPositions(transaction = createMotionTransaction()) {
     }) {
       const parameters = input.cm.parameters(bindMotionParameters(layoutCompact, "layout.move/position"));
       if (parameters.kind !== "layout") return;
-      const nextClock = JSON.stringify([input.cm.mode, parameters.transition]);
+      const nextClock = JSON.stringify([parameters.transition]);
       const same = revision === input.revision;
       const changedClock = clock !== nextClock;
       revision = input.revision;
@@ -99,7 +99,7 @@ export function createGroupPositions(transaction = createMotionTransaction()) {
       unsubscribe();
       unsubscribe = input.host.current
         ? subscribeMotionEnvironment(input.host.current.ownerDocument, (environment) => {
-            if (environment.hidden || environment.reduced || environment.immediate) {
+            if (environment.hidden || environment.immediate) {
               cancel();
               origin = target;
             }
@@ -108,7 +108,6 @@ export function createGroupPositions(transaction = createMotionTransaction()) {
       const visuals = new Set([...(input.host.current ? [input.host.current] : []), ...target.keys()]);
       if (
         !input.available ||
-        input.cm.reduced ||
         parameters.transition.duration === 0 ||
         (same && !changedClock) ||
         !transaction.preflightVisuals(visuals)
@@ -127,7 +126,7 @@ export function createGroupPositions(transaction = createMotionTransaction()) {
           return;
         }
         const animation = host.animate({}, { duration: 0, fill: "both" });
-        registerTextGeometry(animation, lease, input.cm.mode);
+        registerTextGeometry(animation, lease);
         effects.set(host, {
           animation,
           lease,
@@ -281,7 +280,7 @@ export function buttonGroupGeometry(
           .getAnimations()
           .some(
             (animation) =>
-              !knownTextGeometry(animation, "full") &&
+              !knownTextGeometry(animation) &&
               (animation.effect as KeyframeEffect | null)
                 ?.getKeyframes()
                 .some((frame) =>

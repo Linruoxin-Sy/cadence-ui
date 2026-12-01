@@ -173,11 +173,11 @@ export function Toc({
     entrance.current.commit({
       present: true,
       enter,
-      cm: nativeTextContext(host) ? { ...cm, timeScale: 0 } : cm,
+      cm,
     });
     entered.current.add(host);
     baseline.presented = true;
-  }, [element, cm.mode, cm.timeScale, cm.scope.signature]);
+  }, [element, cm.scope.signature]);
 
   committed(
     () => () => {
@@ -192,9 +192,9 @@ export function Toc({
     const active = flight.current;
     if (!active) return;
     if (navigationEnvironment.blocked.current) active.cancel();
-    else if (cm.reduced || navigation.duration === 0) active.finish();
+    else if (navigation.duration === 0) active.finish();
     else active.retime(navigation);
-  }, [cm.reduced, navigationClock]);
+  }, [navigationClock]);
 
   committed(
     () => () => {
@@ -265,7 +265,7 @@ export function Toc({
       window.history.pushState(window.history.state, "", url);
       window.dispatchEvent(new HashChangeEvent("hashchange", { oldURL: previousURL, newURL: url.href }));
     }
-    if (cm.reduced || navigation.duration === 0 || navigationEnvironment.blocked.current) {
+    if (navigation.duration === 0 || navigationEnvironment.blocked.current) {
       writeNativeScroll(scroller, destination, left);
       focusHeading(target);
       return;
@@ -337,7 +337,6 @@ export function Toc({
     <nav
       aria-label={label}
       data-slot="toc"
-      data-motion={cm.mode}
       className={cn("min-w-0 text-sm transition-none", className)}
       onClick={navigate}
       {...props}
@@ -362,7 +361,7 @@ function TocTitle({ label }: { label: string }) {
   const [entity] = useState(() => ({}));
   const text = useTextPresentation(node, label, cm, entity, { characterStagger: false });
   return (
-    <p ref={ref} data-slot="toc-title" data-motion={cm.mode} className="mb-3 font-medium text-foreground">
+    <p ref={ref} data-slot="toc-title" className="mb-3 font-medium text-foreground">
       {text}
     </p>
   );
@@ -470,7 +469,7 @@ function TocTrack({
       revision,
       destination,
       selection,
-      indicatorCm.reduced || !destination || selection.duration === 0 || !placed.current || !travel.current,
+      !destination || selection.duration === 0 || !placed.current || !travel.current,
     );
     if (destination) placed.current = true;
     settle.current = () => projection.cancel();
@@ -506,7 +505,6 @@ function TocTrack({
     const parameters = listCm.parameters(bindMotionParameters(geometryCompact, "geometry.resize/measured"));
     if (parameters.kind !== "geometry") return;
     owned.geometry.commit(revision, {
-      reduced: listCm.reduced || !bounded,
       transition: parameters.transition,
       available: bounded,
     });
@@ -530,12 +528,7 @@ function TocTrack({
       >
         <span data-slot="toc-indicator" className="absolute left-0 top-0 bg-foreground" {...railPaint} />
       </span>
-      <ol
-        data-slot="toc-list"
-        data-motion={listCm.mode}
-        ref={listRef}
-        className="flex flex-col gap-1 border-l border-border"
-      >
+      <ol data-slot="toc-list" ref={listRef} className="flex flex-col gap-1 border-l border-border">
         {items.map(({ id, title, depth = 2 }) => (
           <li key={id} data-slot="toc-item">
             <TocLink id={id} title={title} depth={depth} active={id === currentId} ready={ready} />
@@ -582,7 +575,7 @@ function TocLink({
       )}
       {...paint}
     >
-      <span ref={labelRef} data-slot="toc-link-text" data-motion={labelCm.mode}>
+      <span ref={labelRef} data-slot="toc-link-text">
         {label}
       </span>
     </a>

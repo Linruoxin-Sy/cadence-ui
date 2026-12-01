@@ -14,7 +14,6 @@ import {
 } from "@/registry/cadence/drawer";
 import { Field, FieldGroup, FieldLabel } from "@/registry/cadence/field";
 import { Input } from "@/registry/cadence/input";
-import { CadenceProvider } from "@/registry/cadence/lib/provider";
 
 function MoveConversation() {
   const [destination, setDestination] = useState("Not moved");
@@ -194,36 +193,32 @@ function ControlledDrawer() {
 
 function DrawerMotionScopes() {
   return (
-    <CadenceProvider mode="none">
-      <div className="flex flex-wrap gap-3">
-        <Drawer showSwipeHandle>
-          <DrawerTrigger render={<Button variant="outline" />}>Open without motion</DrawerTrigger>
-          <DrawerContent data-testid="initial-none">
-            <DrawerHeader>
-              <DrawerTitle>Immediate drawer</DrawerTitle>
-              <DrawerDescription>No authored transition.</DrawerDescription>
-            </DrawerHeader>
-            <DrawerFooter>
-              <DrawerClose render={<Button variant="outline" />}>Close</DrawerClose>
-            </DrawerFooter>
-          </DrawerContent>
-        </Drawer>
-        <CadenceProvider mode="full">
-          <Drawer showSwipeHandle>
-            <DrawerTrigger render={<Button variant="outline" />}>Open nested full</DrawerTrigger>
-            <DrawerContent data-testid="nested-full">
-              <DrawerHeader>
-                <DrawerTitle>Nested full drawer</DrawerTitle>
-                <DrawerDescription>The OS preference still wins.</DrawerDescription>
-              </DrawerHeader>
-              <DrawerFooter>
-                <DrawerClose render={<Button variant="outline" />}>Close</DrawerClose>
-              </DrawerFooter>
-            </DrawerContent>
-          </Drawer>
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
+    <div className="flex flex-wrap gap-3">
+      <Drawer showSwipeHandle>
+        <DrawerTrigger render={<Button variant="outline" />}>Open without motion</DrawerTrigger>
+        <DrawerContent data-testid="initial-none">
+          <DrawerHeader>
+            <DrawerTitle>Immediate drawer</DrawerTitle>
+            <DrawerDescription>No authored transition.</DrawerDescription>
+          </DrawerHeader>
+          <DrawerFooter>
+            <DrawerClose render={<Button variant="outline" />}>Close</DrawerClose>
+          </DrawerFooter>
+        </DrawerContent>
+      </Drawer>
+      <Drawer showSwipeHandle>
+        <DrawerTrigger render={<Button variant="outline" />}>Open nested full</DrawerTrigger>
+        <DrawerContent data-testid="nested-full">
+          <DrawerHeader>
+            <DrawerTitle>Nested full drawer</DrawerTitle>
+            <DrawerDescription>The OS preference still wins.</DrawerDescription>
+          </DrawerHeader>
+          <DrawerFooter>
+            <DrawerClose render={<Button variant="outline" />}>Close</DrawerClose>
+          </DrawerFooter>
+        </DrawerContent>
+      </Drawer>
+    </div>
   );
 }
 

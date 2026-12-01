@@ -138,10 +138,10 @@ function Switch({ className, size = "default", style: callerStyle, ...props }: S
   }, [node]);
   useInsertionEffect(() => {
     // Capture the pre-change frame before React writes the new size class.
-    const policy = `${size}/${cm.mode}/${cm.timeScale}/${cm.scope.signature}`;
+    const policy = `${size}/${cm.scope.signature}`;
     if (prepared.current !== policy) geometry.controller.prepare();
     prepared.current = policy;
-  }, [size, cm.mode, cm.timeScale, cm.scope.signature, geometry]);
+  }, [size, cm.scope.signature, geometry]);
   committed(() => {
     const host = node.current;
     if (!host) return;
@@ -160,7 +160,7 @@ function Switch({ className, size = "default", style: callerStyle, ...props }: S
       baseline.node?.current?.hasAttribute("data-starting-style");
     entrance.current.commit({
       present: true,
-      cm: inherited ? { ...cm, timeScale: 0 } : cm,
+      cm,
       enter: !consumed.current && !initialHydration.current && baseline.presented && !inherited,
     });
     consumed.current = true;
@@ -198,7 +198,6 @@ function Switch({ className, size = "default", style: callerStyle, ...props }: S
       if (!owned) previousInner.current = measured.inner;
     }
     geometry.controller.commit(geometry.transaction.revision("content", target, node), {
-      reduced: cm.reduced,
       transition: parameters.transition,
       available: baseline.available(),
     });
@@ -262,7 +261,6 @@ function Switch({ className, size = "default", style: callerStyle, ...props }: S
       data-size={size}
       {...props}
       {...paint}
-      data-motion={cm.mode}
       className={(state) => cn(switchChrome, typeof className === "function" ? className(state) : className)}
       style={
         typeof callerStyle === "function"
@@ -280,7 +278,6 @@ function Switch({ className, size = "default", style: callerStyle, ...props }: S
               {...(rest as HTMLMotionProps<"span">)}
               {...thumbPaint}
               data-slot="switch-thumb"
-              data-motion={cm.mode}
               className={cn(thumbChrome, thumbClassName)}
               target={{ x: state.checked ? position : 0 }}
               // Until the first measurement has been painted there is nothing to

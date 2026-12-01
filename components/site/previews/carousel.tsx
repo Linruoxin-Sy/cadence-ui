@@ -11,7 +11,6 @@ import {
   CarouselPrevious,
   useCarousel,
 } from "@/registry/cadence/carousel";
-import { CadenceProvider } from "@/registry/cadence/lib/provider";
 import { PreviewStack } from "./shell";
 
 export function BasicExample() {
@@ -418,59 +417,6 @@ export function CustomControlsExample() {
   );
 }
 
-export function WithoutMotionExample() {
-  return (
-    <div className="w-full max-w-lg px-12 py-12">
-      <div className="grid gap-12">
-        <CadenceProvider mode="none">
-          <div className="grid gap-3">
-            <p className="text-sm font-medium">Fixed none</p>
-            <Carousel
-              aria-label="Immediate projects"
-              tabIndex={0}
-              className="w-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <CarouselContent className="touch-pan-y">
-                {[1, 2, 3, 4].map((slide) => (
-                  <CarouselItem key={slide} aria-label={`${slide} of 4`}>
-                    <div className="flex h-36 items-center justify-center rounded-xl border bg-muted text-3xl font-semibold">
-                      {slide}
-                    </div>
-                  </CarouselItem>
-                ))}
-              </CarouselContent>
-              <CarouselPrevious />
-              <CarouselNext />
-            </Carousel>
-          </div>
-        </CadenceProvider>
-        <CadenceProvider mode="full">
-          <div className="grid gap-3">
-            <p className="text-sm font-medium">Nested full</p>
-            <Carousel
-              aria-label="Nested full projects"
-              tabIndex={0}
-              className="w-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <CarouselContent className="touch-pan-y">
-                {[1, 2, 3, 4].map((slide) => (
-                  <CarouselItem key={slide} aria-label={`${slide} of 4`}>
-                    <div className="flex h-36 items-center justify-center rounded-xl border bg-muted text-3xl font-semibold">
-                      {slide}
-                    </div>
-                  </CarouselItem>
-                ))}
-              </CarouselContent>
-              <CarouselPrevious />
-              <CarouselNext />
-            </Carousel>
-          </div>
-        </CadenceProvider>
-      </div>
-    </div>
-  );
-}
-
 export function ContentExample() {
   const [step, setStep] = useState(0);
   const label = ["Kickoff", "Review", "Release"][step];
@@ -523,7 +469,6 @@ export function CarouselPreview({ example }: { example?: string }) {
     api: <ApiExample />,
     alignment: <AlignmentExample />,
     "custom-controls": <CustomControlsExample />,
-    "without-motion": <WithoutMotionExample />,
   };
   return <PreviewStack>{example ? examples[example] : <BasicExample />}</PreviewStack>;
 }

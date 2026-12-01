@@ -3,7 +3,6 @@
 import { type MotionProps, motion } from "motion/react";
 import { type ComponentProps, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useControlAnimation } from "./control-animation";
-import type { CadenceMode } from "./motion";
 import { useMotionHostRef } from "./motion-ref";
 
 type NativeEvents = Pick<ComponentProps<"button">, "onAnimationStart" | "onDrag" | "onDragStart" | "onDragEnd">;
@@ -69,14 +68,12 @@ export function PressButton({
   transition = {},
   contentOnly = false,
   decoration,
-  "data-motion": mode,
   ...props
 }: ComponentProps<"button"> &
   Pick<MotionProps, "whileTap" | "transition"> & {
     /** Keep the button out of a stacking context so shared decorations can pass under siblings. */
     contentOnly?: boolean;
     decoration?: ReactNode;
-    "data-motion"?: string;
   }) {
   const [pressed, setPressed] = useState(false);
   const button = useMotionHostRef(ref);
@@ -110,14 +107,12 @@ export function PressButton({
   const controls = useControlAnimation(
     { scale: pressed && !disabled && typeof pressScale === "number" ? pressScale : 1 },
     disabled || !whileTap ? { duration: 0 } : transition,
-    mode as CadenceMode,
     undefined,
     contentOnly ? content : button.node,
   );
   return (
     <MotionNativeButton
       {...props}
-      data-motion={mode}
       initial={false}
       animate={contentOnly ? undefined : controls}
       onPointerDown={(event) => {
@@ -158,7 +153,6 @@ export function PressButton({
         <motion.span
           ref={content}
           data-slot="press-button-content"
-          data-motion={mode}
           className="relative z-10 inline-flex items-center justify-center gap-[inherit]"
           initial={false}
           animate={controls}

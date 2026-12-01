@@ -195,16 +195,10 @@ export function TabsListSurface({
             .sort((a, b) => (a.host.compareDocumentPosition(b.host) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
             .map((record) => [identity(record.value), record.content]),
         );
-        const clock = JSON.stringify([
-          policy.mode,
-          selectionPolicy.mode,
-          selectionPolicy.timeScale,
-          sizeClock,
-          positionClock,
-        ]);
+        const clock = JSON.stringify([sizeClock, positionClock]);
         const policyChanged = clock !== lastPolicy;
         if (lastRevision === revision && content === nextContent && !force && clock === lastPolicy) {
-          projection.commit(revision, cachedBox, transition, selectionPolicy.reduced || shape !== "line");
+          projection.commit(revision, cachedBox, transition, shape !== "line");
           return;
         }
         const selectionChanged = lastRevision !== revision;
@@ -216,8 +210,6 @@ export function TabsListSurface({
         lastPolicy = clock;
         lastRevision = revision;
         if (
-          !policy.reduced &&
-          !selectionPolicy.reduced &&
           shape === "line" &&
           transition.duration !== 0 &&
           !scope.transaction.preflightVisuals(new Set([markerNode]))
@@ -306,8 +298,6 @@ export function TabsListSurface({
           !nativeTextContext(list) &&
           !list.contains(list.ownerDocument.activeElement) &&
           !captured.current &&
-          !policy.reduced &&
-          !selectionPolicy.reduced &&
           sizeClock.duration !== 0 &&
           positionClock.duration !== 0;
         // Selection and reflow never run separate writers on the marker. A new
@@ -316,13 +306,8 @@ export function TabsListSurface({
         crossOwned = coordinated && snapshot?.crossWidth !== undefined;
         if (coordinated || wasReflowing) projection.cancel();
         cachedBox = box;
-        projection.commit(
-          revision,
-          box,
-          transition,
-          selectionPolicy.reduced || shape !== "line" || !safe || coordinated || wasReflowing,
-        );
-        layout.commit(sizeRevision, snapshot, sizeClock, positionClock, !coordinated, origin, undefined, policy.mode);
+        projection.commit(revision, box, transition, shape !== "line" || !safe || coordinated || wasReflowing);
+        layout.commit(sizeRevision, snapshot, sizeClock, positionClock, !coordinated, origin);
         mutations.takeRecords();
         if (alive && node.current === list) list.toggleAttribute("data-marker-ready", Boolean(box));
       };
@@ -471,7 +456,6 @@ export function TabsListSurface({
                 aria-hidden="true"
                 hidden
                 data-slot="tabs-indicator"
-                data-motion={markerCm.mode}
                 className="pointer-events-none absolute top-0 left-0 -z-10 origin-top-left rounded-md bg-background shadow-sm dark:bg-input/30 data-[variant=line]:rounded-none data-[variant=line]:bg-foreground data-[variant=line]:shadow-none data-[variant=line]:h-0.5 data-[orientation=vertical]:data-[variant=line]:h-auto data-[orientation=vertical]:data-[variant=line]:w-0.5"
                 data-variant={variant}
                 data-orientation={state.orientation as string}
@@ -508,8 +492,7 @@ export function useTabsTrigger(
         connected.current.item.commit(
           scope.transaction.revision("content", content, node),
           parameters.transition,
-          cm.reduced,
-          cm.mode,
+          false,
         );
       list?.set(identity, { host, value, active, content, item: connected.current.item });
     }
@@ -586,7 +569,7 @@ export function TabsPanelSurface({
         !scope.transaction.preflightVisuals(new Set([panel]))
       )
         available = false;
-      if (available && panel && root && direction && root.getAttribute("data-slot") === "tabs" && !cm.reduced) {
+      if (available && panel && root && direction && root.getAttribute("data-slot") === "tabs") {
         participant.travel = paint.canTravel(root, node, participant.axis ?? "x", direction, cm.distance.xs);
       }
       // Arbitrary panels without an existing paint corridor keep native size
@@ -726,7 +709,6 @@ export function TabsPanelSurface({
           geometrySource.current,
         ),
         {
-          reduced: cm.reduced,
           transition: parameters.transition,
           available: !state.hidden && (parent?.available() ?? true),
         },
@@ -751,7 +733,6 @@ export function TabsPanelSurface({
     props: {
       ...elementProps,
       ref,
-      "data-motion": cm.mode,
       children: !separated ? (
         children
       ) : (
@@ -841,11 +822,11 @@ function TabsDisplay({ value, visible }: { value: string | number; visible: bool
     previous.current = String(value);
   });
   return isText ? (
-    <span ref={ref} data-slot="tabs-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="tabs-text">
       {text}
     </span>
   ) : (
-    <span ref={ref} data-slot="tabs-number" data-motion={cm.mode}>
+    <span ref={ref} data-slot="tabs-number">
       {number}
     </span>
   );

@@ -136,7 +136,7 @@ export function createBreadcrumbTrail(input: {
         boxes: new Map([[node, to]]),
         from: new Map([[node, retained ? (origins.get(key) ?? to) : to]]),
         // A reuse of one label for another destination keeps native layout.
-        available: retained && available && identity.get(key) === true && !member.cm.reduced,
+        available: retained && available && identity.get(key) === true,
         axis: "x",
       });
     }

@@ -45,15 +45,10 @@ export function PreviewStack({ className, children }: { className?: string; chil
   return (
     <div
       data-preview-stack
-      data-motion={cm.mode}
       style={popupStyle(cm, undefined) as CSSProperties}
       className={cn(
         "flex w-full flex-col items-center gap-5 ease-cadence-out duration-(--motion-duration-base)",
-        cm.disabled
-          ? "transition-none"
-          : cm.reduced
-            ? "transition-opacity starting:opacity-0"
-            : "transition-[translate,opacity] starting:opacity-0 starting:translate-y-1 motion-reduce:transition-opacity motion-reduce:starting:translate-none",
+        "transition-[translate,opacity] starting:opacity-0 starting:translate-y-1",
         className,
       )}
     >

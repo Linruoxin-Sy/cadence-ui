@@ -98,11 +98,8 @@ export function refreshCadenceMotionTokens() {
 }
 
 /** Private fallbacks transport inputs without overriding the actual part's public CSS variables. */
-export function motionScopeStyle(scope: MotionScopeSnapshot, timeScale: number): CSSProperties {
-  const style: Record<string, string | number> = {
-    "--cadence-time-scale": timeScale,
-    "--cadence-recipe-enabled": timeScale === 0 ? 0 : 1,
-  };
+export function motionScopeStyle(scope: MotionScopeSnapshot): CSSProperties {
+  const style: Record<string, string | number> = {};
   if (!scope.supported) return style as CSSProperties;
   for (const entry of entries) {
     const group = scope.tokens[entry.group] as unknown as Record<
@@ -238,7 +235,7 @@ function tokenStyle(text: string | null) {
 }
 
 /** Attributes whose change can alter a public token declaration on a scope chain. */
-const SCOPE_ATTRIBUTES = ["class", "style", "data-motion", "data-theme", "data-color-scheme", "lang", "dir"];
+const SCOPE_ATTRIBUTES = ["class", "style", "data-theme", "data-color-scheme", "lang", "dir"];
 
 function observeScope(element: MotionElement, refresh: (batch?: StyleBatch) => void, root = false) {
   const doc = element.ownerDocument;

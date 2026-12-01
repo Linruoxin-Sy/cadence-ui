@@ -129,16 +129,7 @@ export async function getComponent(slug: string): Promise<Doc | null> {
   return { ...doc, body: expandInstallation(doc.body, registry.items, slug) };
 }
 
-const guideOrder = [
-  "installation",
-  "theming",
-  "motion",
-  "motion-modes",
-  "accessibility",
-  "registry",
-  "ai",
-  "changelog",
-];
+const guideOrder = ["installation", "theming", "motion", "accessibility", "registry", "ai", "changelog"];
 
 /** A guide the list does not know yet sorts after the known ones instead of before them. */
 const guideRank = (slug: string) => {

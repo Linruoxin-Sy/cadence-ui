@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Button } from "@/registry/cadence/button";
-import { CadenceProvider } from "@/registry/cadence/lib/provider";
 import { Slider } from "@/registry/cadence/slider";
 import { PreviewStack } from "./shell";
 
@@ -96,21 +95,6 @@ export function SliderAlignment() {
   );
 }
 
-export function StaticSlider() {
-  return (
-    <CadenceProvider mode="none">
-      <div className="grid w-full max-w-72 gap-6">
-        <div data-testid="initial-none">
-          <Slider defaultValue={50} aria-label="Static slider" />
-        </div>
-        <CadenceProvider mode="full">
-          <Slider defaultValue={50} aria-label="Explicit full slider" />
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
-  );
-}
-
 export function SliderPreview({ example }: { example?: string }) {
   return (
     <PreviewStack>
@@ -126,8 +110,6 @@ export function SliderPreview({ example }: { example?: string }) {
         <SliderCollisions />
       ) : example === "alignment" ? (
         <SliderAlignment />
-      ) : example === "without-motion" ? (
-        <StaticSlider />
       ) : (
         <VolumeSlider />
       )}

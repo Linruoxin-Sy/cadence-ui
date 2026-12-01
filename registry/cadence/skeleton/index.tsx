@@ -84,7 +84,6 @@ function Skeleton({ busy = true, className, style, ref: callerRef, ...props }: S
       host,
     );
     measured.current.commit(revision, {
-      reduced: cm.reduced,
       transition: parameters.transition,
       available: true,
     });
@@ -106,7 +105,7 @@ function Skeleton({ busy = true, className, style, ref: callerRef, ...props }: S
       {...pulse}
       {...paint}
       style={{ ...style, ...pulse.style, ...paint.style }}
-      className={cn("rounded-md bg-accent", cm.reduced && "transform-none", className)}
+      className={cn("rounded-md bg-accent", className)}
     />
   );
 }

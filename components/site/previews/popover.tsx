@@ -8,7 +8,6 @@ import { Checkbox } from "@/registry/cadence/checkbox";
 import { Field, FieldLabel } from "@/registry/cadence/field";
 import { Input } from "@/registry/cadence/input";
 import { Label } from "@/registry/cadence/label";
-import { CadenceProvider } from "@/registry/cadence/lib/provider";
 import {
   Popover,
   PopoverContent,
@@ -198,30 +197,26 @@ function ModalPopovers() {
 
 function PopoverMotionScopes() {
   return (
-    <CadenceProvider mode="none">
-      <div className="flex flex-wrap gap-3">
-        <Popover>
-          <PopoverTrigger render={<Button variant="outline" />}>Open without motion</PopoverTrigger>
-          <PopoverContent data-testid="initial-none">
-            <PopoverHeader>
-              <PopoverTitle>Immediate popover</PopoverTitle>
-              <PopoverDescription>This portal starts at zero duration.</PopoverDescription>
-            </PopoverHeader>
-          </PopoverContent>
-        </Popover>
-        <CadenceProvider mode="full">
-          <Popover>
-            <PopoverTrigger render={<Button variant="outline" />}>Open nested full</PopoverTrigger>
-            <PopoverContent data-testid="nested-full">
-              <PopoverHeader>
-                <PopoverTitle>Nested full popover</PopoverTitle>
-                <PopoverDescription>The OS preference still wins over explicit full.</PopoverDescription>
-              </PopoverHeader>
-            </PopoverContent>
-          </Popover>
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
+    <div className="flex flex-wrap gap-3">
+      <Popover>
+        <PopoverTrigger render={<Button variant="outline" />}>Open without motion</PopoverTrigger>
+        <PopoverContent data-testid="initial-none">
+          <PopoverHeader>
+            <PopoverTitle>Immediate popover</PopoverTitle>
+            <PopoverDescription>This portal starts at zero duration.</PopoverDescription>
+          </PopoverHeader>
+        </PopoverContent>
+      </Popover>
+      <Popover>
+        <PopoverTrigger render={<Button variant="outline" />}>Open nested full</PopoverTrigger>
+        <PopoverContent data-testid="nested-full">
+          <PopoverHeader>
+            <PopoverTitle>Nested full popover</PopoverTitle>
+            <PopoverDescription>The OS preference still wins over explicit full.</PopoverDescription>
+          </PopoverHeader>
+        </PopoverContent>
+      </Popover>
+    </div>
   );
 }
 

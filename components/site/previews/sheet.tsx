@@ -5,7 +5,6 @@ import { Button } from "@/registry/cadence/button";
 import { Checkbox } from "@/registry/cadence/checkbox";
 import { Field, FieldGroup, FieldLabel } from "@/registry/cadence/field";
 import { Input } from "@/registry/cadence/input";
-import { CadenceProvider } from "@/registry/cadence/lib/provider";
 import {
   Sheet,
   SheetClose,
@@ -191,30 +190,26 @@ function SheetModality() {
 
 function SheetMotionScopes() {
   return (
-    <CadenceProvider mode="none">
-      <div className="flex flex-wrap gap-3">
-        <Sheet>
-          <SheetTrigger render={<Button variant="outline" />}>Open without motion</SheetTrigger>
-          <SheetContent data-testid="initial-none">
-            <SheetHeader>
-              <SheetTitle>Immediate sheet</SheetTitle>
-              <SheetDescription>No entering motion.</SheetDescription>
-            </SheetHeader>
-          </SheetContent>
-        </Sheet>
-        <CadenceProvider mode="full">
-          <Sheet>
-            <SheetTrigger render={<Button variant="outline" />}>Open nested full</SheetTrigger>
-            <SheetContent data-testid="nested-full">
-              <SheetHeader>
-                <SheetTitle>Nested full sheet</SheetTitle>
-                <SheetDescription>The OS preference still wins.</SheetDescription>
-              </SheetHeader>
-            </SheetContent>
-          </Sheet>
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
+    <div className="flex flex-wrap gap-3">
+      <Sheet>
+        <SheetTrigger render={<Button variant="outline" />}>Open without motion</SheetTrigger>
+        <SheetContent data-testid="initial-none">
+          <SheetHeader>
+            <SheetTitle>Immediate sheet</SheetTitle>
+            <SheetDescription>No entering motion.</SheetDescription>
+          </SheetHeader>
+        </SheetContent>
+      </Sheet>
+      <Sheet>
+        <SheetTrigger render={<Button variant="outline" />}>Open nested full</SheetTrigger>
+        <SheetContent data-testid="nested-full">
+          <SheetHeader>
+            <SheetTitle>Nested full sheet</SheetTitle>
+            <SheetDescription>The OS preference still wins.</SheetDescription>
+          </SheetHeader>
+        </SheetContent>
+      </Sheet>
+    </div>
   );
 }
 

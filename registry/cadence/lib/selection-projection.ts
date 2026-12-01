@@ -48,7 +48,7 @@ export function createSelectionProjection(host: MotionHostRef<HTMLElement>, tran
   };
   const unsubscribers = edges.map((edge) => edge.on("change", write));
   const unsubscribe = subscribeMotionEnvironment(node.ownerDocument, (environment) => {
-    restricted = environment.hidden || environment.immediate || environment.reduced;
+    restricted = environment.hidden || environment.immediate;
     if (restricted) {
       cancel();
       box = null;

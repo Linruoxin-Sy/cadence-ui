@@ -145,7 +145,7 @@ function InputGroup({ className, style, children, ...props }: InputGroupProps) {
       baseline.node?.current?.hasAttribute("data-starting-style");
     entrance.current.commit({
       present,
-      cm: inherited ? { ...cm, timeScale: 0 } : cm,
+      cm,
       enter: !consumed.current && !firstHydration.current && baseline.presented && !inherited,
     });
     consumed.current = true;
@@ -176,8 +176,6 @@ function InputGroup({ className, style, children, ...props }: InputGroupProps) {
         !child.hasAttribute("hidden"),
     );
     const next = JSON.stringify([
-      cm.mode,
-      cm.timeScale,
       cm.scope.signature,
       present,
       tracked.map((child) => [
@@ -208,7 +206,6 @@ function InputGroup({ className, style, children, ...props }: InputGroupProps) {
     }
     const revision = scope.transaction.revision("content", next, host);
     geometry.commit(revision, {
-      reduced: cm.reduced,
       transition: parameters.transition,
       available,
     });
@@ -297,7 +294,6 @@ function InputGroup({ className, style, children, ...props }: InputGroupProps) {
           role="group"
           {...props}
           {...paint}
-          data-motion={cm.mode}
           className={cn(
             "group/input-group relative flex w-full min-w-0 items-center rounded-md border border-input shadow-xs outline-none dark:bg-input/30",
             "h-9 has-[>textarea]:h-auto",
@@ -440,7 +436,7 @@ function InputGroupAddon({ className, align = "inline-start", children, onClick,
       baseline.node?.current?.hasAttribute("data-starting-style");
     lifecycle.current?.commit({
       present,
-      cm: inherited ? { ...cm, timeScale: 0 } : cm,
+      cm,
       enter: !consumed.current && !firstHydration.current && (group?.present ?? true) && !inherited,
       complete: () => {
         const entry = delivery.current;
@@ -469,7 +465,6 @@ function InputGroupAddon({ className, align = "inline-start", children, onClick,
       data-align={align}
       {...props}
       ref={ref}
-      data-motion={cm.mode}
       data-ending-style={present ? undefined : ""}
       inert={!present || props.inert || undefined}
       aria-hidden={present ? props["aria-hidden"] : true}
@@ -557,7 +552,6 @@ function InputGroupText({ className, style, children, ...props }: InputGroupText
       data-slot="input-group-text"
       {...props}
       {...paint}
-      data-motion={cm.mode}
       className={cn(
         "flex items-center gap-2 text-sm text-muted-foreground [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
         className,
@@ -592,7 +586,7 @@ function GroupText({ value }: { value: string }) {
     group?.scope.transaction,
   );
   return (
-    <span ref={ref} data-slot="input-group-label" data-motion={cm.mode}>
+    <span ref={ref} data-slot="input-group-label">
       {text}
     </span>
   );
@@ -612,7 +606,7 @@ function GroupNumber({ value }: { value: number }) {
     group?.scope.transaction,
   );
   return (
-    <span ref={ref} data-slot="input-group-number" data-motion={cm.mode}>
+    <span ref={ref} data-slot="input-group-number">
       {text}
     </span>
   );

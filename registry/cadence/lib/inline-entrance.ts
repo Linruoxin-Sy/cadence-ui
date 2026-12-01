@@ -136,7 +136,7 @@ export function createInlineEntrance(node: HTMLElement) {
   observer.observe(node, { attributes: true, attributeFilter: ["class", "style", "disabled", "aria-disabled"] });
   const unsubscribe = subscribeMotionEnvironment(node.ownerDocument, (environment) => {
     blocked = environment.hidden || environment.immediate;
-    if (blocked || (environment.reduced && animation && current?.cm.mode === "full")) {
+    if (blocked) {
       settle();
     }
   });
@@ -154,8 +154,6 @@ export function createInlineEntrance(node: HTMLElement) {
         const from = animation ? node.ownerDocument.defaultView?.getComputedStyle(node).opacity : undefined;
         cancel();
         play(from);
-      } else if (input.cm.disabled || input.cm.timeScale === 0) {
-        settle();
       } else if (retime && animation) {
         const from = node.ownerDocument.defaultView?.getComputedStyle(node).opacity;
         cancel();

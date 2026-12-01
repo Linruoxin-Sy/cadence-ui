@@ -87,7 +87,7 @@ function Label({ className, children, ...props }: LabelProps) {
       // Label owns independent insertion only. A parent close/reopen must not
       // become a second false-to-true presence cause on the retained label.
       present: true,
-      cm: inherited ? { ...cm, timeScale: 0 } : cm,
+      cm,
       enter: !consumed.current && !initialHydration.current && baseline.presented && !inherited,
     });
     consumed.current = true;
@@ -112,7 +112,7 @@ function Label({ className, children, ...props }: LabelProps) {
       const constraints = observeLabelConstraints(host, content, () => {
         scope.transaction.cancel();
         controller.settle();
-        entrance.current?.commit({ present: true, enter: false, cm: { ...latest.current.cm, timeScale: 0 } });
+        entrance.current?.commit({ present: true, enter: false, cm: latest.current.cm });
       });
       const entry = {
         host,
@@ -127,7 +127,6 @@ function Label({ className, children, ...props }: LabelProps) {
           if (group) group.request?.();
           else if (parameters.kind === "geometry")
             controller.commit(scope.transaction.revision("content", input.children), {
-              reduced: input.cm.reduced,
               transition: parameters.transition,
               available: input.present && baseline.available(),
             });
@@ -151,7 +150,7 @@ function Label({ className, children, ...props }: LabelProps) {
     const join = () =>
       owner.begin(parent.transaction.revision("presence", host, host), [], {}, () => {
         scope.transaction.close();
-        entrance.current?.commit({ present: true, enter: false, cm: { ...latest.current.cm, timeScale: 0 } });
+        entrance.current?.commit({ present: true, enter: false, cm: latest.current.cm });
       });
     join();
     const off = parent.transaction.subscribeOpen(join);
@@ -176,7 +175,6 @@ function Label({ className, children, ...props }: LabelProps) {
         data-slot="label"
         {...props}
         {...paint}
-        data-motion={cm.mode}
         className={cn(
           "flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
           className,
@@ -219,7 +217,7 @@ function LabelText({
     scope.transaction,
   );
   return (
-    <span ref={ref} data-slot="label-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="label-text">
       {text}
     </span>
   );
@@ -246,7 +244,7 @@ function LabelNumber({
     scope.transaction,
   );
   return (
-    <span ref={ref} data-slot="label-number" data-motion={cm.mode}>
+    <span ref={ref} data-slot="label-number">
       {text}
     </span>
   );

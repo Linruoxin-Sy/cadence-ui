@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { SiteHeader } from "@/components/site/header";
-import { MotionModeProvider } from "@/components/site/motion-mode";
 import { PackageManagerProvider } from "@/components/site/package-manager-preference";
+import { CadenceProvider } from "@/registry/cadence/lib/provider";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://cadence.dev"),
@@ -43,7 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <MotionModeProvider>
+        <CadenceProvider>
           {/* One package manager for every install command on the site; the choice is
               remembered and shared, so the switchers never disagree. */}
           <PackageManagerProvider>
@@ -64,7 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </div>
             </footer>
           </PackageManagerProvider>
-        </MotionModeProvider>
+        </CadenceProvider>
       </body>
     </html>
   );

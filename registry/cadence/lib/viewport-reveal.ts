@@ -197,8 +197,7 @@ export function createViewportReveal(options: ViewportRevealOptions = {}) {
     write(target, "pointer-events", "none");
     for (const listener of target.listeners) listener();
   };
-  const allowed = (target: Target) =>
-    !target.cm.reduced && !target.cm.disabled && Number(target.cm.transition("reveal").duration) > 0;
+  const allowed = (target: Target) => Number(target.cm.transition("reveal").duration) > 0;
   const deliver = (records: RevealObservation[]) => {
     if (disposed) return;
     const candidates = new Set<Target>();
@@ -231,9 +230,7 @@ export function createViewportReveal(options: ViewportRevealOptions = {}) {
         continue;
       }
       target.delay =
-        options.stagger === "cycle"
-          ? (target.slot % revealPolicy.cycle) * target.cm.scope.tokens.stagger.reveal * target.cm.timeScale
-          : 0;
+        options.stagger === "cycle" ? (target.slot % revealPolicy.cycle) * target.cm.scope.tokens.stagger.reveal : 0;
       totalDelay += target.delay;
       moving.push(target);
     }
@@ -298,7 +295,7 @@ export function createViewportReveal(options: ViewportRevealOptions = {}) {
         if (target.node.ownerDocument === doc && containsHash(target.node)) visible(target);
     };
     const unsubscribe = subscribeMotionEnvironment(doc, (environment) => {
-      if (environment.hidden || environment.immediate || environment.reduced) {
+      if (environment.hidden || environment.immediate) {
         blockedDocuments.add(doc);
         for (const target of targets.values()) if (target.node.ownerDocument === doc) visible(target);
       } else blockedDocuments.delete(doc);

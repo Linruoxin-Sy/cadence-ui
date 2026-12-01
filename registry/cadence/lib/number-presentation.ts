@@ -236,7 +236,7 @@ export function createNumberPresentation(host: HTMLElement, transaction = create
   doc.fonts?.addEventListener("loadingdone", stop);
   let blocked = false;
   const unsubscribe = subscribeMotionEnvironment(doc, (environment) => {
-    blocked = environment.hidden || environment.immediate || environment.reduced || environment.themeOwned;
+    blocked = environment.hidden || environment.immediate || environment.themeOwned;
     if (blocked) stop();
   });
 
@@ -370,9 +370,6 @@ export function createNumberPresentation(host: HTMLElement, transaction = create
         !blocked &&
         !editing &&
         !selectedTextContext(host) &&
-        !cm.reduced &&
-        cm.mode !== "none" &&
-        cm.timeScale !== 0 &&
         options.visible !== false &&
         !options.externalGeometry &&
         parameters.kind === "reel" &&
@@ -492,7 +489,6 @@ export function createNumberPresentation(host: HTMLElement, transaction = create
           layer.setAttribute("aria-hidden", "true");
           layer.dataset.cadenceNumberLayer = "";
           layer.dataset.cadenceNumberOwner = host.id;
-          layer.dataset.motion = cm.mode;
           Object.assign(layer.style, {
             position: "fixed",
             inset: "0",
@@ -530,7 +526,6 @@ export function createNumberPresentation(host: HTMLElement, transaction = create
               throw new Error("Numeric clipping unavailable");
             const clip = doc.createElement("span");
             clip.dataset.cadenceReel = String(lane.place);
-            clip.dataset.motion = cm.mode;
             Object.assign(clip.style, {
               position: "absolute",
               left: "0",
@@ -550,7 +545,6 @@ export function createNumberPresentation(host: HTMLElement, transaction = create
               if (pixels > textProofLimits.pixels) throw new Error("Numeric pixel capacity");
               canvas.removeAttribute("data-cadence-text-paint");
               canvas.dataset.cadenceNumberCell = incoming ? "target" : "departing";
-              canvas.dataset.motion = cm.mode;
               const top = Number.parseFloat(canvas.style.top) - box.top;
               canvas.style.top = `${top}px`;
               clip.append(canvas);

@@ -83,7 +83,7 @@ function Input({ className, type, style, render, ...props }: InputProps) {
       baseline.node?.current?.hasAttribute("data-starting-style");
     entrance.current.commit({
       present: true,
-      cm: inherited ? { ...cm, timeScale: 0 } : cm,
+      cm,
       enter: !consumed.current && !initialHydration.current && baseline.presented && !inherited,
     });
     consumed.current = true;
@@ -105,7 +105,6 @@ function Input({ className, type, style, render, ...props }: InputProps) {
     const parameters = cm.parameters(bindMotionParameters(geometryCompact, "geometry.resize/measured"));
     if (parameters.kind === "geometry")
       geometry.current?.commit(transaction.revision("content", JSON.stringify([host.style.width, host.style.height])), {
-        reduced: cm.reduced,
         transition: parameters.transition,
         available: baseline.available(),
       });
@@ -131,7 +130,6 @@ function Input({ className, type, style, render, ...props }: InputProps) {
       // The native element is the editor and the only presentation host; naming
       // it explicitly keeps that true for a caller-supplied `render` too.
       render={render ?? <input />}
-      data-motion={cm.mode}
       className={
         typeof className === "function" ? (state) => cn(inputChrome, className(state)) : cn(inputChrome, className)
       }

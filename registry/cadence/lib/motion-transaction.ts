@@ -1,4 +1,3 @@
-import type { CadenceMode } from "./motion";
 import { motionLimits } from "./motion";
 
 export type MotionCause =
@@ -30,7 +29,7 @@ export interface MotionSettlement {
 }
 type Active = { entity: unknown; work: Work; revoke(settle?: boolean): (() => void) | undefined };
 const writers = new WeakMap<object, Map<string, object>>();
-const textGeometry = new WeakMap<Animation, { lease: MotionLease; mode: CadenceMode }>();
+const textGeometry = new WeakMap<Animation, { lease: MotionLease }>();
 const leaseGeometry = new WeakMap<MotionLease, { host: object; properties: string[] }>();
 const nativeHeightEchoes = new WeakMap<
   HTMLElement,
@@ -101,19 +100,13 @@ export function nativeTextHeightEcho(changes: readonly MutationRecord[], host: H
 
 /** Internal proof for final-width, non-scaling strip projections. A bare caller
  * animation, an expired owner or a changed property family never gets this path. */
-export function registerTextGeometry(animation: Animation, lease: MotionLease, mode: CadenceMode) {
-  textGeometry.set(animation, { lease, mode });
+export function registerTextGeometry(animation: Animation, lease: MotionLease) {
+  textGeometry.set(animation, { lease });
 }
-export function knownTextGeometry(animation: Animation, mode?: CadenceMode) {
+export function knownTextGeometry(animation: Animation) {
   const source = textGeometry.get(animation),
     proof = source && leaseGeometry.get(source.lease);
-  if (
-    mode !== "full" ||
-    source?.mode !== mode ||
-    !source.lease.current() ||
-    !proof ||
-    (animation.effect as KeyframeEffect | null)?.target !== proof.host
-  )
+  if (!source?.lease.current() || !proof || (animation.effect as KeyframeEffect | null)?.target !== proof.host)
     return false;
   if (typeof Element === "undefined" || !(proof.host instanceof Element) || !proof.host.isConnected) return false;
   const frames = (animation.effect as KeyframeEffect | null)?.getKeyframes?.() ?? [];
@@ -139,7 +132,7 @@ export function knownTextGeometry(animation: Animation, mode?: CadenceMode) {
     )
   );
 }
-export function textGeometryProperties(node: HTMLElement, mode?: CadenceMode) {
+export function textGeometryProperties(node: HTMLElement) {
   const result = new Set<string>();
   const animations = node.getAnimations?.() ?? [];
   if (animations.length > motionLimits.collectionVisuals) return result;
@@ -151,8 +144,8 @@ export function textGeometryProperties(node: HTMLElement, mode?: CadenceMode) {
         Object.keys(frame).map((key) => key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)),
       )
       .filter((key) => /^(?:width|height|min-width|max-width|min-height|max-height|transform)$/.test(key));
-    if (keys.length && !knownTextGeometry(animation, mode)) return new Set<string>();
-    if (knownTextGeometry(animation, mode)) for (const key of keys) result.add(key);
+    if (keys.length && !knownTextGeometry(animation)) return new Set<string>();
+    if (knownTextGeometry(animation)) for (const key of keys) result.add(key);
   }
   return result;
 }

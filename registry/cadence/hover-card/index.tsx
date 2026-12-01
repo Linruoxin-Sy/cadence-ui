@@ -303,7 +303,6 @@ function HoverCardContentSurface({
     const parameters = cm.parameters(bindMotionParameters(geometryCompact, "geometry.resize/measured"));
     if (parameters.kind !== "geometry") return;
     geometry.current.commit(transaction.revision("content", revision, node), {
-      reduced: cm.reduced,
       transition: parameters.transition,
       available: state.open,
     });
@@ -328,7 +327,6 @@ function HoverCardContentSurface({
         ...elementProps,
         ...paint,
         "data-slot": "hover-card-content",
-        "data-motion": cm.mode,
         className: cn(
           "z-50 w-64 rounded-md border bg-popover p-4 text-popover-foreground shadow-md outline-none",
           elementProps.className,
@@ -366,7 +364,7 @@ function HoverCardText({
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false, visible });
   return (
-    <span ref={ref} data-slot="hover-card-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="hover-card-text">
       {text}
     </span>
   );
@@ -388,7 +386,7 @@ function HoverCardValue({
   const cm = useCadenceMotion(node);
   const text = useNumberPresentation(node, value, cm, entity, { compact: true, visible });
   return (
-    <span ref={ref} data-slot="hover-card-number" data-motion={cm.mode}>
+    <span ref={ref} data-slot="hover-card-number">
       {text}
     </span>
   );

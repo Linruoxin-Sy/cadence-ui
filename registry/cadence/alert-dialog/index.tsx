@@ -150,7 +150,6 @@ function AlertDialogOverlaySurface({
           ...elementProps,
           ref: host.ref,
           "data-slot": "alert-dialog-overlay",
-          "data-motion": cm.mode,
           className: cn("fixed inset-0 isolate z-50 bg-black/50", elementProps.className),
           style: { ...clockVariables(cm), ...elementProps.style },
         },
@@ -275,7 +274,6 @@ function AlertDialogContentSurface({
     const parameters = cm.parameters(bindMotionParameters(geometryPanel, "geometry.resize/measured"));
     if (parameters.kind !== "geometry") return;
     geometry.current.commit(transaction.revision("content", revision, node), {
-      reduced: cm.reduced,
       transition: parameters.transition,
       available: state.open,
     });
@@ -302,7 +300,6 @@ function AlertDialogContentSurface({
           ...paint,
           "data-slot": "alert-dialog-content",
           "data-size": size,
-          "data-motion": cm.mode,
           className: cn(
             "group/alert-dialog-content fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg border bg-background p-6 shadow-lg outline-none data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-lg",
             elementProps.className,
@@ -353,7 +350,6 @@ function AlertDialogMedia({ className, style, ...props }: React.ComponentProps<"
       data-slot="alert-dialog-media"
       {...props}
       {...paint}
-      data-motion={cm.mode}
       className={cn(
         "mb-2 inline-flex size-16 items-center justify-center rounded-md bg-muted *:[svg:not([class*='size-'])]:size-8 sm:group-data-[size=default]/alert-dialog-content:row-span-2",
         className,
@@ -375,7 +371,6 @@ function AlertDialogTitle({ className, children, ...props }: AlertDialogPrimitiv
       {...props}
       {...paint}
       data-slot="alert-dialog-title"
-      data-motion={cm.mode}
       className={stateClasses(
         cn(
           "text-lg font-semibold sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2",
@@ -407,7 +402,6 @@ function AlertDialogDescription({ className, children, ...props }: AlertDialogPr
       {...props}
       {...paint}
       data-slot="alert-dialog-description"
-      data-motion={cm.mode}
       className={stateClasses(cn("text-sm text-muted-foreground"), className)}
       style={mergeStyle(paint.style, props.style)}
     >
@@ -427,7 +421,7 @@ function AlertDialogTitleText({ value, entity }: { value: string; entity: object
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false });
   return (
-    <span ref={ref} data-slot="alert-dialog-title-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="alert-dialog-title-text">
       {text}
     </span>
   );
@@ -438,7 +432,7 @@ function AlertDialogTitleValue({ value, entity }: { value: number; entity: objec
   const cm = useCadenceMotion(node);
   const text = useNumberPresentation(node, value, cm, entity, { compact: true });
   return (
-    <span ref={ref} data-slot="alert-dialog-title-number" data-motion={cm.mode}>
+    <span ref={ref} data-slot="alert-dialog-title-number">
       {text}
     </span>
   );
@@ -449,7 +443,7 @@ function AlertDialogDescriptionText({ value, entity }: { value: string; entity: 
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false });
   return (
-    <span ref={ref} data-slot="alert-dialog-description-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="alert-dialog-description-text">
       {text}
     </span>
   );
@@ -460,7 +454,7 @@ function AlertDialogDescriptionValue({ value, entity }: { value: number; entity:
   const cm = useCadenceMotion(node);
   const text = useNumberPresentation(node, value, cm, entity, { compact: true });
   return (
-    <span ref={ref} data-slot="alert-dialog-description-number" data-motion={cm.mode}>
+    <span ref={ref} data-slot="alert-dialog-description-number">
       {text}
     </span>
   );

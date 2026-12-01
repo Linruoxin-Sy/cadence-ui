@@ -3,7 +3,6 @@
 import { useId, useRef, useState } from "react";
 import { Bubble, BubbleContent, BubbleGroup, BubbleReactions } from "@/registry/cadence/bubble";
 import { Button } from "@/registry/cadence/button";
-import { CadenceProvider } from "@/registry/cadence/lib/provider";
 import { PreviewStack } from "./shell";
 
 function Conversation() {
@@ -246,13 +245,11 @@ function CustomParts() {
 
 function WithoutMotion() {
   return (
-    <CadenceProvider mode="none">
-      <BubbleGroup className="w-full max-w-lg">
-        <Bubble variant="muted">
-          <BubbleContent>This message is visible immediately.</BubbleContent>
-        </Bubble>
-      </BubbleGroup>
-    </CadenceProvider>
+    <BubbleGroup className="w-full max-w-lg">
+      <Bubble variant="muted">
+        <BubbleContent>This message is visible immediately.</BubbleContent>
+      </Bubble>
+    </BubbleGroup>
   );
 }
 

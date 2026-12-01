@@ -1,7 +1,7 @@
 "use client";
 
 import { type Ref, useCallback, useEffect, useInsertionEffect, useLayoutEffect, useRef, useState } from "react";
-import { type CadenceMode, motionMilliseconds, transitionFor } from "./motion";
+import { transitionFor } from "./motion";
 import { type MotionEnvironment, subscribeMotionEnvironment } from "./motion-environment";
 import { motionScopeStyle } from "./motion-scope";
 import {
@@ -283,36 +283,6 @@ function cancelColors(node: MotionElement, owned: readonly ColorProperty[]) {
   }
 }
 
-/** Reconcile the existing CSS owner, retaining its actual eased phase. No
- * sampled colour is pinned inline and no second property writer is allocated. */
-function retimeColors(node: MotionElement, owned: readonly ColorProperty[], seconds: number) {
-  for (const animation of node.getAnimations?.() ?? []) {
-    const effect = animation.effect as KeyframeEffect | null;
-    if (
-      !("transitionProperty" in animation) ||
-      effect?.target !== node ||
-      effect.pseudoElement ||
-      !owned.includes(String(animation.transitionProperty) as ColorProperty)
-    )
-      continue;
-    const timing = effect.getTiming();
-    const duration = Number(timing.duration);
-    const time = typeof animation.currentTime === "number" ? animation.currentTime : null;
-    if (!Number.isFinite(duration) || duration <= 0 || time === null) {
-      animation.cancel();
-      continue;
-    }
-    const phase = Math.max(0, Math.min(1, (time - (timing.delay ?? 0)) / duration));
-    const next = motionMilliseconds(seconds);
-    try {
-      effect.updateTiming({ duration: next, delay: 0 });
-      animation.currentTime = phase * next;
-    } catch {
-      animation.cancel();
-    }
-  }
-}
-
 /** One explicit CSS colour owner. It never samples/pins colour targets inline. */
 export function useStateColor<T extends MotionElement>(
   externalRef: Ref<T> | undefined,
@@ -335,7 +305,6 @@ export function useStateColor<T extends MotionElement>(
     readabilityScope?: (node: MotionElement) => Element | null;
   } = {},
 ) {
-  const previousMode = useRef<CadenceMode>(cm.mode);
   const ownership = useRef<FamilyOwner | null>(null);
   const environmentRef = useRef<MotionEnvironment | null>(null);
   const property = properties(owned);
@@ -343,7 +312,7 @@ export function useStateColor<T extends MotionElement>(
     options.immediate ||
     options.readability === "immediate" ||
     (options.readability !== "verified" && owned.some((p) => p === "color" || p === "background-color"));
-  const signature = JSON.stringify([property, cm.mode, cm.timeScale, options, cm.scope.signature]);
+  const signature = JSON.stringify([property, options, cm.scope.signature]);
   // Update an existing owner's clock before any layout effect samples a newly
   // committed state. No computed-style/layout reads or new ownership here.
   useInsertionEffect(() => {
@@ -392,8 +361,7 @@ export function useStateColor<T extends MotionElement>(
       if (!alive) return;
       environment = env;
       environmentRef.current = env;
-      const mode: CadenceMode = cm.disabled ? "none" : env.reduced ? "reduced" : cm.mode;
-      const clock = transitionFor("state.color", mode, { timeScale: cm.timeScale }, cm.scope);
+      const clock = transitionFor("state.color", {}, cm.scope);
       const invalid = node.matches('[aria-invalid="true"], [data-invalid]:not([data-invalid="false"])');
       const seconds =
         immediate ||
@@ -422,10 +390,8 @@ export function useStateColor<T extends MotionElement>(
       );
       if (ownership.current.allowed) {
         if (seconds === 0) cancelColors(node, owned);
-        else if (previousMode.current === "full" && mode === "reduced") retimeColors(node, owned, seconds);
         cancelUnsafeShadows(node, owned);
       }
-      previousMode.current = mode;
     };
     const checkShadows = () => {
       if (alive && ownership.current?.node === node && ownership.current.allowed) {
@@ -515,10 +481,9 @@ export function useStateColor<T extends MotionElement>(
   return bindings(
     {
       ref: owner.ref,
-      "data-motion": cm.mode,
       "data-cadence-color": property,
       "data-cadence-scope": "",
-      style: motionScopeStyle({ ...cm.inheritedScope, effectiveDurations: cm.scope.effectiveDurations }, cm.timeScale),
+      style: motionScopeStyle({ ...cm.inheritedScope, effectiveDurations: cm.scope.effectiveDurations }),
     },
     ownership,
   );
@@ -532,7 +497,7 @@ export function useContinuousMotion<T extends MotionElement>(
   active = true,
 ) {
   const ownership = useRef<FamilyOwner | null>(null);
-  const signature = JSON.stringify([cm.mode, animation, active]);
+  const signature = JSON.stringify([animation, active]);
   const owner = useCssConnection(externalRef, signature, (node) => {
     let alive = true;
     const view = node.ownerDocument.defaultView;
@@ -571,14 +536,7 @@ export function useContinuousMotion<T extends MotionElement>(
       inlineOpacity = node.style.opacity;
       const compatibleOpacity =
         animation !== "pulse" || (node.style.opacity === "" ? restingOpacity : Number(node.style.opacity)) === 1;
-      const allowed =
-        compatibleOpacity &&
-        active &&
-        visible &&
-        cm.mode === "full" &&
-        !environment.reduced &&
-        !environment.hidden &&
-        !environment.immediate;
+      const allowed = compatibleOpacity && active && visible && !environment.hidden && !environment.immediate;
       ownership.current = acquireFamily(
         node,
         { animation: allowed ? `var(--animate-${animation})` : "none" },
@@ -634,10 +592,9 @@ export function useContinuousMotion<T extends MotionElement>(
   return bindings(
     {
       ref: owner.ref,
-      "data-motion": cm.mode,
       "data-cadence-loop": animation,
       "data-cadence-scope": "",
-      style: motionScopeStyle({ ...cm.inheritedScope, effectiveDurations: cm.scope.effectiveDurations }, cm.timeScale),
+      style: motionScopeStyle({ ...cm.inheritedScope, effectiveDurations: cm.scope.effectiveDurations }),
     },
     ownership,
   );

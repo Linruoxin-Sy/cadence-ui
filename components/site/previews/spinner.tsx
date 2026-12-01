@@ -1,7 +1,6 @@
 "use client";
 
 import { Button } from "@/registry/cadence/button";
-import { CadenceProvider } from "@/registry/cadence/lib/provider";
 import { Spinner } from "@/registry/cadence/spinner";
 import { PreviewRow, PreviewStack } from "./shell";
 
@@ -29,17 +28,6 @@ export function SavingInvoice() {
   return <Spinner aria-label="Saving invoice" />;
 }
 
-export function StaticSpinner() {
-  return (
-    <CadenceProvider mode="none">
-      <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-        <Spinner aria-label="Static loading" data-testid="static-spinner" />
-        Loading the registry…
-      </span>
-    </CadenceProvider>
-  );
-}
-
 function Specimen() {
   return (
     <>
@@ -65,8 +53,6 @@ export function SpinnerPreview({ example }: { example?: string }) {
         <SpinnerSizes />
       ) : example === "label" ? (
         <SavingInvoice />
-      ) : example === "without-motion" ? (
-        <StaticSpinner />
       ) : (
         <Specimen />
       )}

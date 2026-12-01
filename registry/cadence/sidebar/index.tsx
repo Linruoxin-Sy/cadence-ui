@@ -111,7 +111,6 @@ function composeLabel(
   span: LabelSpan,
   ref: (node: HTMLSpanElement | null) => void,
   text: string,
-  mode: string,
   lane: boolean,
   slot: string,
 ) {
@@ -119,7 +118,6 @@ function composeLabel(
     span,
     {
       "data-slot": (span.props as { "data-slot"?: string })["data-slot"] ?? slot,
-      "data-motion": mode,
       "data-motion-lane": lane ? "usable" : "hidden",
       ref,
     },
@@ -163,14 +161,9 @@ function SidebarGroupLabelText({ value, span, lane }: { value: string; span?: La
     initialText: initial.current,
   });
   const composed = useSpanRef(ref, span?.props.ref);
-  if (span) return composeLabel(span, composed, text, cm.mode, lane, "sidebar-group-label-text");
+  if (span) return composeLabel(span, composed, text, lane, "sidebar-group-label-text");
   return (
-    <span
-      ref={ref}
-      data-slot="sidebar-group-label-text"
-      data-motion={cm.mode}
-      data-motion-lane={lane ? "usable" : "hidden"}
-    >
+    <span ref={ref} data-slot="sidebar-group-label-text" data-motion-lane={lane ? "usable" : "hidden"}>
       {text}
     </span>
   );
@@ -187,14 +180,9 @@ function SidebarMenuButtonText({ value, span, lane }: { value: string; span?: La
     initialText: initial.current,
   });
   const composed = useSpanRef(ref, span?.props.ref);
-  if (span) return composeLabel(span, composed, text, cm.mode, lane, "sidebar-menu-button-label");
+  if (span) return composeLabel(span, composed, text, lane, "sidebar-menu-button-label");
   return (
-    <span
-      ref={ref}
-      data-slot="sidebar-menu-button-label"
-      data-motion={cm.mode}
-      data-motion-lane={lane ? "usable" : "hidden"}
-    >
+    <span ref={ref} data-slot="sidebar-menu-button-label" data-motion-lane={lane ? "usable" : "hidden"}>
       {text}
     </span>
   );
@@ -211,12 +199,7 @@ function SidebarMenuBadgeText({ value, lane }: { value: string; lane: boolean })
     initialText: initial.current,
   });
   return (
-    <span
-      ref={ref}
-      data-slot="sidebar-menu-badge-text"
-      data-motion={cm.mode}
-      data-motion-lane={lane ? "usable" : "hidden"}
-    >
+    <span ref={ref} data-slot="sidebar-menu-badge-text" data-motion-lane={lane ? "usable" : "hidden"}>
       {text}
     </span>
   );
@@ -233,12 +216,7 @@ function SidebarMenuBadgeCount({ value, lane }: { value: number | bigint; lane: 
     visible: lane,
   });
   return (
-    <span
-      ref={ref}
-      data-slot="sidebar-menu-badge-count"
-      data-motion={cm.mode}
-      data-motion-lane={lane ? "usable" : "hidden"}
-    >
+    <span ref={ref} data-slot="sidebar-menu-badge-count" data-motion-lane={lane ? "usable" : "hidden"}>
       {text}
     </span>
   );
@@ -485,7 +463,6 @@ function Sidebar({
       <div
         ref={gap.ref}
         data-slot="sidebar-gap"
-        data-motion={cm.mode}
         className={cn(
           "cn-sidebar-gap relative w-(--sidebar-width) bg-transparent",
           "group-data-[collapsible=offcanvas]:w-0",
@@ -500,7 +477,6 @@ function Sidebar({
         dir={dir}
         style={style}
         data-slot="sidebar-container"
-        data-motion={cm.mode}
         inert={offcanvas || undefined}
         data-side={side}
         className={cn(
@@ -745,7 +721,7 @@ function SidebarGroupLabel({
     state: {
       slot: "sidebar-group-label",
       sidebar: "group-label",
-      motion: label.cm.mode,
+      motion: {},
     },
   });
 }
@@ -884,7 +860,7 @@ function SidebarMenuButton({
       sidebar: "menu-button",
       size,
       active: isActive,
-      motion: label.cm.mode,
+      motion: {},
     },
   });
 

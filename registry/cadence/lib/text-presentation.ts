@@ -94,7 +94,7 @@ export function createTextPresentation(
   let layer: HTMLElement | null = null;
   let releaseLayoutAnchor: (() => void) | null = null;
   let mask: { name: string; highlight: Highlight; sheet: CSSStyleSheet } | null = null;
-  let environment: MotionEnvironment = { hidden: false, immediate: false, reduced: false, themeOwned: false };
+  let environment: MotionEnvironment = { hidden: false, immediate: false, themeOwned: false };
   let batch: StyleBatch | undefined;
   const signature = () => textPaintSignature(chain, view, batch);
   let auditFrame: number | null = null;
@@ -105,7 +105,7 @@ export function createTextPresentation(
       const before = paintSignature[index];
       const node = chain[index];
       if (!value || !before || !node || value.paint !== before.paint) return false;
-      const geometry = current?.stripGeometry ? textGeometryProperties(node, current.cm.mode) : new Set<string>();
+      const geometry = current?.stripGeometry ? textGeometryProperties(node) : new Set<string>();
       return (
         ([...geometry].some((key) => /^(?:width|min-width|max-width)$/.test(key)) || value.width === before.width) &&
         (nativeHeight.has(node) ||
@@ -252,7 +252,7 @@ export function createTextPresentation(
   doc.fonts?.addEventListener("loadingdone", stop);
   const unsubscribe = subscribeMotionEnvironment(doc, (next) => {
     environment = next;
-    if (next.hidden || next.immediate || next.reduced || next.themeOwned) stop();
+    if (next.hidden || next.immediate || next.themeOwned) stop();
   });
   const exact = (value: string, diff: ReturnType<typeof diffText>) => {
     let text = host.firstChild as Text | null;
@@ -381,72 +381,15 @@ export function createTextPresentation(
       if (previous?.revision === revision && value === requested && sameEntity) {
         if (
           !revision.current() ||
-          cm.mode === "none" ||
           options.granularity !== previous.granularity ||
           options.locale !== previous.locale ||
           options.stripGeometry !== previous.stripGeometry ||
-          cm.timeScale === 0 ||
           options.visible === false ||
           clock.kind !== "text" ||
           Number(clock.enter.duration) === 0
         )
           stop(); // live-text-policy
-        else if (layer && (cm.reduced !== previous.cm.reduced || cm.mode !== previous.cm.mode)) {
-          const nextSignature = signature();
-          const box = host.getBoundingClientRect();
-          if (
-            !lease?.current() ||
-            nextSignature.some((value, index) => !value || value.paint !== paintSignature[index]?.paint) ||
-            (["width", "height"] as const).some(
-              (axis) =>
-                Math.round(box[axis] / textProofLimits.coordinateUnit) !==
-                Math.round(expectedSize[axis] / textProofLimits.coordinateUnit),
-            ) ||
-            !proveTextLayout(host, snapshot, {
-              surfacePaint: true,
-              geometryMode: options.stripGeometry ? cm.mode : undefined,
-            })
-          ) {
-            stop();
-            return;
-          }
-          // A compound downgrade has already released its spatial overlay in
-          // before-layout. Accept that proven final allocation, never arbitrary
-          // paint changes, before the pending ancestor mutation audit runs.
-          expectedSize = box;
-          paintSignature = nextSignature;
-          mutations.takeRecords();
-          // A permitted opacity flight survives a live policy edit. Capture
-          // actual paint before cancelling its old clock; discard all stagger
-          // delays and keep the current native mask and destination.
-          const paints = [...layer.querySelectorAll("canvas")];
-          const from = paints.map((canvas) => view?.getComputedStyle(canvas).opacity ?? "1");
-          const old = animations;
-          const epoch = ++generation;
-          animations = [];
-          for (const animation of old) animation.cancel();
-          try {
-            for (const [index, canvas] of paints.entries()) {
-              const entering = canvas.dataset.cadenceTextKind === "enter";
-              const transition = entering ? clock.enter : clock.exit;
-              animations.push(
-                canvas.animate([{ opacity: from[index] }, { opacity: entering ? 1 : 0 }], {
-                  duration: motionMilliseconds(Number(transition.duration)),
-                  delay: 0,
-                  easing: `cubic-bezier(${cm.scope.tokens.ease[entering ? "out" : "in"].join(",")})`,
-                  fill: "both",
-                }),
-              );
-            }
-          } catch {
-            stop();
-            return;
-          }
-          void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
-            if (alive && generation === epoch && lease?.current()) stop();
-          });
-        }
-        if (capturedCommit) handoff?.commit({ ...capturedCommit, transition: transferClock, immediate: cm.reduced });
+        if (capturedCommit) handoff?.commit({ ...capturedCommit, transition: transferClock });
         if (options.capture !== previous.capture) options.capture?.dispose();
         return;
       }
@@ -484,18 +427,14 @@ export function createTextPresentation(
         !environment.hidden &&
         !environment.immediate &&
         !environment.themeOwned &&
-        !(environment.reduced && !cm.reduced) &&
-        cm.mode !== "none" &&
-        cm.timeScale !== 0 &&
         clock.kind === "text" &&
         Number(clock.enter.duration) > 0 &&
         available();
-      const geometryMode = options.stripGeometry ? cm.mode : undefined;
-      const before = canAnimate ? proveTextLayout(host, snapshot, { surfacePaint: true, geometryMode }) : null;
+      const before = canAnimate ? proveTextLayout(host, snapshot, { surfacePaint: true }) : null;
       const text = exact(value, diff);
       if (!sameEntity) snapshot = createTextSnapshot(value, options.locale);
       baseline = false;
-      const after = before && proveTextLayout(host, snapshot, { surfacePaint: true, geometryMode });
+      const after = before && proveTextLayout(host, snapshot, { surfacePaint: true });
       mutations.takeRecords();
       const proof =
         before &&
@@ -513,7 +452,6 @@ export function createTextPresentation(
           capture: null,
           destination: host,
           transition: transferClock,
-          immediate: cm.reduced,
           sourceRetired: true,
           current: () => alive && current?.revision === revision,
           fallback() {},
@@ -537,20 +475,13 @@ export function createTextPresentation(
           return;
         }
         const groupCount = new Set(groups.values()).size;
-        const rhythm = resolveStaggerParameters(
-          groupCount,
-          word ? "word" : "char",
-          cm.mode,
-          cm.timeScale,
-          cm.scope.tokens,
-        );
+        const rhythm = resolveStaggerParameters(groupCount, word ? "word" : "char", cm.scope.tokens);
         const last = Math.max(0, Math.min(units.length, motionLimits.staggerElements) - 1);
         // Standalone text keeps the stricter final character-delay cap in word mode too.
         const step = Math.min(rhythm.step, last ? motionLimits.characterDelay / last : 0);
-        const moving =
-          options.characterStagger && !cm.reduced
-            ? resolveStaggerParameters(units.length, "char", cm.mode, cm.timeScale, cm.scope.tokens)
-            : { moving: units.length, step: 0 };
+        const moving = options.characterStagger
+          ? resolveStaggerParameters(units.length, "char", cm.scope.tokens)
+          : { moving: units.length, step: 0 };
         const ranges: Range[] = [];
         let pixels = 0,
           movingIndex = 0;
@@ -584,7 +515,6 @@ export function createTextPresentation(
           pixels += canvas.width * canvas.height;
           if (pixels > textProofLimits.pixels) return;
           canvas.dataset.cadenceTextKind = entering ? "enter" : "exit";
-          canvas.dataset.motion = cm.mode;
           paints.push({ canvas, incoming: entering, index: groups.get(unit.identity) ?? 0 });
           movingIndex++;
           if (entering) {
@@ -625,7 +555,6 @@ export function createTextPresentation(
           layer.setAttribute("aria-hidden", "true");
           layer.dataset.cadenceTextLayer = "";
           layer.dataset.cadenceTextOwner = host.id;
-          layer.dataset.motion = cm.mode;
           Object.assign(layer.style, {
             position: "fixed",
             inset: "0",
@@ -656,9 +585,7 @@ export function createTextPresentation(
               count += handles.length;
               if (
                 count > motionLimits.collectionVisuals ||
-                handles.some(
-                  (animation) => !knownTextGeometry(animation, current?.cm.mode) && !surfaceOnlyAnimation(animation),
-                )
+                handles.some((animation) => !knownTextGeometry(animation) && !surfaceOnlyAnimation(animation))
               ) {
                 stop();
                 return;
@@ -673,7 +600,7 @@ export function createTextPresentation(
               entering ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0 }],
               {
                 duration: motionMilliseconds(Number(transition.duration)),
-                delay: motionMilliseconds(entering && options.characterStagger && !cm.reduced ? step * index : 0),
+                delay: motionMilliseconds(entering && options.characterStagger ? step * index : 0),
                 easing: `cubic-bezier(${cm.scope.tokens.ease[entering ? "out" : "in"].join(",")})`,
                 fill: "both",
               },
@@ -708,7 +635,6 @@ export function createTextPresentation(
           capture: options.capture,
           destination: host,
           transition: transferClock,
-          immediate: cm.reduced,
           sourceRetired: options.sourceRetired ?? false,
           current: () => alive && current?.revision === revision && options.visible !== false,
           fallback: local,

@@ -14,8 +14,8 @@ export function useViewportReveal(
   host: MotionHostRef<HTMLElement>,
   cm: CadenceMotion,
   group: Scope,
-  bypass = false,
   entrance?: { parent: RevealEntrance | null; own: RevealEntrance },
+  bypass = false,
 ) {
   const identity = useRef<object>({});
   const connection = useRef<{

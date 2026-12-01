@@ -76,7 +76,7 @@ function Table({ className, children, ...props }: React.ComponentProps<"table">)
     [],
   );
   return (
-    <div ref={container} data-slot="table-container" data-motion={cm.mode} className="relative w-full overflow-x-auto">
+    <div ref={container} data-slot="table-container" className="relative w-full overflow-x-auto">
       <MotionPresentation scope={scope}>
         <table data-slot="table" className={cn("w-full caption-bottom text-sm", className)} {...props}>
           {children}
@@ -106,7 +106,6 @@ function TableFooter({ className, ref: external, ...props }: React.ComponentProp
       {...props}
       {...FooterPaint}
       data-slot="table-footer"
-      data-motion={cm.mode}
       className={cn("border-t bg-muted/50 font-medium [&>tr]:last:border-b-0", className)}
       style={{ ...FooterPaint.style, ...props.style }}
     />
@@ -125,7 +124,6 @@ function TableRow({ className, ref: external, ...props }: React.ComponentProps<"
       {...props}
       {...RowPaint}
       data-slot="table-row"
-      data-motion={cm.mode}
       className={cn(
         "border-b hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted",
         className,

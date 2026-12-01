@@ -159,7 +159,7 @@ function Progress({ className, children, value, min = 0, max = 100, format, loca
       // A hidden host is not presented: it keeps native paint, so a later reveal
       // is the one insertion this owner may animate.
       present: visible,
-      cm: inherited ? { ...cm, timeScale: 0 } : cm,
+      cm,
       enter: !consumed.current && !initialHydration.current && baseline.presented && !inherited,
     });
     consumed.current = true;
@@ -209,10 +209,10 @@ function Progress({ className, children, value, min = 0, max = 100, format, loca
   );
   const prepared = useRef({ semantic, policy: "" });
   useInsertionEffect(() => {
-    const policy = JSON.stringify([cm.mode, cm.timeScale, cm.scope.signature]);
+    const policy = JSON.stringify([cm.scope.signature]);
     if (prepared.current.semantic !== semantic || prepared.current.policy !== policy) group.controller.prepare();
     prepared.current = { semantic, policy };
-  }, [semantic, cm.mode, cm.timeScale, cm.scope.signature, group]);
+  }, [semantic, cm.scope.signature, group]);
   const connection = useRef<HTMLElement | null>(null);
   const registration = useRef<(() => void) | null>(null);
   committed(() => {
@@ -236,7 +236,6 @@ function Progress({ className, children, value, min = 0, max = 100, format, loca
     const parameters = cm.parameters(bindMotionParameters(geometryCompact, "geometry.resize/measured"));
     if (!host?.isConnected || parameters.kind !== "geometry") return;
     group.controller.commit(group.transaction.revision("content", semantic, root.node), {
-      reduced: cm.reduced,
       transition: parameters.transition,
       available: scope.available(),
     });
@@ -289,7 +288,6 @@ function Progress({ className, children, value, min = 0, max = 100, format, loca
         <ProgressContext.Provider value={channel}>
           <ProgressPrimitive.Root
             data-slot="progress"
-            data-motion={cm.mode}
             {...props}
             ref={root.ref}
             value={value}
@@ -388,15 +386,12 @@ function ProgressFill({ className, style, ref, ...props }: ProgressIndicatorProp
   const indeterminate = channel?.status === "indeterminate";
   // One theme-clock opacity owner, only while indeterminate and visible.
   const pulse = useContinuousMotion(fill.ref, cm, "pulse", indeterminate);
-  const parameters = cm.parameters(bindMotionParameters(dataProgress, "data.transition/determinate"), {
-    timeScale: channel?.fillInstant ? 0 : cm.timeScale,
-  });
+  const parameters = cm.parameters(bindMotionParameters(dataProgress, "data.transition/determinate"));
   if (parameters.kind !== "progress") throw new RangeError("data.progress must resolve to a progress clock");
   return (
     <ProgressPrimitive.Indicator
       ref={pulse.ref}
       data-slot={INDICATOR_SLOT}
-      data-motion={cm.mode}
       // Base UI writes `width: <value>%`; the fill is driven by a transform instead,
       // so the element keeps the full track width and only its scale changes.
       style={(state) => ({ width: "100%", ...(typeof style === "function" ? style(state) : style) })}
@@ -456,7 +451,7 @@ function ProgressLabel({ className, style, children, ref, ...props }: ProgressLa
       style={(state) => ({ ...paint.style, ...(typeof style === "function" ? style(state) : style) })}
     >
       {typeof children === "string" ? (
-        <span ref={textRef} data-motion={cm.mode} data-slot="progress-label-text">
+        <span ref={textRef} data-slot="progress-label-text">
           {shown}
         </span>
       ) : quantity ? (
@@ -483,7 +478,7 @@ function ProgressLabelQuantity({ value }: { value: number }) {
     channel?.transaction,
   );
   return (
-    <span ref={ref} data-motion={cm.mode} data-slot="progress-label-number">
+    <span ref={ref} data-slot="progress-label-number">
       {shown}
     </span>
   );
@@ -515,7 +510,6 @@ function ProgressValue({ className, style, children, ref, ...props }: ProgressVa
           <span
             {...rest}
             {...paint}
-            data-motion={cm.mode}
             data-slot="progress-value"
             className={partClassName}
             style={{ ...paint.style, ...partStyle }}
@@ -559,7 +553,7 @@ function ProgressValueNumber({ fallback }: { fallback: React.ReactNode }) {
   );
   if (!listable) return fallback;
   return (
-    <span ref={ref} data-motion={cm.mode} data-slot="progress-value-text">
+    <span ref={ref} data-slot="progress-value-text">
       {shown}
     </span>
   );

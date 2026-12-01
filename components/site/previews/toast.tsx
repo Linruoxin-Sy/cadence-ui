@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Button } from "@/registry/cadence/button";
-import { CadenceProvider, useCadenceMotion } from "@/registry/cadence/lib/provider";
+import { useCadenceMotion } from "@/registry/cadence/lib/provider";
 import {
   createToastManager,
   Toast,
@@ -226,23 +226,19 @@ function Swipe() {
 
 function WithoutMotion() {
   return (
-    <CadenceProvider mode="none">
-      <div className="flex flex-wrap gap-2">
-        <Composition label="Show instant notification" />
-        <CadenceProvider mode="full">
-          <Composition label="Show nested full notification" />
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
+    <div className="flex flex-wrap gap-2">
+      <Composition label="Show instant notification" />
+      <Composition label="Show nested full notification" />
+    </div>
   );
 }
 
 function DefaultToast() {
   const [manager] = useState(createToastManager);
-  const cm = useCadenceMotion();
+  const _cm = useCadenceMotion();
   return (
     <Toaster toastManager={manager} timeout={0} viewportProps={{ "aria-label": "Preview notifications" }}>
-      <div data-slot="toast-demo" data-motion={cm.mode}>
+      <div data-slot="toast-demo">
         <Button
           onClick={() =>
             manager.add({ title: "Changes saved", description: "Your workspace is up to date.", type: "success" })

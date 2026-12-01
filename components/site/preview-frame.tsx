@@ -2,31 +2,19 @@
 
 import type { ReactNode } from "react";
 import { cn } from "@/registry/cadence/lib/cn";
-import { useCadenceMotion } from "@/registry/cadence/lib/provider";
 import { MeasuredHeight } from "./measured-height";
 
 /**
  * The frame every component page mounts.
  *
- * It owns no switch and no chrome. A mode is a setting, and the site has one
- * switch for it in the header (`MotionModeSwitch`); the only thing this frame
- * does with the mode is expose it as `data-preview-motion`, so a preview can be
- * inspected without opening the header.
- *
- * The value is the *resolved* mode, not the requested one: a visitor whose OS
- * asks for reduced motion sees `reduced` even while the switch says `full`, and
- * the attribute has to agree with what the preview actually rendered — a nested
- * provider that re-derived the mode from the media query was a second place for
- * the answer to disagree, and it did.
+ * It owns no switch and no chrome: the frame is the card, and the preview is
+ * whatever the component renders.
  */
 export function PreviewFrameClient({ id, example, children }: { id: string; example?: string; children: ReactNode }) {
-  const resolved = useCadenceMotion().mode;
-
   return (
     <div
       data-preview={example === undefined ? id : undefined}
       data-component-example={example === undefined ? undefined : `${id}/${example}`}
-      data-preview-motion={resolved}
       className="rounded-xl border border-border bg-background"
     >
       {/* The body owns its height so the card around the preview is the size of

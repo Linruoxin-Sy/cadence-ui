@@ -118,7 +118,6 @@ function AccordionItem({ className, children, style, ...props }: AccordionPrimit
       {...props}
       {...paint}
       data-slot="accordion-item"
-      data-motion={cm.mode}
       className={(state) =>
         cn("border-b last:border-b-0", typeof className === "function" ? className(state) : className)
       }
@@ -156,7 +155,6 @@ function AccordionTrigger({ className, children, style, ...props }: AccordionPri
         {...props}
         {...paint}
         data-slot="accordion-trigger"
-        data-motion={cm.mode}
         className={(state) => cn(triggerClasses, typeof className === "function" ? className(state) : className)}
         style={mergeStyle(paint.style, style)}
       >
@@ -172,7 +170,6 @@ function AccordionTrigger({ className, children, style, ...props }: AccordionPri
             <>
               <ControlSpan
                 data-slot="accordion-trigger-icon"
-                data-motion={cm.mode}
                 className="col-start-1 row-start-1 flex size-4 items-center justify-center text-muted-foreground"
                 target={{ opacity: expanded ? 0 : 1 }}
                 transition={parameters.opacity}
@@ -181,7 +178,6 @@ function AccordionTrigger({ className, children, style, ...props }: AccordionPri
               </ControlSpan>
               <ControlSpan
                 data-slot="accordion-trigger-icon"
-                data-motion={cm.mode}
                 className="col-start-1 row-start-1 flex size-4 items-center justify-center text-muted-foreground"
                 target={{ opacity: expanded ? 1 : 0 }}
                 transition={parameters.opacity}
@@ -209,8 +205,7 @@ function AccordionContent({
   return (
     <AccordionPrimitive.Panel
       data-slot="accordion-content"
-      data-motion={cm.mode}
-      className={disclosurePanelClasses(cm)}
+      className={disclosurePanelClasses()}
       style={popupStyle(cm, style)}
       render={(elementProps, panelState) => (
         <AccordionSurface
@@ -285,7 +280,7 @@ function AccordionDisclosure({
       // A clipped closed body has no visible exit paint to retain.
       present: open,
       enter,
-      cm: open || !cm.reduced ? cm : { ...cm, timeScale: 0 },
+      cm,
     });
     if (host !== registered.current) {
       release.current?.();
@@ -305,7 +300,6 @@ function AccordionDisclosure({
     const parameters = cm.parameters(bindMotionParameters(geometryContent, "geometry.resize/measured"));
     if (parameters.kind !== "geometry") return;
     geometry.commit(transaction.revision("content", typeof children === "string" ? children : null, host), {
-      reduced: cm.reduced,
       transition: parameters.transition,
       available: open && idle,
     });
@@ -324,7 +318,6 @@ function AccordionDisclosure({
     <div
       ref={body}
       data-slot="accordion-content-inner"
-      data-motion={cm.mode}
       className={cn(bodyClasses, typeof className === "function" ? className(state) : className)}
     >
       {typeof children === "string" ? (
@@ -343,7 +336,7 @@ function AccordionTriggerLabel({ value, entity }: { value: string; entity: objec
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false });
   return (
-    <span ref={ref} data-slot="accordion-trigger-label" data-motion={cm.mode}>
+    <span ref={ref} data-slot="accordion-trigger-label">
       {text}
     </span>
   );
@@ -354,7 +347,7 @@ function AccordionTriggerValue({ value, entity }: { value: number; entity: objec
   const cm = useCadenceMotion(node);
   const text = useNumberPresentation(node, value, cm, entity, { compact: true });
   return (
-    <span ref={ref} data-slot="accordion-trigger-value" data-motion={cm.mode}>
+    <span ref={ref} data-slot="accordion-trigger-value">
       {text}
     </span>
   );
@@ -365,7 +358,7 @@ function AccordionContentLabel({ value, entity }: { value: string; entity: objec
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false });
   return (
-    <span ref={ref} data-slot="accordion-content-label" data-motion={cm.mode}>
+    <span ref={ref} data-slot="accordion-content-label">
       {text}
     </span>
   );
@@ -376,7 +369,7 @@ function AccordionContentValue({ value, entity }: { value: number; entity: objec
   const cm = useCadenceMotion(node);
   const text = useNumberPresentation(node, value, cm, entity, { compact: true });
   return (
-    <span ref={ref} data-slot="accordion-content-value" data-motion={cm.mode}>
+    <span ref={ref} data-slot="accordion-content-value">
       {text}
     </span>
   );

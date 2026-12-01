@@ -4,7 +4,6 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Button } from "@/registry/cadence/button";
 import { Input } from "@/registry/cadence/input";
 import { Label } from "@/registry/cadence/label";
-import { CadenceProvider } from "@/registry/cadence/lib/provider";
 import { PreviewStack } from "./shell";
 
 export function BasicExample() {
@@ -207,29 +206,6 @@ export function OrientationExample() {
   );
 }
 
-export function WithoutMotionExample() {
-  return (
-    <CadenceProvider mode="none">
-      <div className="grid gap-4">
-        <Accordion defaultValue={["instant"]}>
-          <AccordionItem value="instant">
-            <AccordionTrigger>Instant disclosure</AccordionTrigger>
-            <AccordionContent>No height transition runs here.</AccordionContent>
-          </AccordionItem>
-        </Accordion>
-        <CadenceProvider mode="full">
-          <Accordion defaultValue={["nested"]}>
-            <AccordionItem value="nested">
-              <AccordionTrigger>Nested full disclosure</AccordionTrigger>
-              <AccordionContent>The operating system can still reduce this transition.</AccordionContent>
-            </AccordionItem>
-          </Accordion>
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
-  );
-}
-
 const examples = {
   controlled: ControlledExample,
   multiple: MultipleExample,
@@ -239,7 +215,6 @@ const examples = {
   "changing-content": ChangingContentExample,
   "custom-render": CustomRenderExample,
   orientation: OrientationExample,
-  "without-motion": WithoutMotionExample,
 };
 
 export function AccordionPreview({ example }: { example?: string }) {

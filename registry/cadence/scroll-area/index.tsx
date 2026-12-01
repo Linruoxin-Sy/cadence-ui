@@ -57,7 +57,7 @@ function ScrollAreaText({ value }: { value: string }) {
   const [entity] = useState(() => ({}));
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false });
   return (
-    <span ref={ref} data-slot="scroll-area-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="scroll-area-text">
       {text}
     </span>
   );
@@ -70,7 +70,7 @@ function ScrollAreaNumber({ value }: { value: number }) {
   const [entity] = useState(() => ({}));
   const text = useNumberPresentation(node, value, cm, entity, { compact: true, cause: "independent" });
   return (
-    <span ref={ref} data-slot="scroll-area-number" data-motion={cm.mode}>
+    <span ref={ref} data-slot="scroll-area-number">
       {text}
     </span>
   );

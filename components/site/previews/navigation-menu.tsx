@@ -4,7 +4,6 @@ import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { useId, useRef, useState } from "react";
 import { Button } from "@/registry/cadence/button";
 import { Input } from "@/registry/cadence/input";
-import { CadenceProvider } from "@/registry/cadence/lib/provider";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -320,23 +319,6 @@ export function RtlExample() {
   );
 }
 
-export function WithoutMotionExample() {
-  return (
-    <CadenceProvider mode="none">
-      <NavigationMenu aria-label="Instant resources">
-        <NavigationMenuList>
-          <NavigationMenuItem value="guides">
-            <NavigationMenuTrigger>Guides</NavigationMenuTrigger>
-            <NavigationMenuContent className="w-60">
-              <NavigationMenuLink href="/docs/installation">Installation</NavigationMenuLink>
-            </NavigationMenuContent>
-          </NavigationMenuItem>
-        </NavigationMenuList>
-      </NavigationMenu>
-    </CadenceProvider>
-  );
-}
-
 const examples = {
   "grouped-links": GroupedLinksExample,
   "controlled-navigation": ControlledNavigationExample,
@@ -349,7 +331,6 @@ const examples = {
   "link-behavior": LinkBehaviorExample,
   "hover-delay": HoverDelayExample,
   rtl: RtlExample,
-  "without-motion": WithoutMotionExample,
 };
 
 export function NavigationMenuPreview({ example }: { example?: string }) {

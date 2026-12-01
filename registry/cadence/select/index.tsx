@@ -220,12 +220,7 @@ function ValueSurface({
   });
   useSelectGeometry(width.node, valueHost.node, elementProps.children, cm, "width", Boolean(render));
   return (
-    <span
-      ref={width.ref}
-      data-slot="select-value"
-      data-motion={cm.mode}
-      className="relative block min-w-0 overflow-hidden whitespace-nowrap"
-    >
+    <span ref={width.ref} data-slot="select-value" className="relative block min-w-0 overflow-hidden whitespace-nowrap">
       {useRender({
         defaultTagName: "span",
         render,
@@ -235,7 +230,6 @@ function ValueSurface({
           ...ValueSurfacePaint,
           style: { ...ValueSurfacePaint.style, ...elementProps.style },
           "data-slot": "select-value-content",
-          "data-motion": cm.mode,
           children:
             owned && !render ? (
               <SelectDisplay value={elementProps.children} selected={state.value} valueLane />
@@ -427,7 +421,6 @@ function PopupSurface({
           ...PopupSurfacePaint,
           style: { ...PopupSurfacePaint.style, ...elementProps.style },
           "data-slot": "select-content",
-          "data-motion": cm.mode,
           inert: state.open ? elementProps.inert : true,
           "aria-hidden": state.open ? elementProps["aria-hidden"] : true,
           children: elementProps.children,
@@ -565,8 +558,7 @@ function SelectItem({ className, children, onClick, ref, ...props }: SelectPrimi
           '[data-slot="select-item-text"] [data-slot="select-text"]',
         );
         const previous = scope.trigger?.querySelector('[data-slot="select-value"]')?.textContent ?? "";
-        const capture =
-          text && event.detail > 0 && !cm.reduced ? selectOrigin(text, previous, text.textContent ?? "") : null;
+        const capture = text && event.detail > 0 ? selectOrigin(text, previous, text.textContent ?? "") : null;
         const candidate: SelectCandidate = {
           capture,
           value: props.value,
@@ -608,9 +600,8 @@ function SelectIndicator({
     <ControlSpan
       {...(elementProps as import("motion/react").HTMLMotionProps<"span">)}
       data-slot="select-item-indicator"
-      data-motion={cm.mode}
       className={cn("absolute right-2 flex size-3.5 items-center justify-center", elementProps.className)}
-      target={{ opacity: selected ? 1 : 0, scale: selected || cm.reduced ? 1 : parameters.scale }}
+      target={{ opacity: selected ? 1 : 0, scale: selected ? 1 : parameters.scale }}
       transition={{ opacity: parameters.opacity, scale: parameters.spatial }}
     >
       <CheckIcon className="size-4" />

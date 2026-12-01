@@ -97,7 +97,7 @@ export function createAnchoredPresence(node: HTMLElement, menuPreset = false) {
   sides.observe(node, { attributes: true, attributeFilter: ["data-side"] });
   const unsubscribe = subscribeMotionEnvironment(node.ownerDocument, (environment) => {
     blocked = environment.hidden || environment.immediate;
-    if (blocked || (environment.reduced && current?.cm.mode === "full")) cancel();
+    if (blocked) cancel();
   });
 
   return {
@@ -114,17 +114,15 @@ export function createAnchoredPresence(node: HTMLElement, menuPreset = false) {
       const exit = input.cm.parameters(bindMotionParameters(presenceExit, "exit.fade/opacity"));
       if (!alive || enter.kind !== "visual" || exit.kind !== "visual") return;
       const changed = previous ? previous.open !== input.open : input.enter === true;
-      const downgraded = previous?.cm.mode === "full" && input.cm.reduced;
-      const halted = input.cm.disabled || input.cm.timeScale === 0;
       // A live downgrade or halt settles an in-flight entry without replaying it.
-      if (!changed && !downgraded && !(halted && handles.length)) return;
+      if (!changed) return;
       const css = node.ownerDocument.defaultView?.getComputedStyle(node);
       if (!css) return;
       const from = handles.length ? Number.parseFloat(css.opacity) : undefined;
       cancel();
       if (typeof node.animate !== "function" || css.visibility === "hidden" || css.display === "none") return;
       const clock = input.open ? enter : exit;
-      const immediate = blocked || halted || clock.opacity.duration === 0;
+      const immediate = blocked || clock.opacity.duration === 0;
       // A default open may focus a child or the popup itself. Never delay that.
       if (input.open && (immediate || node.contains(node.ownerDocument.activeElement))) return;
       const travel = input.open && !immediate && enter.distance > 0 ? approachDirection(node) : null;

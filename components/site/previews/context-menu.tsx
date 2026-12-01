@@ -26,7 +26,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/registry/cadence/dropdown-menu";
-import { CadenceProvider } from "@/registry/cadence/lib/provider";
 
 function FileMenu() {
   const [name, setName] = useState("Roadmap.md");
@@ -345,32 +344,28 @@ function ControlledMenu() {
 
 function MenuMotionScopes() {
   return (
-    <CadenceProvider mode="none">
-      <div className="flex flex-wrap gap-3">
-        <ContextMenu>
-          <ContextMenuTrigger tabIndex={0} className="rounded-md border border-dashed px-4 py-4 text-sm">
-            Open without motion
-          </ContextMenuTrigger>
-          <ContextMenuContent aria-label="File actions" data-testid="initial-none">
-            <ContextMenuGroup>
-              <ContextMenuCheckboxItem>Grid</ContextMenuCheckboxItem>
-            </ContextMenuGroup>
-          </ContextMenuContent>
-        </ContextMenu>
-        <CadenceProvider mode="full">
-          <ContextMenu>
-            <ContextMenuTrigger tabIndex={0} className="rounded-md border border-dashed px-4 py-4 text-sm">
-              Open nested full
-            </ContextMenuTrigger>
-            <ContextMenuContent aria-label="File actions" data-testid="nested-full">
-              <ContextMenuGroup>
-                <ContextMenuCheckboxItem>Grid</ContextMenuCheckboxItem>
-              </ContextMenuGroup>
-            </ContextMenuContent>
-          </ContextMenu>
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
+    <div className="flex flex-wrap gap-3">
+      <ContextMenu>
+        <ContextMenuTrigger tabIndex={0} className="rounded-md border border-dashed px-4 py-4 text-sm">
+          Open without motion
+        </ContextMenuTrigger>
+        <ContextMenuContent aria-label="File actions" data-testid="initial-none">
+          <ContextMenuGroup>
+            <ContextMenuCheckboxItem>Grid</ContextMenuCheckboxItem>
+          </ContextMenuGroup>
+        </ContextMenuContent>
+      </ContextMenu>
+      <ContextMenu>
+        <ContextMenuTrigger tabIndex={0} className="rounded-md border border-dashed px-4 py-4 text-sm">
+          Open nested full
+        </ContextMenuTrigger>
+        <ContextMenuContent aria-label="File actions" data-testid="nested-full">
+          <ContextMenuGroup>
+            <ContextMenuCheckboxItem>Grid</ContextMenuCheckboxItem>
+          </ContextMenuGroup>
+        </ContextMenuContent>
+      </ContextMenu>
+    </div>
   );
 }
 

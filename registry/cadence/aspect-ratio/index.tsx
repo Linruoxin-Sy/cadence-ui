@@ -127,10 +127,10 @@ function AspectRatio({ ratio, className, style: callerStyle, children, ...props 
   const prepared = useRef({ ratio, policy: "" });
   useInsertionEffect(() => {
     // Sample the in-progress flight before React writes the new ratio.
-    const policy = JSON.stringify([cm.mode, cm.timeScale, cm.scope.signature]);
+    const policy = JSON.stringify([cm.scope.signature]);
     if (prepared.current.ratio !== ratio || prepared.current.policy !== policy) geometry.controller.prepare();
     prepared.current = { ratio, policy };
-  }, [ratio, cm.mode, cm.timeScale, cm.scope.signature, geometry]);
+  }, [ratio, cm.scope.signature, geometry]);
   committed(() => {
     const host = node.current;
     if (connection.current && connection.current.host !== host) {
@@ -192,7 +192,6 @@ function AspectRatio({ ratio, className, style: callerStyle, children, ...props 
     // The destination is the native box itself, so box-sizing, intrinsic sizing
     // and caller min/max constraints are preserved rather than recomputed.
     geometry.controller.commit(geometry.transaction.revision("content", [ratio, nextAxis].join("/"), node), {
-      reduced: cm.reduced,
       transition: parameters.transition,
       available: present && !!next,
     });
@@ -216,7 +215,6 @@ function AspectRatio({ ratio, className, style: callerStyle, children, ...props 
       data-slot="aspect-ratio"
       {...props}
       {...AspectRatioPaint}
-      data-motion={cm.mode}
       data-ending-style={present ? undefined : ""}
       aria-hidden={present ? props["aria-hidden"] : true}
       inert={!present || props.inert || undefined}

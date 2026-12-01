@@ -4,7 +4,6 @@ import { useId, useState } from "react";
 import { Button } from "@/registry/cadence/button";
 import { Checkbox } from "@/registry/cadence/checkbox";
 import { Label } from "@/registry/cadence/label";
-import { CadenceProvider } from "@/registry/cadence/lib/provider";
 import { PreviewStack } from "./shell";
 
 export function CheckboxStates() {
@@ -118,21 +117,6 @@ export function CheckboxForm() {
   );
 }
 
-export function StaticCheckbox() {
-  return (
-    <CadenceProvider mode="none">
-      <div className="flex items-center gap-6">
-        <div data-testid="initial-none">
-          <Checkbox aria-label="Static checkbox" className="inline-flex" defaultChecked />
-        </div>
-        <CadenceProvider mode="full">
-          <Checkbox aria-label="Explicit full checkbox" />
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
-  );
-}
-
 function Specimen() {
   const id = useId();
   return (
@@ -176,8 +160,6 @@ export function CheckboxPreview({ example }: { example?: string }) {
         <DisabledCheckboxes />
       ) : example === "form-submission" ? (
         <CheckboxForm />
-      ) : example === "without-motion" ? (
-        <StaticCheckbox />
       ) : (
         <Specimen />
       )}

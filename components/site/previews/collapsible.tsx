@@ -5,7 +5,6 @@ import { Button } from "@/registry/cadence/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/registry/cadence/collapsible";
 import { Input } from "@/registry/cadence/input";
 import { Label } from "@/registry/cadence/label";
-import { CadenceProvider } from "@/registry/cadence/lib/provider";
 import { PreviewStack } from "./shell";
 
 export function BasicExample() {
@@ -154,25 +153,6 @@ export function CustomRenderExample() {
   );
 }
 
-export function WithoutMotionExample() {
-  return (
-    <CadenceProvider mode="none">
-      <div className="grid gap-4">
-        <Collapsible defaultOpen>
-          <CollapsibleTrigger>Instant disclosure</CollapsibleTrigger>
-          <CollapsibleContent>No height transition runs here.</CollapsibleContent>
-        </Collapsible>
-        <CadenceProvider mode="full">
-          <Collapsible defaultOpen>
-            <CollapsibleTrigger>Nested full disclosure</CollapsibleTrigger>
-            <CollapsibleContent>The operating system can still reduce this transition.</CollapsibleContent>
-          </Collapsible>
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
-  );
-}
-
 const examples = {
   controlled: ControlledExample,
   "custom-trigger": CustomTriggerExample,
@@ -181,7 +161,6 @@ const examples = {
   searchable: SearchableExample,
   "changing-content": ChangingContentExample,
   "custom-render": CustomRenderExample,
-  "without-motion": WithoutMotionExample,
 };
 
 export function CollapsiblePreview({ example }: { example?: string }) {

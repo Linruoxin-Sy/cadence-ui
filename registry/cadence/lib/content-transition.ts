@@ -20,10 +20,8 @@ export function createContentTransition(transaction = createMotionTransaction())
   const phase = motionValue(1);
   let alive = true;
   let previous: MotionRevision | null = null;
-  let mode = "none";
   let clock = "";
   let generation = 0;
-  let reduced = true;
   let records: {
     release(): void;
     update(): void;
@@ -117,44 +115,18 @@ export function createContentTransition(transaction = createMotionTransaction())
         paints.some(({ host }) => host.current === record.node && host.identity === record.identity),
       );
       if (same) {
-        if (cm.disabled || !parameters.opacity.duration || !available || !retained || (month && clock !== nextClock))
-          cancel();
-        else if (mode === "full" && cm.reduced) {
-          // Month's native adapter settles; panel opacity can finish without travel.
-          if (month) cancel();
-          else {
-            reduced = true;
-            for (const record of records) record.update();
-            phase.stop();
-            const epoch = ++generation;
-            animateSingleValue(phase, 1, {
-              ...parameters.opacity,
-              onComplete: () => {
-                if (generation === epoch) cancel();
-              },
-            });
-          }
-        }
-        mode = cm.mode;
+        if (!parameters.opacity.duration || !available || !retained || (month && clock !== nextClock)) cancel();
         clock = nextClock;
         return;
       }
       const sampled = new Map(records.map((record) => [record.node, record.sample()]));
       cancel();
       previous = revision;
-      mode = cm.mode;
       clock = nextClock;
       // Count all participants before reading any of their layout/paint.
-      if (
-        !available ||
-        cm.disabled ||
-        cm.timeScale === 0 ||
-        !revision.current() ||
-        !transaction.preflightVisuals(new Set(nodes.filter((n) => n !== null)))
-      )
+      if (!available || !revision.current() || !transaction.preflightVisuals(new Set(nodes.filter((n) => n !== null))))
         return;
       if (!parameters.opacity.duration) return;
-      reduced = cm.reduced;
       for (const paint of paints) {
         const node = paint.host.current;
         if (
@@ -190,7 +162,7 @@ export function createContentTransition(transaction = createMotionTransaction())
         const opacity = Number(css.opacity);
         const fade = node.style.opacity === "" && !native.has("opacity");
         const start = sampled.get(node) ?? { opacity: 0, offset: paint.direction * parameters.distance };
-        const properties = [...(fade ? ["opacity"] : []), ...(travel && !reduced ? ["transform"] : [])];
+        const properties = [...(fade ? ["opacity"] : []), ...(travel ? ["transform"] : [])];
         if (!properties.length) {
           registration.dispose();
           continue;
@@ -220,9 +192,8 @@ export function createContentTransition(transaction = createMotionTransaction())
         const write = (progress: number) => {
           if (!current()) return;
           const frame: Keyframe = fade ? { opacity: start.opacity + (opacity - start.opacity) * progress } : {};
-          if (travel && !reduced)
+          if (travel)
             frame.transform = `translate${paint.axis === "y" ? "Y" : "X"}(${start.offset * (1 - progress)}px)`;
-          else if (travel && properties.includes("transform")) frame.transform = "none";
           (effect?.effect as KeyframeEffect | null)?.setKeyframes([frame]);
         };
         effect = node.animate({}, { duration: 0, fill: "both" });
@@ -299,9 +270,6 @@ export function createContentTransition(transaction = createMotionTransaction())
           if (environment.hidden || environment.immediate) {
             restricted = true;
             cancel();
-          } else if (environment.reduced) {
-            reduced = true;
-            write(phase.get());
           }
         });
         if (restricted) {
@@ -325,7 +293,7 @@ export function createContentTransition(transaction = createMotionTransaction())
           update: () => write(phase.get()),
           sample: () => ({
             opacity: start.opacity + (opacity - start.opacity) * phase.get(),
-            offset: reduced ? 0 : start.offset * (1 - phase.get()),
+            offset: start.offset * (1 - phase.get()),
           }),
           release() {
             off();

@@ -107,7 +107,6 @@ export function useSidebarGeometry(
       const transition = size.kind === "geometry" ? size.transition : { duration: 0 };
       const immediate =
         settle ||
-        policy.reduced ||
         transition.duration === 0 ||
         !available ||
         layout.kind !== "layout" ||

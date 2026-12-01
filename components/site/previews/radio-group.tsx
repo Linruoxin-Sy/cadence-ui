@@ -3,7 +3,6 @@
 import { useId, useState } from "react";
 import { Button } from "@/registry/cadence/button";
 import { Label } from "@/registry/cadence/label";
-import { CadenceProvider } from "@/registry/cadence/lib/provider";
 import { RadioGroup, RadioGroupItem } from "@/registry/cadence/radio-group";
 import { PreviewStack } from "./shell";
 
@@ -162,25 +161,6 @@ export function ShippingForm() {
   );
 }
 
-export function StaticRadio() {
-  return (
-    <CadenceProvider mode="none">
-      <div className="flex items-center gap-6">
-        <div data-testid="initial-none">
-          <RadioGroup defaultValue="static" aria-label="Static choice">
-            <RadioGroupItem value="static" aria-label="Static radio" />
-          </RadioGroup>
-        </div>
-        <CadenceProvider mode="full">
-          <RadioGroup aria-label="Explicit full choice">
-            <RadioGroupItem value="animated" aria-label="Explicit full radio" />
-          </RadioGroup>
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
-  );
-}
-
 export function RadioGroupPreview({ example }: { example?: string }) {
   return (
     <PreviewStack>
@@ -196,8 +176,6 @@ export function RadioGroupPreview({ example }: { example?: string }) {
         <HorizontalPlans />
       ) : example === "form-submission" ? (
         <ShippingForm />
-      ) : example === "without-motion" ? (
-        <StaticRadio />
       ) : (
         <PlanChoices />
       )}

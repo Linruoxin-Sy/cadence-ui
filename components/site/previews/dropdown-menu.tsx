@@ -19,7 +19,6 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/registry/cadence/dropdown-menu";
-import { CadenceProvider } from "@/registry/cadence/lib/provider";
 
 function RowActions() {
   const [result, setResult] = useState("No action yet");
@@ -330,28 +329,24 @@ function MenuModality() {
 
 function MenuMotionScopes() {
   return (
-    <CadenceProvider mode="none">
-      <div className="flex flex-wrap gap-3">
-        <DropdownMenu>
-          <DropdownMenuTrigger render={<Button variant="outline" />}>Open without motion</DropdownMenuTrigger>
-          <DropdownMenuContent data-testid="initial-none">
-            <DropdownMenuGroup>
-              <DropdownMenuCheckboxItem>Comments</DropdownMenuCheckboxItem>
-            </DropdownMenuGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
-        <CadenceProvider mode="full">
-          <DropdownMenu>
-            <DropdownMenuTrigger render={<Button variant="outline" />}>Open nested full</DropdownMenuTrigger>
-            <DropdownMenuContent data-testid="nested-full">
-              <DropdownMenuGroup>
-                <DropdownMenuCheckboxItem>Comments</DropdownMenuCheckboxItem>
-              </DropdownMenuGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
+    <div className="flex flex-wrap gap-3">
+      <DropdownMenu>
+        <DropdownMenuTrigger render={<Button variant="outline" />}>Open without motion</DropdownMenuTrigger>
+        <DropdownMenuContent data-testid="initial-none">
+          <DropdownMenuGroup>
+            <DropdownMenuCheckboxItem>Comments</DropdownMenuCheckboxItem>
+          </DropdownMenuGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <DropdownMenu>
+        <DropdownMenuTrigger render={<Button variant="outline" />}>Open nested full</DropdownMenuTrigger>
+        <DropdownMenuContent data-testid="nested-full">
+          <DropdownMenuGroup>
+            <DropdownMenuCheckboxItem>Comments</DropdownMenuCheckboxItem>
+          </DropdownMenuGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
   );
 }
 

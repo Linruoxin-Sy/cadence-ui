@@ -272,7 +272,6 @@ export function Toggle({ className, variant = "default", size = "default", ...pr
       geometry.current?.commit(
         transaction.revision("content", plain ? JSON.stringify([props.children, size, targetVersion]) : props.children),
         {
-          reduced: cm.reduced,
           transition: parameters.transition,
           available: present && scope.available(),
         },
@@ -313,7 +312,6 @@ export function Toggle({ className, variant = "default", size = "default", ...pr
         data-size={size}
         {...props}
         {...paint}
-        data-motion={cm.mode}
         data-ending-style={present ? undefined : ""}
         inert={!present || props.inert || undefined}
         aria-hidden={present ? props["aria-hidden"] : true}
@@ -391,9 +389,8 @@ function ToggleFeedback({ cm, held, children }: { cm: CadenceMotion; held: boole
   return (
     <ControlSpan
       data-slot="toggle-feedback"
-      data-motion={cm.mode}
       className="inline-block shrink-0"
-      target={{ scale: cm.reduced ? 1 : held ? parameters.scale : 1 }}
+      target={{ scale: held ? parameters.scale : 1 }}
       transition={parameters.transition}
     >
       {children}
@@ -415,7 +412,7 @@ function ToggleText({
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false, visible }, scope.transaction);
   return (
-    <span ref={ref} data-slot="toggle-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="toggle-text">
       {text}
     </span>
   );

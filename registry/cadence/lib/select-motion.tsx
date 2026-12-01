@@ -184,7 +184,7 @@ function SelectText({
     baseline.current = scope?.baseline;
   });
   return (
-    <span ref={ref} data-slot="select-text" data-select-value-text={valueLane || undefined} data-motion={cm.mode}>
+    <span ref={ref} data-slot="select-text" data-select-value-text={valueLane || undefined}>
       {text}
     </span>
   );
@@ -271,7 +271,6 @@ export function useSelectGeometry(
     const parameters = cm.parameters(bindMotionParameters(geometryCompact, "geometry.resize/measured"));
     if (parameters.kind === "geometry")
       geometry.commit(transaction.revision("content", value, source), {
-        reduced: cm.reduced,
         transition: parameters.transition,
         available: !native && baseline.current === scope?.baseline,
       });
@@ -310,7 +309,7 @@ export function createSelectPopup(node: HTMLElement) {
     node.addEventListener(type, settleEntry, true);
   const unsubscribe = subscribeMotionEnvironment(node.ownerDocument, (e) => {
     blocked = e.hidden || e.immediate;
-    if (blocked || (e.reduced && current?.cm.mode === "full")) cancel();
+    if (blocked) cancel();
   });
   return {
     commit(input: { open: boolean; cm: CadenceMotion; enter: boolean }) {
@@ -320,19 +319,18 @@ export function createSelectPopup(node: HTMLElement) {
       const exit = input.cm.parameters(bindMotionParameters(presenceExit, "exit.fade/opacity"));
       if (!alive || enter.kind !== "visual" || exit.kind !== "visual") return;
       const changed = previous ? previous.open !== input.open : input.enter;
-      const downgrade = previous?.cm.mode === "full" && input.cm.reduced;
-      if (!changed && !downgrade && !input.cm.disabled && input.cm.timeScale !== 0) return;
+      if (!changed) return;
       const css = getComputedStyle(node),
         opacity = handles.length ? css.opacity : undefined;
       cancel();
       const clocks = input.open ? enter : exit;
-      const immediate = blocked || input.cm.disabled || input.cm.timeScale === 0 || clocks.opacity.duration === 0;
+      const immediate = blocked || clocks.opacity.duration === 0;
       if (
         typeof node.animate !== "function" ||
         (input.open && (immediate || node.contains(node.ownerDocument.activeElement)))
       )
         return;
-      if ((!changed && !downgrade && !immediate) || css.visibility === "hidden" || css.display === "none") return;
+      if ((!changed && !immediate) || css.visibility === "hidden" || css.display === "none") return;
       // Caller opacity/transform families retain their native authority.
       if (
         node.style.opacity ||
@@ -352,7 +350,7 @@ export function createSelectPopup(node: HTMLElement) {
           )
       )
         return;
-      const spatial = input.open && !immediate && !input.cm.reduced && css.transform === "none" && css.scale === "none";
+      const spatial = input.open && !immediate && css.transform === "none" && css.scale === "none";
       const revision = transaction.revision("presence", input.open, node),
         generation = epoch;
       lease = owner.begin(revision, spatial ? ["opacity", "transform"] : ["opacity"], {}, () => {

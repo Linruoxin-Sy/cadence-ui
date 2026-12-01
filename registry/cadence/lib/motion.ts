@@ -43,7 +43,6 @@ export const rotation = { halfTurn: 180 } as const;
 /** Embla attraction units, calibrated against the data.transition duration (not ms). */
 export const carouselClock = { unitsPerSecond: 100 } as const;
 
-export const reducedDurationScale = 0.6;
 /** Generated theme/scope protocol, separate from recipe and registry versions. */
 export const motionCssVersion = 1;
 
@@ -86,9 +85,7 @@ const VISUAL_SETTLE = 1.2;
  * time-defined shape because Motion deliberately ignores inherited velocity
  * there.
  *
- * Apply `timeScale` to `visualDuration` before calling this, so the physical
- * parameters scale with the rest of the system. The conversion is exact for
- * `0 <= bounce <= 0.95`; the tokens never leave that range.
+ * The conversion is exact for `0 <= bounce <= 0.95`; the tokens never leave that range.
  */
 export function physicalSpring(visualDuration: number, bounce = 0): Transition {
   if (!Number.isFinite(visualDuration) || visualDuration < 0)
@@ -107,8 +104,6 @@ export function physicalSpring(visualDuration: number, bounce = 0): Transition {
     mass: 1,
   };
 }
-
-export type CadenceMode = "full" | "reduced" | "none";
 
 /** Only the existing Recharts/Calendar owners convert seconds to native milliseconds. */
 export function motionMilliseconds(seconds: number): number {
@@ -140,20 +135,14 @@ export type Recipe =
   | "feedback.press";
 
 export interface MotionOptions {
-  /** Delay in seconds. Ignored when motion is disabled. */
+  /** Delay in seconds. */
   delay?: number;
   /** Override the token duration (tween recipes only). */
   duration?: number;
-  /**
-   * Multiplies every duration, spring `visualDuration`, and delay. `1` is the
-   * authored timing; `4` is the "slow motion" used by the docs site.
-   * Finite and non-negative; zero reaches the target immediately without changing mode.
-   */
-  timeScale?: number;
 }
 
 type RecipeSpec =
-  | { kind: "tween"; duration: keyof typeof duration; ease: keyof typeof ease; reduced?: "jump" }
+  | { kind: "tween"; duration: keyof typeof duration; ease: keyof typeof ease }
   | {
       kind: "spring";
       spring: keyof typeof spring;
@@ -164,13 +153,6 @@ type RecipeSpec =
        * rest. Reserved for large-travel recipes (see animation-system §3).
        */
       continuity?: "velocity";
-      /**
-       * `jump` resolves to zero duration under `reduced` instead of a short
-       * tween. Measured geometry (width/height) uses it: the size is
-       * information, and tweening layout under reduced motion is still layout
-       * motion.
-       */
-      reduced?: "jump";
     };
 
 const recipes: Record<Recipe, RecipeSpec> = {
@@ -184,76 +166,48 @@ const recipes: Record<Recipe, RecipeSpec> = {
   "list.stagger": { kind: "tween", duration: "base", ease: "out" },
   "gesture.drag": { kind: "spring", spring: "snappy" },
   "scroll.progress": { kind: "spring", spring: "smooth" },
-  "scroll.navigate": { kind: "tween", duration: "page", ease: "inOut", reduced: "jump" },
+  "scroll.navigate": { kind: "tween", duration: "page", ease: "inOut" },
   "scroll.story": { kind: "tween", duration: "slow", ease: "out" },
   "text.reveal": { kind: "tween", duration: "slow", ease: "out" },
   "text.change": { kind: "tween", duration: "fast", ease: "out" },
   "text.split": { kind: "tween", duration: "slow", ease: "out" },
-  "number.roll": { kind: "spring", spring: "smooth", continuity: "velocity", reduced: "jump" },
+  "number.roll": { kind: "spring", spring: "smooth", continuity: "velocity" },
   "data.transition": { kind: "tween", duration: "base", ease: "out" },
   "state.morph": { kind: "spring", spring: "morph" },
   "state.color": { kind: "tween", duration: "fast", ease: "out" },
-  "geometry.resize": { kind: "spring", spring: "morph", continuity: "velocity", reduced: "jump" },
+  "geometry.resize": { kind: "spring", spring: "morph", continuity: "velocity" },
   handoff: { kind: "spring", spring: "travel", continuity: "velocity" },
   "feedback.press": { kind: "spring", spring: "press" },
 };
 
 /**
- * Resolve a recipe into a Motion `transition` for the current mode.
+ * Resolve a recipe into a Motion `transition`.
  *
- * - `full`: the token as authored, except continuity recipes, which are restated as physics so an
- *   interrupted animation keeps its velocity.
- * - `reduced`: springs collapse to a short tween, tweens run at 60% duration.
- * - `none`: zero duration, so components jump straight to their end state.
+ * A recipe resolves to the authored token, except continuity recipes, which are restated as physics
+ * so an interrupted animation keeps its velocity rather than restarting from rest.
  */
 export function transitionFor(
   recipe: Recipe,
-  mode: CadenceMode,
   options: MotionOptions = {},
   scope?: { tokens?: MotionParameterTokens; effectiveDurations?: EffectiveMotionDurations },
 ): Transition {
-  if (mode === "none") return { duration: 0 };
-  const timeScale = options.timeScale ?? 1;
-  if (!Number.isFinite(timeScale) || timeScale < 0) throw new RangeError("timeScale must be finite and non-negative");
-  if (timeScale === 0) return { duration: 0, delay: 0 };
-  if (recipe === "number.roll" && mode === "reduced") return { duration: 0, delay: 0 };
-  const delay =
-    recipe === "state.color" || recipe === "number.roll"
-      ? 0
-      : nonNegative((options.delay ?? 0) * timeScale, "effective delay");
+  const delay = recipe === "state.color" || recipe === "number.roll" ? 0 : nonNegative(options.delay ?? 0, "delay");
   motionMilliseconds(delay);
   const spec = recipes[recipe];
 
   if (spec.kind === "spring") {
-    if (mode === "reduced") {
-      if (spec.reduced === "jump") return { duration: 0, delay };
-      const seconds = nonNegative(
-        scope?.effectiveDurations?.fast ?? (scope?.tokens?.duration?.fast ?? duration.fast) * timeScale,
-        "effective reduced duration",
-      );
-      motionMilliseconds(seconds);
-      return {
-        duration: seconds,
-        ease: [...(scope?.tokens?.ease?.out ?? ease.out)] as [number, number, number, number],
-        delay,
-      };
-    }
     const token = scope?.tokens?.spring?.[spec.spring] ?? spring[spec.spring];
-    const visualDuration = nonNegative(token.visualDuration * timeScale, "effective spring duration");
+    const visualDuration = nonNegative(token.visualDuration, "effective spring duration");
     if (visualDuration === 0) return { duration: 0, delay: 0 };
     motionMilliseconds(visualDuration);
     if (spec.continuity === "velocity") return { ...physicalSpring(visualDuration, token.bounce), delay };
-    physicalSpring(visualDuration, token.bounce);
     return { ...token, type: "spring", visualDuration, delay };
   }
 
-  if (mode === "reduced" && spec.reduced === "jump") return { duration: 0, delay: 0 };
-  const scaleFactor = mode === "reduced" ? reducedDurationScale : 1;
   const resolvedDuration =
     options.duration === undefined && scope?.effectiveDurations?.[spec.duration] !== undefined
       ? scope.effectiveDurations[spec.duration]
-      : (options.duration ?? (scope?.tokens?.duration?.[spec.duration] ?? duration[spec.duration]) * scaleFactor) *
-        timeScale;
+      : (options.duration ?? scope?.tokens?.duration?.[spec.duration] ?? duration[spec.duration]);
   motionMilliseconds(resolvedDuration ?? 0);
   return {
     duration: nonNegative(resolvedDuration ?? 0, "effective duration"),
@@ -265,14 +219,9 @@ export function transitionFor(
 /** Resolve a CSS form's own token clock without substituting another recipe. */
 export function cssDurationFor(
   token: keyof typeof duration,
-  mode: CadenceMode,
-  timeScale: number,
   scope?: { tokens?: MotionParameterTokens; effectiveDurations?: EffectiveMotionDurations },
 ) {
-  if (mode === "none" || timeScale === 0) return 0;
-  const seconds =
-    scope?.effectiveDurations?.[token] ??
-    (scope?.tokens?.duration?.[token] ?? duration[token]) * (mode === "reduced" ? reducedDurationScale : 1) * timeScale;
+  const seconds = scope?.effectiveDurations?.[token] ?? scope?.tokens?.duration?.[token] ?? duration[token];
   motionMilliseconds(seconds);
   return nonNegative(seconds, "effective CSS duration");
 }
@@ -673,12 +622,10 @@ export function motionTokenCss(entry: MotionTokenEntry, value = entry.value): st
 
 export const inheritedMotionTokenName = (name: string) => `--cadence-inherited-${name.slice(2)}`;
 export const effectiveMotionTokenName = (key: string) => `--cadence-effective-${key}`;
-export const generatedMotionTime = (value: string, origin: 1 | 2 = 1) =>
-  `calc(${value}${origin === 2 ? " * var(--cadence-recipe-enabled, 1)" : ""} + 0s * ${origin})`;
+export const generatedMotionTime = (value: string, origin: 1 | 2 = 1) => `calc(${value} + 0s * ${origin})`;
 export const isGeneratedMotionTime = (value: string) => /\+\s*0s\s*\*\s*[12]\s*\)$/.test(value);
 
 export interface MotionParameterOptions {
-  timeScale?: number;
   delay?: number;
   tokens?: MotionParameterTokens;
   /** Already-effective legacy CSS overrides. Never multiply this clock again. */
@@ -696,8 +643,8 @@ export type ResolvedMotionParameters =
   | { kind: "text"; enter: Transition; exit: Transition; stagger: "none" }
   | { kind: "embla"; clock: "attraction"; units: number }
   | { kind: "recharts"; clock: "progress"; seconds: number; ease: readonly [number, number, number, number] }
-  | { kind: "continuous"; clock: "theme"; allowed: boolean }
-  | { kind: "native"; clock: "owner"; form: string; mode: CadenceMode };
+  | { kind: "continuous"; clock: "theme" }
+  | { kind: "native"; clock: "owner"; form: string };
 
 function nonNegative(value: number, name: string): number {
   if (!Number.isFinite(value) || value < 0) throw new RangeError(`${name} must be finite and non-negative`);
@@ -718,32 +665,25 @@ function parameterEase(value: readonly [number, number, number, number]) {
 }
 
 /**
- * Pure parameter resolution, not an animation executor. The mode chooses allowed
- * targets first; zero then bypasses physics. Theme loops and native intent/lifetime
- * clocks are never converted into recipe milliseconds. Controllers own cancellation.
+ * Pure parameter resolution, not an animation executor. Theme loops and native
+ * intent/lifetime clocks are never converted into recipe milliseconds. Controllers
+ * own cancellation.
  */
 export function resolveMotionParameters(
   binding: MotionParameterBinding,
-  mode: CadenceMode,
   options: MotionParameterOptions = {},
 ): ResolvedMotionParameters {
   const { form } = binding;
   const preset: ParameterDefinition = binding.preset;
   if (!preset.forms.includes(form)) throw new RangeError(`${preset.id} does not support ${form}`);
-  if (preset.kind === "native") return { kind: "native", clock: "owner", form, mode };
-  if (preset.kind === "continuous") return { kind: "continuous", clock: "theme", allowed: mode === "full" };
-  const full = mode === "full";
-  const clock = mode === "none" ? 0 : nonNegative(options.timeScale ?? 1, "timeScale");
+  if (preset.kind === "native") return { kind: "native", clock: "owner", form };
+  if (preset.kind === "continuous") return { kind: "continuous", clock: "theme" };
   const tokens = options.tokens;
   const zero = (): Transition => ({ duration: 0, delay: 0 });
-  const tween = (key: keyof typeof duration, curve: keyof typeof ease, spatial = false, exit = false): Transition => {
-    if (clock === 0 || (spatial && !full)) return zero();
+  const tween = (key: keyof typeof duration, curve: keyof typeof ease, exit = false): Transition => {
     const seconds = nonNegative(tokens?.duration?.[key] ?? duration[key], `duration.${key}`);
-    const delay = exit ? 0 : nonNegative(nonNegative(options.delay ?? 0, "delay") * clock, "effective delay");
-    const resolvedDuration = nonNegative(
-      options.effectiveDurations?.[key] ?? seconds * clock * (full ? 1 : reducedDurationScale),
-      "effective duration",
-    );
+    const delay = exit ? 0 : nonNegative(options.delay ?? 0, "delay");
+    const resolvedDuration = nonNegative(options.effectiveDurations?.[key] ?? seconds, "effective duration");
     motionMilliseconds(resolvedDuration);
     motionMilliseconds(delay);
     return {
@@ -753,19 +693,17 @@ export function resolveMotionParameters(
     };
   };
   const physics = (key: keyof typeof spring, continuity = true): Transition => {
-    if (!full || clock === 0) return zero();
     const token = tokens?.spring?.[key] ?? spring[key];
     const seconds = nonNegative(
-      nonNegative(token.visualDuration, `spring.${key}.visualDuration`) * clock,
+      nonNegative(token.visualDuration, `spring.${key}.visualDuration`),
       "effective spring duration",
     );
     if (!Number.isFinite(token.bounce) || token.bounce < 0 || token.bounce > 0.95)
       throw new RangeError("spring bounce must be in [0, 0.95]");
     if (seconds === 0) return zero();
-    const delay = nonNegative(nonNegative(options.delay ?? 0, "delay") * clock, "effective delay");
+    const delay = nonNegative(options.delay ?? 0, "delay");
     motionMilliseconds(seconds);
     motionMilliseconds(delay);
-    if (!continuity) physicalSpring(seconds, token.bounce);
     return {
       ...(continuity
         ? physicalSpring(seconds, token.bounce)
@@ -777,24 +715,22 @@ export function resolveMotionParameters(
   switch (preset.kind) {
     case "color":
     case "scroll":
-      return { kind: preset.kind, transition: tween(preset.duration, preset.ease, preset.kind === "scroll") };
+      return { kind: preset.kind, transition: tween(preset.duration, preset.ease) };
     case "data": {
       if (form === "data.transition/embla") {
         const units =
-          !full || clock === 0
-            ? 0
-            : options.emblaDuration === undefined
-              ? nonNegative(
-                  (options.effectiveDurations?.[preset.duration] ??
-                    nonNegative(tokens?.duration?.[preset.duration] ?? duration[preset.duration], "Embla duration") *
-                      clock) * carouselClock.unitsPerSecond,
-                  "effective Embla attraction units",
-                )
-              : nonNegative(options.emblaDuration, "Embla attraction units");
+          options.emblaDuration === undefined
+            ? nonNegative(
+                (options.effectiveDurations?.[preset.duration] ??
+                  nonNegative(tokens?.duration?.[preset.duration] ?? duration[preset.duration], "Embla duration")) *
+                  carouselClock.unitsPerSecond,
+                "effective Embla attraction units",
+              )
+            : nonNegative(options.emblaDuration, "Embla attraction units");
         return { kind: "embla", clock: "attraction", units };
       }
       if (form === "data.transition/recharts") {
-        const transition = tween(preset.duration, preset.ease, true);
+        const transition = tween(preset.duration, preset.ease);
         motionMilliseconds(transition.duration ?? 0);
         return {
           kind: "recharts",
@@ -810,60 +746,50 @@ export function resolveMotionParameters(
       const exit = preset.exit || form.endsWith("/opacity-exit");
       return {
         kind: "visual",
-        opacity: form === "reveal/viewport" && !full ? zero() : tween(preset.duration, preset.ease, false, exit),
-        spatial: opacityOnly ? zero() : tween(preset.duration, preset.ease, true, exit),
+        opacity: tween(preset.duration, preset.ease, exit),
+        spatial: opacityOnly ? zero() : tween(preset.duration, preset.ease, exit),
         distance:
-          full && !opacityOnly && preset.distance
+          !opacityOnly && preset.distance
             ? nonNegative(
                 tokens?.distance?.[preset.distance] ?? distance[preset.distance],
                 `distance.${preset.distance}`,
               )
             : 0,
-        scale: full && !opacityOnly && preset.scale ? tokenScale(preset.scale) : 1,
+        scale: !opacityOnly && preset.scale ? tokenScale(preset.scale) : 1,
       };
     }
     case "text":
-      return { kind: "text", enter: tween("fast", "out"), exit: tween("instant", "in", false, true), stagger: "none" };
+      return { kind: "text", enter: tween("fast", "out"), exit: tween("instant", "in", true), stagger: "none" };
     case "press":
-      return { kind: "press", transition: physics(preset.spring, false), scale: full ? tokenScale("press") : 1 };
+      return { kind: "press", transition: physics(preset.spring, false), scale: tokenScale("press") };
     case "indicator":
       return {
         kind: "indicator",
-        opacity: full ? physics(preset.spring, false) : tween("fast", "out"),
+        opacity: physics(preset.spring, false),
         spatial: physics(preset.spring, false),
-        scale: full ? tokenScale("in") : 1,
+        scale: tokenScale("in"),
         rotation: nonNegative(tokens?.rotation?.halfTurn ?? rotation.halfTurn, "rotation.halfTurn"),
       };
     case "handoff":
-      return {
-        kind: "handoff",
-        opacity: full ? physics(preset.spring) : tween("fast", "out"),
-        spatial: physics(preset.spring),
-      };
+      return { opacity: physics(preset.spring), spatial: physics(preset.spring), kind: "handoff" };
     default:
       return { kind: preset.kind, transition: physics(preset.spring) };
   }
 }
 
-/** Final delays, capped after timeScale. Overflow receives its semantic target immediately. */
+/** Final delays, capped by the shared budget. Overflow receives its semantic target immediately. */
 export function resolveStaggerParameters(
   count: number,
   unit: keyof typeof stagger,
-  mode: CadenceMode,
-  timeScale = 1,
   tokens: MotionParameterTokens = {},
 ): { moving: number; step: number; finalDelay: number } {
   if (!Number.isSafeInteger(count) || count < 0)
     throw new RangeError("stagger count must be a non-negative safe integer");
-  nonNegative(timeScale, "timeScale");
-  if (mode !== "full" || timeScale === 0) return { moving: 0, step: 0, finalDelay: 0 };
   const moving = Math.min(count, motionLimits.staggerElements);
   const last = Math.max(0, moving - 1);
   const cap = unit === "char" ? motionLimits.characterDelay : motionLimits.staggerDelay;
   const step =
-    last === 0
-      ? 0
-      : Math.min(nonNegative(tokens.stagger?.[unit] ?? stagger[unit], `stagger.${unit}`) * timeScale, cap / last);
+    last === 0 ? 0 : Math.min(nonNegative(tokens.stagger?.[unit] ?? stagger[unit], `stagger.${unit}`), cap / last);
   return { moving, step, finalDelay: step * last };
 }
 

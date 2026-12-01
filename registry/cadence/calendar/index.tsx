@@ -256,7 +256,7 @@ function CalendarCaptionText({ value, ...props }: Omit<CaptionLabelProps, "child
   const [entity] = React.useState(() => ({}));
   const text = useTextPresentation(node, value, cm, entity, {}, parent?.transaction);
   return (
-    <span {...props} ref={ref} data-slot="calendar-caption-label" data-motion={cm.mode}>
+    <span {...props} ref={ref} data-slot="calendar-caption-label">
       {text}
     </span>
   );
@@ -278,7 +278,6 @@ function CalendarPreviousButton({ className, children, ...props }: PreviousMonth
       {...props}
       {...previousPaint}
       data-slot="calendar-nav-previous"
-      data-motion={cm.mode}
       className={cn("relative", className)}
       style={{ ...previousPaint.style, ...props.style }}
     >
@@ -299,7 +298,6 @@ function CalendarNextButton({ className, children, ...props }: PreviousMonthButt
       {...props}
       {...nextPaint}
       data-slot="calendar-nav-next"
-      data-motion={cm.mode}
       className={cn("relative", className)}
       style={{ ...nextPaint.style, ...props.style }}
     >
@@ -321,12 +319,7 @@ type CalendarScope = {
 };
 const CalendarScopeContext = React.createContext<CalendarScope | null>(null);
 const gridClock = (cm: CadenceMotion) =>
-  JSON.stringify([
-    cm.mode,
-    cm.timeScale,
-    cm.parameters(bindMotionParameters(contentMonth, "data.transition/month-grid")),
-    cm.distance.sm,
-  ]);
+  JSON.stringify([cm.parameters(bindMotionParameters(contentMonth, "data.transition/month-grid")), cm.distance.sm]);
 const paintClock = (cm: CadenceMotion) => {
   const parameters = cm.parameters(bindMotionParameters(contentMonth, "data.transition/month-grid"));
   return parameters.kind === "visual" && parameters.opacity.duration !== 0;
@@ -391,7 +384,6 @@ function CalendarMonth({
       clocked(parameters.transition) &&
       (scope.available(true) ?? true);
     geometry.commit(scope.transaction.revision("content", month, geometry), {
-      reduced: cm.reduced,
       transition: parameters.transition,
       available: eligible,
     });
@@ -406,7 +398,7 @@ function CalendarMonth({
   );
   return (
     <MonthContext value={month}>
-      <div {...props} ref={host.ref} data-slot="calendar-month" data-motion={cm.mode} className="w-full">
+      <div {...props} ref={host.ref} data-slot="calendar-month" className="w-full">
         <div ref={content} className={className} style={style}>
           {children}
         </div>
@@ -438,7 +430,7 @@ function CalendarRoot({ rootRef, ...props }: React.ComponentProps<"div"> & { roo
   return withCadenceScope(
     cm,
     <CalendarScopeContext value={scope}>
-      <div data-slot="calendar" data-motion={cm.mode} {...props} ref={ref} />
+      <div data-slot="calendar" {...props} ref={ref} />
     </CalendarScopeContext>,
   );
 }
@@ -464,12 +456,10 @@ function CalendarMonthGrid({ style, ...props }: MonthGridProps) {
       changed && paintClock(cm) && !scope.callerAnimated && Boolean(host?.isConnected) && scope.available(true);
     const rtl = scope.element && getComputedStyle(scope.element).direction === "rtl";
     const sign = direction * (rtl ? -1 : 1);
-    const distance = cm.reduced ? 0 : cm.distance.sm;
+    const distance = cm.distance.sm;
     // Existing root padding supplies a bounded paint corridor; no scroll or
     // clipping policy is added and no date control is duplicated.
-    const travel = Boolean(
-      available && scope.element && !cm.reduced && paint.canTravel(scope.element, node, "x", sign, distance),
-    );
+    const travel = Boolean(available && scope.element && paint.canTravel(scope.element, node, "x", sign, distance));
     cached.current = [{ host: node, direction: sign, travel }];
     if (changed && !available) paint.cancel();
     paint.commit(scope.transaction.revision("content", `${month}/${clock}`, node), cached.current, cm, true, available);
@@ -483,7 +473,7 @@ function CalendarMonthGrid({ style, ...props }: MonthGridProps) {
     };
   }, [scope, paint]);
   React.useInsertionEffect(() => () => paint.cancel(), [paint]);
-  return <table ref={ref} data-slot="calendar-month-grid" data-motion={cm.mode} style={style} {...props} />;
+  return <table ref={ref} data-slot="calendar-month-grid" style={style} {...props} />;
 }
 
 export {

@@ -4,7 +4,6 @@ import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { BoldIcon } from "lucide-react";
 import { useId, useState } from "react";
 import { Button } from "@/registry/cadence/button";
-import { CadenceProvider } from "@/registry/cadence/lib/provider";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/registry/cadence/tooltip";
 import { PreviewRow } from "./shell";
 
@@ -126,20 +125,16 @@ function ControlledTooltip() {
 
 function TooltipMotionScopes() {
   return (
-    <CadenceProvider mode="none">
-      <div className="flex flex-wrap gap-3">
-        <Tooltip>
-          <TooltipTrigger render={<Button variant="outline" />}>Open without motion</TooltipTrigger>
-          <TooltipContent data-testid="initial-none">Immediate tooltip</TooltipContent>
-        </Tooltip>
-        <CadenceProvider mode="full">
-          <Tooltip>
-            <TooltipTrigger render={<Button variant="outline" />}>Open nested full</TooltipTrigger>
-            <TooltipContent data-testid="nested-full">The OS preference still wins</TooltipContent>
-          </Tooltip>
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
+    <div className="flex flex-wrap gap-3">
+      <Tooltip>
+        <TooltipTrigger render={<Button variant="outline" />}>Open without motion</TooltipTrigger>
+        <TooltipContent data-testid="initial-none">Immediate tooltip</TooltipContent>
+      </Tooltip>
+      <Tooltip>
+        <TooltipTrigger render={<Button variant="outline" />}>Open nested full</TooltipTrigger>
+        <TooltipContent data-testid="nested-full">The OS preference still wins</TooltipContent>
+      </Tooltip>
+    </div>
   );
 }
 

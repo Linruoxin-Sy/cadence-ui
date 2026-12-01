@@ -66,7 +66,7 @@ export function ratioGeometry(
     family.some((name, index) => ["all", axis, crossed].includes(name) && (times[index % times.length] ?? 0) > 0) ||
     (host.getAnimations?.() ?? []).some(
       (handle) =>
-        !knownTextGeometry(handle, "full") &&
+        !knownTextGeometry(handle) &&
         ((handle.effect as KeyframeEffect | null)?.getKeyframes() ?? []).some((frame) =>
           Object.keys(frame).some((key) => sizeProperties.test(key)),
         ),

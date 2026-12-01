@@ -3,7 +3,6 @@
 import { BoldIcon, ItalicIcon } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/registry/cadence/button";
-import { CadenceProvider } from "@/registry/cadence/lib/provider";
 import { Toggle } from "@/registry/cadence/toggle";
 import { PreviewStack } from "./shell";
 
@@ -117,24 +116,6 @@ export function ToggleForm() {
     </form>
   );
 }
-export function StaticToggle() {
-  return (
-    <CadenceProvider mode="none">
-      <div className="flex flex-wrap gap-4">
-        <div data-testid="initial-none">
-          <Toggle aria-label="Static toggle On" defaultPressed>
-            On
-          </Toggle>
-        </div>
-        <CadenceProvider mode="full">
-          <div data-testid="explicit-full">
-            <Toggle aria-label="Explicit full toggle Press">Press</Toggle>
-          </div>
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
-  );
-}
 function Specimen() {
   return (
     <div className="flex flex-wrap gap-3">
@@ -170,8 +151,6 @@ export function TogglePreview({ example }: { example?: string }) {
         <DisabledToggles />
       ) : example === "form-submission" ? (
         <ToggleForm />
-      ) : example === "without-motion" ? (
-        <StaticToggle />
       ) : (
         <Specimen />
       )}

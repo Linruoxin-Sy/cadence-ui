@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import * as React from "react";
 import { Button } from "../button";
 import { cn } from "../lib/cn";
-import { carouselClock, transitionFor } from "../lib/motion";
+import { carouselClock } from "../lib/motion";
 import {
   createPresentationScope,
   documentPresentation,
@@ -101,12 +101,9 @@ function Carousel({
     },
     [],
   );
-  // Resolve the full base even while restricted; never reconstruct it from reduced output.
-  const authored = cm.reduced
-    ? transitionFor("data.transition", "full", { timeScale: cm.timeScale }, cm.scope)
-    : cm.transition("data.transition");
+  const authored = cm.transition("data.transition");
   const clock = Number(authored.duration) * carouselClock.unitsPerSecond;
-  const settings = React.useRef({ reduced: cm.reduced, clock, opts });
+  const settings = React.useRef({ clock, opts });
   const initialClock = React.useRef(clock);
   const nativeOptions = React.useMemo(
     () => ({
@@ -156,11 +153,11 @@ function Carousel({
   }, []);
   const environment = useEngineEnvironment(element, settle);
   React.useLayoutEffect(() => {
-    settings.current = { reduced: cm.reduced, clock, opts };
+    settings.current = { clock, opts };
     supplied.current = nativeOptions;
     refresh.current();
-    if (cm.reduced || clock === 0 || environment.blocked.current) settle();
-  }, [cm.reduced, clock, opts, nativeOptions, environment.blocked, settle]);
+    if (clock === 0 || environment.blocked.current) settle();
+  }, [clock, opts, nativeOptions, environment.blocked, settle]);
   // Keep plugin identity stable: mode changes must preserve selection and drag state.
   const policy = React.useMemo<NonNullable<CarouselPlugin>[number]>(() => {
     let cleanup = () => {};
@@ -209,7 +206,6 @@ function Carousel({
         const prepare = () => {
           if (
             requested > 0 &&
-            !settings.current.reduced &&
             settings.current.clock > 0 &&
             environment.blocked.current &&
             !environment.revalidate.current()
@@ -223,7 +219,7 @@ function Carousel({
             flight.current === current &&
             current.generation === generation &&
             !current.direct &&
-            (settings.current.reduced || settings.current.clock === 0 || environment.blocked.current)
+            (settings.current.clock === 0 || environment.blocked.current)
           )
             settle();
         };
@@ -258,7 +254,7 @@ function Carousel({
         refresh.current();
         const duration = (value: number) => {
           requested = value;
-          const restricted = settings.current.reduced || settings.current.clock === 0;
+          const restricted = settings.current.clock === 0;
           const blocked = environment.blocked.current;
           return original(restricted || blocked ? 0 : value);
         };
@@ -316,8 +312,8 @@ function Carousel({
   // Keep native options stable when only mode changes; the policy clamps the runtime clock.
   const [carouselRef, api] = useEmblaCarousel(nativeOptions, [policy, ...(plugins ?? [])]);
   React.useLayoutEffect(() => {
-    if (api && (cm.reduced || clock === 0 || environment.blocked.current)) settle();
-  }, [api, cm.reduced, clock, environment.blocked, settle]);
+    if (api && (clock === 0 || environment.blocked.current)) settle();
+  }, [api, clock, environment.blocked, settle]);
   const [canScrollPrev, setCanScrollPrev] = React.useState(false);
   const [canScrollNext, setCanScrollNext] = React.useState(false);
 
@@ -382,7 +378,6 @@ function Carousel({
       >
         {/* biome-ignore lint/a11y/useSemanticElements: Upstream requires a div with native div props/ref. */}
         <div
-          data-motion={cm.mode}
           onKeyDownCapture={handleKeyDown}
           className={cn("relative", className)}
           role="region"
@@ -400,22 +395,18 @@ function Carousel({
 
 function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
   const { carouselRef, orientation } = useCarousel();
-  const cm = useCadenceMotion();
+  const _cm = useCadenceMotion();
 
   return (
-    <div ref={carouselRef} className="overflow-hidden" data-slot="carousel-content" data-motion={cm.mode}>
-      <div
-        data-motion={cm.mode}
-        className={cn("flex", orientation === "horizontal" ? "-ml-4" : "-mt-4 flex-col", className)}
-        {...props}
-      />
+    <div ref={carouselRef} className="overflow-hidden" data-slot="carousel-content">
+      <div className={cn("flex", orientation === "horizontal" ? "-ml-4" : "-mt-4 flex-col", className)} {...props} />
     </div>
   );
 }
 
 function CarouselItem({ className, children, ref, ...props }: React.ComponentProps<"div">) {
   const { orientation, api } = useCarousel();
-  const cm = useCadenceMotion();
+  const _cm = useCadenceMotion();
   const { node, ref: itemRef } = useMotionHostRef<HTMLDivElement>(ref);
 
   return (
@@ -424,7 +415,6 @@ function CarouselItem({ className, children, ref, ...props }: React.ComponentPro
       role="group"
       aria-roledescription="slide"
       data-slot="carousel-item"
-      data-motion={cm.mode}
       className={cn("min-w-0 shrink-0 grow-0 basis-full", orientation === "horizontal" ? "pl-4" : "pt-4", className)}
       {...props}
       ref={itemRef}
@@ -473,7 +463,7 @@ function CarouselItemText({
     },
   });
   return (
-    <span ref={ref} data-slot="carousel-item-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="carousel-item-text">
       {text}
     </span>
   );
@@ -499,7 +489,7 @@ function CarouselItemNumber({
     },
   });
   return (
-    <span ref={ref} data-slot="carousel-item-number" data-motion={cm.mode}>
+    <span ref={ref} data-slot="carousel-item-number">
       {text}
     </span>
   );

@@ -93,9 +93,9 @@ function DropdownMenuPortal({ ...props }: MenuPrimitive.Portal.Props) {
 }
 
 function DropdownMenuTrigger({ ...props }: MenuPrimitive.Trigger.Props) {
-  const cm = useCadenceMotion();
+  const _cm = useCadenceMotion();
 
-  return <MenuPrimitive.Trigger data-slot="dropdown-menu-trigger" data-motion={cm.mode} {...props} />;
+  return <MenuPrimitive.Trigger data-slot="dropdown-menu-trigger" {...props} />;
 }
 
 /**
@@ -244,7 +244,6 @@ function DropdownMenuContentSurface({
     const parameters = cm.parameters(bindMotionParameters(geometryCompact, "geometry.resize/measured"));
     if (parameters.kind !== "geometry") return;
     geometry.current.commit(transaction.revision("content", revision, node), {
-      reduced: cm.reduced,
       transition: parameters.transition,
       available: state.open,
     });
@@ -277,7 +276,6 @@ function DropdownMenuContentSurface({
           "data-slot": "dropdown-menu-content",
           ...elementProps,
           ...paint,
-          "data-motion": cm.mode,
           "data-cadence-scope": "",
           className: cn(
             "z-50 max-h-(--available-height) min-w-[8rem] origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md outline-hidden",
@@ -334,7 +332,6 @@ function DropdownMenuLabel({
       data-inset={inset}
       {...props}
       {...paint}
-      data-motion={cm.mode}
       className={cn("px-2 py-1.5 text-sm font-medium data-[inset]:pl-8", className)}
       style={mergeStyle(paint.style as CSSProperties, style)}
     >
@@ -379,7 +376,6 @@ function DropdownMenuItem({
       data-variant={variant}
       {...props}
       {...paint}
-      data-motion={cm.mode}
       className={stateClasses(
         cn(
           itemChrome,
@@ -425,7 +421,6 @@ function DropdownMenuSubTrigger({
       data-inset={inset}
       {...props}
       {...paint}
-      data-motion={cm.mode}
       className={stateClasses(
         cn(
           itemChrome,
@@ -493,7 +488,6 @@ function DropdownMenuCheckboxItem({
       data-inset={inset}
       {...props}
       {...paint}
-      data-motion={cm.mode}
       className={stateClasses(
         cn(
           "relative flex cursor-default items-center gap-2 rounded-sm py-1.5 pr-2 pl-8 text-sm outline-hidden select-none",
@@ -521,11 +515,10 @@ function DropdownMenuCheckboxItem({
               <ControlSpan
                 {...(rest as HTMLMotionProps<"span">)}
                 data-slot="dropdown-menu-checkbox-item-mark"
-                data-motion={cm.mode}
                 className={cn("flex items-center justify-center", indicatorClassName)}
                 target={{
                   opacity: state.checked ? 1 : 0,
-                  scale: state.checked || cm.reduced ? 1 : parameters.scale,
+                  scale: state.checked ? 1 : parameters.scale,
                 }}
                 transition={{ opacity: parameters.opacity, scale: parameters.spatial }}
               >
@@ -566,7 +559,6 @@ function DropdownMenuRadioItem({
       data-inset={inset}
       {...props}
       {...paint}
-      data-motion={cm.mode}
       className={stateClasses(
         cn(
           "relative flex cursor-default items-center gap-2 rounded-sm py-1.5 pr-2 pl-8 text-sm outline-hidden select-none",
@@ -593,11 +585,10 @@ function DropdownMenuRadioItem({
               <ControlSpan
                 {...(rest as HTMLMotionProps<"span">)}
                 data-slot="dropdown-menu-radio-item-mark"
-                data-motion={cm.mode}
                 className={cn("flex items-center justify-center", indicatorClassName)}
                 target={{
                   opacity: state.checked ? 1 : 0,
-                  scale: state.checked || cm.reduced ? 1 : parameters.scale,
+                  scale: state.checked ? 1 : parameters.scale,
                 }}
                 transition={{ opacity: parameters.opacity, scale: parameters.spatial }}
               >
@@ -624,7 +615,6 @@ function DropdownMenuSeparator({ className, style, ...props }: MenuPrimitive.Sep
       data-slot="dropdown-menu-separator"
       {...props}
       {...paint}
-      data-motion={cm.mode}
       className={stateClasses("-mx-1 my-1 h-px bg-border", className)}
       style={mergeStyle(paint.style as CSSProperties, style)}
     />
@@ -644,7 +634,6 @@ function DropdownMenuShortcut({ className, children, style, ...props }: React.Co
       data-slot="dropdown-menu-shortcut"
       {...props}
       {...paint}
-      data-motion={cm.mode}
       className={cn("ml-auto text-xs tracking-widest text-muted-foreground", className)}
       style={{ ...paint.style, ...style }}
     >
@@ -663,7 +652,7 @@ function DropdownMenuItemText({ value, entity }: { value: string; entity: object
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false });
   return (
-    <span ref={ref} data-slot="dropdown-menu-item-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="dropdown-menu-item-text">
       {text}
     </span>
   );
@@ -674,7 +663,7 @@ function DropdownMenuCheckboxItemText({ value, entity }: { value: string; entity
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false });
   return (
-    <span ref={ref} data-slot="dropdown-menu-checkbox-item-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="dropdown-menu-checkbox-item-text">
       {text}
     </span>
   );
@@ -685,7 +674,7 @@ function DropdownMenuRadioItemText({ value, entity }: { value: string; entity: o
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false });
   return (
-    <span ref={ref} data-slot="dropdown-menu-radio-item-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="dropdown-menu-radio-item-text">
       {text}
     </span>
   );
@@ -696,7 +685,7 @@ function DropdownMenuSubTriggerText({ value, entity }: { value: string; entity: 
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false });
   return (
-    <span ref={ref} data-slot="dropdown-menu-sub-trigger-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="dropdown-menu-sub-trigger-text">
       {text}
     </span>
   );
@@ -707,7 +696,7 @@ function DropdownMenuLabelText({ value, entity }: { value: string; entity: objec
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false });
   return (
-    <span ref={ref} data-slot="dropdown-menu-label-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="dropdown-menu-label-text">
       {text}
     </span>
   );
@@ -718,7 +707,7 @@ function DropdownMenuShortcutText({ value, entity }: { value: string; entity: ob
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false });
   return (
-    <span ref={ref} data-slot="dropdown-menu-shortcut-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="dropdown-menu-shortcut-text">
       {text}
     </span>
   );

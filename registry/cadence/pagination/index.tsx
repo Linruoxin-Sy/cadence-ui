@@ -212,7 +212,6 @@ function createPaginationTrail(input: {
       const geometry = active.cm.parameters(bindMotionParameters(geometryCompact, "geometry.resize/measured"));
       if (geometry.kind === "geometry")
         input.geometry.commit(revision, {
-          reduced: active.cm.reduced,
           transition: geometry.transition,
           available: active.present && available,
         });
@@ -230,7 +229,7 @@ function createPaginationTrail(input: {
           cm: member.cm,
           boxes: new Map([[node, box]]),
           from,
-          available: available && !member.cm.reduced,
+          available,
           axis: "x",
         });
       }
@@ -252,12 +251,7 @@ function createPaginationTrail(input: {
         if (next) {
           const parameters = active.cm.parameters(bindMotionParameters(layoutSelection, "layout.shared/selection"));
           const transition = parameters.kind === "layout" ? parameters.transition : { duration: 0 };
-          projection.commit(
-            next as MotionRevision,
-            readable ? target : null,
-            transition,
-            active.cm.reduced || !readable,
-          );
+          projection.commit(next as MotionRevision, readable ? target : null, transition, !readable);
         }
       }
       list.toggleAttribute("data-marker-ready", readable);
@@ -379,7 +373,7 @@ function PaginationContent({ className, children, ...props }: PaginationContentP
         baseline.presented &&
         baseline.available() &&
         !host.hasAttribute("data-starting-style"),
-      cm: nativeTextContext(host) ? { ...cm, timeScale: 0 } : cm,
+      cm,
     });
     consumed.current = true;
     if (registered.current?.host !== host) {
@@ -444,7 +438,6 @@ function PaginationContent({ className, children, ...props }: PaginationContentP
           className={cn("group/pagination relative isolate flex flex-row items-center gap-1", className)}
           {...props}
           ref={ref}
-          data-motion={cm.mode}
           data-ending-style={present ? undefined : ""}
           aria-hidden={present ? props["aria-hidden"] : true}
           inert={!present || props.inert || undefined}
@@ -512,7 +505,7 @@ function useMember(node: MotionHostRef<HTMLElement>, cm: CadenceMotion) {
         baseline.presented &&
         Boolean(available) &&
         !host.hasAttribute("data-starting-style"),
-      cm: nativeTextContext(host) ? { ...cm, timeScale: 0 } : cm,
+      cm,
       complete: () => {
         const delivery = removal.current;
         if (delivery.present) return;
@@ -560,7 +553,6 @@ function PaginationItem({ className, children, ...props }: PaginationItemProps) 
       className={cn(className)}
       {...props}
       ref={ref}
-      data-motion={cm.mode}
       data-ending-style={member.present ? undefined : ""}
       aria-hidden={member.present ? props["aria-hidden"] : true}
       inert={!member.present || props.inert || undefined}
@@ -577,7 +569,7 @@ function PageLabel({ value, entity, className }: { value: string; entity: object
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false });
   return (
-    <span ref={ref} data-slot="pagination-link-text" data-motion={cm.mode} className={className}>
+    <span ref={ref} data-slot="pagination-link-text" className={className}>
       {text}
     </span>
   );
@@ -638,7 +630,6 @@ function PaginationLink({ className, children, isActive, size = "icon", ...props
       data-cadence-palette={known ? "known" : "caller"}
       {...props}
       {...linkPaint}
-      data-motion={cm.mode}
       className={cn(
         plainAnchor(className, Boolean(isActive), size),
         isActive && known
@@ -659,7 +650,7 @@ function PaginationLink({ className, children, isActive, size = "icon", ...props
  * from that same anchor rather than starting a second colour clock. */
 function NeighbourLink({ className, children, isActive, size = "default", ...props }: PaginationLinkProps) {
   const { node, ref } = useMotionHostRef<HTMLAnchorElement>(props.ref);
-  const cm = useCadenceMotion(node);
+  const _cm = useCadenceMotion(node);
   return (
     <a
       aria-current={isActive ? "page" : undefined}
@@ -670,7 +661,6 @@ function NeighbourLink({ className, children, isActive, size = "default", ...pro
       data-cadence-palette="caller"
       {...props}
       ref={ref}
-      data-motion={cm.mode}
       className={plainAnchor(className, Boolean(isActive), size)}
     >
       {children}
@@ -731,7 +721,6 @@ function PaginationEllipsis({ className, children, ...props }: PaginationEllipsi
       className={cn("flex size-9 items-center justify-center", className)}
       {...props}
       ref={ref}
-      data-motion={cm.mode}
       data-ending-style={member.present ? undefined : ""}
       inert={!member.present || props.inert || undefined}
       style={{ ...member.style, ...props.style }}

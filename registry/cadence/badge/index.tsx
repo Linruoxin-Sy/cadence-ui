@@ -207,7 +207,6 @@ function Badge({ className, variant = "default", render, ...props }: BadgeProps)
       geometry.current?.commit(
         transaction.revision("content", plain ? JSON.stringify([props.children, variant]) : props.children),
         {
-          reduced: cm.reduced,
           transition: parameters.transition,
           available: present && scope.available() && knownRender,
         },
@@ -239,7 +238,6 @@ function Badge({ className, variant = "default", render, ...props }: BadgeProps)
         {...props}
         {...paint}
         data-slot="badge"
-        data-motion={cm.mode}
         data-ending-style={present ? undefined : ""}
         inert={!present || props.inert || undefined}
         aria-hidden={present ? props["aria-hidden"] : true}
@@ -289,7 +287,7 @@ function BadgeText({
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false, visible }, scope.transaction);
   return (
-    <span ref={ref} data-slot="badge-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="badge-text">
       {text}
     </span>
   );
@@ -316,7 +314,7 @@ function BadgeNumber({
     scope.transaction,
   );
   return (
-    <span ref={ref} data-slot="badge-number" data-motion={cm.mode}>
+    <span ref={ref} data-slot="badge-number">
       {text}
     </span>
   );

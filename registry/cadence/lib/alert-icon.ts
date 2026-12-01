@@ -165,7 +165,7 @@ export function createAlertIcon(node: HTMLElement, root: HTMLElement) {
     observer.observe(ancestor, { attributes: true, attributeFilter: ["contenteditable", "style", "class"] });
   const unsubscribe = subscribeMotionEnvironment(root.ownerDocument, (environment) => {
     blocked = environment.hidden || environment.immediate;
-    if (blocked || (environment.reduced && current?.cm.mode === "full")) settle();
+    if (blocked) settle();
   });
   return {
     retire(source: SVGSVGElement) {
@@ -188,15 +188,7 @@ export function createAlertIcon(node: HTMLElement, root: HTMLElement) {
       const parameters = input.cm.parameters(bindMotionParameters(dataUpdate, "data.transition/opacity"));
       if (parameters.kind !== "visual") return;
       const nextClock = JSON.stringify(parameters.opacity);
-      if (
-        changed ||
-        (active && clock !== nextClock) ||
-        !input.present ||
-        input.cm.disabled ||
-        input.cm.timeScale === 0 ||
-        blocked
-      )
-        settle();
+      if (changed || (active && clock !== nextClock) || !input.present || blocked) settle();
       clock = nextClock;
       const next = !changed && active ? previous : snapshotIcon(input);
       snapshot = next;

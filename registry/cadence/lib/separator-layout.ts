@@ -103,13 +103,13 @@ export function observeSeparatorConstraints(host: HTMLElement, settle: () => voi
   const audit = () => {
     frame = null;
     const handles = host.getAnimations?.() ?? [];
-    if (!handles.some((handle) => knownTextGeometry(handle, "full"))) return;
+    if (!handles.some((handle) => knownTextGeometry(handle))) return;
     if (
       chain.some((node) => {
         const animations = node.getAnimations?.() ?? [];
         return (
           animations.length > motionLimits.collectionVisuals ||
-          animations.some((handle) => !(node === host && knownTextGeometry(handle, "full")) && sizeEngine(handle))
+          animations.some((handle) => !(node === host && knownTextGeometry(handle)) && sizeEngine(handle))
         );
       })
     ) {

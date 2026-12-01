@@ -139,12 +139,12 @@ function Empty({ className, children, ref: external, ...props }: EmptyProps) {
   });
   const group = parentGeometry ?? localGeometry;
   const semantic = JSON.stringify([className, props.style, ownedContent(children)]);
-  const prepared = useRef({ semantic, policy: JSON.stringify([cm.mode, cm.timeScale, cm.scope.signature]) });
+  const prepared = useRef({ semantic, policy: JSON.stringify([cm.scope.signature]) });
   useInsertionEffect(() => {
-    const policy = JSON.stringify([cm.mode, cm.timeScale, cm.scope.signature]);
+    const policy = JSON.stringify([cm.scope.signature]);
     if (prepared.current.semantic !== semantic || prepared.current.policy !== policy) group.controller.prepare();
     prepared.current = { semantic, policy };
-  }, [semantic, cm.mode, cm.timeScale, cm.scope.signature, group]);
+  }, [semantic, cm.scope.signature, group]);
   const connection = useRef<{ content: HTMLElement; group: typeof group; release(): void } | null>(null);
   committed(() => {
     const host = node.current;
@@ -180,7 +180,6 @@ function Empty({ className, children, ref: external, ...props }: EmptyProps) {
       if (!host?.isConnected || parentGeometry || parameters.kind !== "geometry") return;
       const target = JSON.stringify([host.textContent, className, props.style, content?.childElementCount]);
       group.controller.commit(group.transaction.revision("content", target, node), {
-        reduced: cm.reduced,
         transition: parameters.transition,
         available: present && scope.available(),
       });
@@ -207,7 +206,6 @@ function Empty({ className, children, ref: external, ...props }: EmptyProps) {
           {...props}
           {...EmptyPaint}
           role={present ? props.role : undefined}
-          data-motion={cm.mode}
           data-ending-style={present ? undefined : ""}
           inert={!present || props.inert || undefined}
           aria-hidden={present ? props["aria-hidden"] : true}
@@ -370,11 +368,11 @@ function EmptyDisplay({ value, entity }: { value: string | number; entity: objec
     previous.current = String(value);
   });
   return textMode ? (
-    <span ref={ref} data-slot="empty-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="empty-text">
       {text}
     </span>
   ) : (
-    <span ref={ref} data-slot="empty-number" data-motion={cm.mode}>
+    <span ref={ref} data-slot="empty-number">
       {number}
     </span>
   );
@@ -457,7 +455,6 @@ function EmptyMedia({ className, variant = "default", children, ref, ...props }:
       key: previous.current.revision,
       cm,
       present: scope?.available() !== false,
-      reduced: cm.reduced,
     });
   });
   committed(
@@ -473,7 +470,6 @@ function EmptyMedia({ className, variant = "default", children, ref, ...props }:
       data-variant={variant}
       {...props}
       {...EmptyMediaPaint}
-      data-motion={cm.mode}
       className={cn(emptyMediaVariants({ variant }), className)}
       style={{ ...EmptyMediaPaint.style, ...props.style }}
     >
@@ -506,7 +502,6 @@ function EmptyTitle({ className, children, ref, ...props }: EmptyTitleProps) {
       data-slot="empty-title"
       {...props}
       {...EmptyTitlePaint}
-      data-motion={cm.mode}
       className={cn("text-lg font-medium tracking-tight", className)}
       style={{ ...EmptyTitlePaint.style, ...props.style }}
     >
@@ -540,7 +535,6 @@ function EmptyDescription({ className, children, ref, ...props }: EmptyDescripti
       data-slot="empty-description"
       {...props}
       {...EmptyDescriptionPaint}
-      data-motion={cm.mode}
       className={cn(
         "text-sm/relaxed text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
         className,
@@ -576,7 +570,6 @@ function EmptyContent({ className, children, ref, ...props }: EmptyContentProps)
       data-slot="empty-content"
       {...props}
       {...EmptyContentPaint}
-      data-motion={cm.mode}
       className={cn("flex w-full max-w-sm min-w-0 flex-col items-center gap-4 text-sm text-balance", className)}
       style={{ ...EmptyContentPaint.style, ...props.style }}
     >

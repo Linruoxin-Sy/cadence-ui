@@ -209,21 +209,10 @@ export function ToggleGroupSurface({
             .sort((a, b) => (a.host.compareDocumentPosition(b.host) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
             .map((record) => [identity(record.value), record.content]),
         ]);
-        const clock = JSON.stringify([
-          policy.mode,
-          selectionPolicy.mode,
-          selectionPolicy.timeScale,
-          sizeClock,
-          positionClock,
-        ]);
+        const clock = JSON.stringify([sizeClock, positionClock]);
         const policyChanged = clock !== lastPolicy;
         if (lastRevision === revision && content === nextContent && !force && clock === lastPolicy) {
-          projection.commit(
-            revision,
-            cachedBox,
-            transition,
-            selectionPolicy.reduced || !toggleGroupColourReadable(markerNode),
-          );
+          projection.commit(revision, cachedBox, transition, !toggleGroupColourReadable(markerNode));
           return;
         }
         const selectionChanged = lastRevision !== revision;
@@ -241,8 +230,6 @@ export function ToggleGroupSurface({
         lastRevision = revision;
         if (
           !force &&
-          !policy.reduced &&
-          !selectionPolicy.reduced &&
           toggleGroupColourReadable(markerNode) &&
           transition.duration !== 0 &&
           !scope.transaction.preflightVisuals(new Set([markerNode]))
@@ -340,8 +327,6 @@ export function ToggleGroupSurface({
           !list.contains(list.ownerDocument.activeElement) &&
           !captured.current &&
           !force &&
-          !policy.reduced &&
-          !selectionPolicy.reduced &&
           sizeClock.duration !== 0 &&
           positionClock.duration !== 0;
         // Safe simultaneous changes keep both clocks, composed in one marker
@@ -370,24 +355,14 @@ export function ToggleGroupSurface({
           revision,
           box,
           transition,
-          selectionPolicy.reduced ||
-            force ||
+          force ||
             !toggleGroupColourReadable(markerNode) ||
             !safe ||
             (selectionChanged && knownContent) ||
             coordinated ||
             wasReflowing,
         );
-        layout.commit(
-          sizeRevision,
-          snapshot,
-          sizeClock,
-          positionClock,
-          !coordinated,
-          origin,
-          selectionPath,
-          policy.mode,
-        );
+        layout.commit(sizeRevision, snapshot, sizeClock, positionClock, !coordinated, origin, selectionPath);
         mutations.takeRecords();
         if (alive && node.current === list) list.toggleAttribute("data-marker-ready", Boolean(box));
       };
@@ -595,7 +570,6 @@ export function ToggleGroupSurface({
               inert: !present || elementProps.inert || undefined,
               "aria-hidden": present ? elementProps["aria-hidden"] : true,
               "data-ending-style": present ? undefined : "",
-              "data-motion": cm.mode,
               children: (
                 <>
                   {!separated ? (
@@ -617,7 +591,6 @@ export function ToggleGroupSurface({
                     aria-hidden="true"
                     hidden
                     data-slot="toggle-group-indicator"
-                    data-motion={markerCm.mode}
                     className={cn(
                       "pointer-events-none absolute top-0 left-0 -z-10 origin-top-left rounded-md bg-accent",
                       variant === "segmented" && "rounded-full bg-background shadow-sm dark:bg-input",
@@ -659,8 +632,7 @@ export function useToggleGroupItem(
         connected.current.item.commit(
           scope.transaction.revision("content", JSON.stringify(content), node),
           parameters.transition,
-          cm.reduced,
-          cm.mode,
+          false,
         );
       list?.set(identity, { host, value, active, content, item: connected.current.item });
     }
