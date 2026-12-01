@@ -56,8 +56,8 @@ const subscribe = () => () => {};
  * label display.
  *
  * The bar strip itself keeps native flex layout: its height is fixed and its width is
- * caller-owned, so a label revision reflows the triggers immediately in every mode
- * instead of tweening a measured strip that could crop a required label.
+ * caller-owned, so a label revision reflows the triggers immediately instead of tweening
+ * a measured strip that could crop a required label.
  */
 function Menubar({ className, style, children, ...props }: React.ComponentProps<typeof MenubarPrimitive>) {
   const host = useMotionHostRef<HTMLDivElement>(props.ref);

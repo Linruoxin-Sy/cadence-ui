@@ -136,8 +136,8 @@ function LongContentDialog() {
         <div className="grid gap-4 text-sm text-muted-foreground">
           {Array.from({ length: 16 }, (_, index) => index + 1).map((change) => (
             <p key={change}>
-              Change {change}: Components keep their native semantics, caller-owned data, and documented full, reduced,
-              and none motion behavior.
+              Change {change}: Components keep their native semantics, caller-owned data, and documented motion
+              behavior.
             </p>
           ))}
         </div>

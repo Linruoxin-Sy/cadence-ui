@@ -117,8 +117,8 @@ function resolveReadout(
  *   numeric label is its own compact quantity, unrelated to the fill.
  * - Surface/text colour: track, label and value each own one scoped paint set.
  *   The indicator hosts the status loop instead, so its own paint stays static.
- * - Status: one theme-clock opacity pulse while indeterminate and visible. It
- *   stops under reduced and none; nothing is invented when determinate.
+ * - Status: one theme-clock opacity pulse while indeterminate and visible;
+ *   nothing is invented when determinate.
  * - Size: the root shell measures its final label/value flow before sizing
  *   itself; passive wrapping stays immediate and the track keeps its caller width.
  *

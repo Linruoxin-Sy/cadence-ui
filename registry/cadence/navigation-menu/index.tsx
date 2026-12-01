@@ -177,9 +177,9 @@ function NavigationMenuItem({ className, ...props }: ComponentPropsWithRef<typeo
 
 /**
  * The chevron is the trigger's own paint region: one `state.morph` owner turns it by
- * `rotation.halfTurn` while the menu is open. Reduced and none reach the final
- * orientation through the immediate rotate class instead of a zero-length turn, so the
- * signal survives without decorative motion.
+ * `rotation.halfTurn` while the menu is open; a zero clock commits the final
+ * orientation instead of a zero-length turn, so the signal survives without decorative
+ * motion.
  */
 function NavigationMenuTriggerChevron({ open, cm }: { open: boolean; cm: CadenceMotion }) {
   const parameters = cm.parameters(bindMotionParameters(stateIndicator, "state.morph/indicator"));

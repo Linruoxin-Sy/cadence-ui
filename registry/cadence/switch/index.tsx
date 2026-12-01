@@ -50,7 +50,7 @@ type Interval = { inner: number; exact: number; safe: number };
  * - Surface colour: the track owns its background, border and focus-ring paint
  *   and the thumb owns its own fill, each through one scoped `state.color`
  *   transaction. Real DOM focus and an unverified caller palette settle that
- *   paint immediately in every mode.
+ *   paint immediately.
  * - Size: the root shell owns the bounded track box for an explicit `size`
  *   change. It commits its measured destination and remeasures the thumb
  *   endpoint from the same change; passive layout stays native.

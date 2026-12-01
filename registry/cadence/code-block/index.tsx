@@ -488,9 +488,8 @@ export interface CodeBlockTabsProps extends React.ComponentProps<"div"> {
  *
  * Motion contract:
  * - indicator: one `bg-muted` pill shared between tabs, `layout.shared`; it travels
- *   to the selected tab and is retargeted mid-flight if another is pressed
- * - reduced: the pill is per tab instead of shared, so it appears in place with no
- *   travel; `none` resolves the shared transition to zero duration
+ *   to the selected tab and is retargeted mid-flight if another is pressed, and a zero
+ *   clock commits the pill on the new tab without travelling
  *
  * a11y: a real `tablist` of `role="tab"` buttons with a roving `tabindex` — only the
  * selected tab is a tab stop, and Arrow keys / Home / End move between them, which
@@ -1227,9 +1226,8 @@ export interface CodeBlockExpandButtonProps extends React.ComponentProps<typeof 
  * Unfolds a block that `CodeBlock` capped with `maxLines`. Renders nothing when the
  * content fits — a "Show all" that shows nothing new is worse than no control.
  *
- * The label swaps and the chevron turns once, on `state.morph`; under reduced
- * motion the chevron flips without travelling, because which way it points is the
- * state, not the decoration.
+ * The label swaps and the chevron turns once, on `state.morph`; which way it points is
+ * the state, not the decoration.
  */
 function CodeBlockExpandButton({ className, children, onClick, ...props }: CodeBlockExpandButtonProps) {
   const cm = useCadenceMotion();

@@ -243,7 +243,7 @@ export function Level({ level }: { level: number }) {
 ```
 
 Trend follows the whole original value, including negative values. Up/down choose the visual travel;
-shortest chooses each digit's shorter decimal-cycle direction with an up tie-break. All modes show
+shortest chooses each digit's shorter decimal-cycle direction with an up tie-break. The reel shows
 only departing and target cells, with at most one cell of travel and no extra turns.
 
 ## When to use

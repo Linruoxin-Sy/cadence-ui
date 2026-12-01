@@ -38,7 +38,7 @@ export function CollapsedTrail({ label = "Collapsed guide trail" }: { label?: st
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
-          <BreadcrumbPage>Motion modes</BreadcrumbPage>
+          <BreadcrumbPage>Motion contract</BreadcrumbPage>
         </BreadcrumbItem>
       </BreadcrumbList>
     </Breadcrumb>
