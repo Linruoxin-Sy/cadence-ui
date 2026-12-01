@@ -8,7 +8,7 @@ API stabilises.
 
 
 Thanks for helping. Cadence mirrors shadcn's component API and adds a motion contract. Motion has to
-explain cause and effect, every animation needs a reduced-motion branch, and the library never owns
+explain cause and effect, every action needs an interruption path, and the library never owns
 validation.
 
 ## Before you start
@@ -27,7 +27,8 @@ validation.
 
 Every component is assessed for applicable capabilities and assigns one owner to each animated property;
 no catalogue category grants or prohibits animation. Shared executor support does not adopt a component:
-each one must use the real owner, declare its implemented forms and behave correctly in all three modes.
+each one must use the real owner, declare its implemented forms and behave correctly under interruption
+and a zero clock.
 A recipe in the design is not an installable API merely because it appears there: keep source,
 declarations and user-facing documentation in sync for the component you touch, and leave outstanding
 implementation work explicit on its issue.
@@ -155,12 +156,12 @@ node scripts/new-item.mjs --name tooltip --batch B4 --title "Tooltip" \
   --description "A short label shown on hover or focus." --motion popup.anchored
 ```
 
-The script writes the source, docs, preview, and test, registers the preview, and appends the registry
+The script writes the source, docs and preview, registers the preview, and appends the registry
 item. Use `--input` for new input/data-owning APIs to include Validation and data ownership.
 Then replace the stub body and TODO prose with the upstream API and source-backed documentation.
 
 Also author `docs/motion/components/<id>.md` and its catalogue index entry before implementing motion;
-the scaffold does not generate them. Assess six capability owners, each action's three modes, rapid
+the scaffold does not generate them. Assess six capability owners, each action's interruption path, rapid
 update/reversal/close behavior, preset bindings and geometry/performance constraints. Keep design detail
 in that file and delivered claims in public MDX; parameter values belong in the shared catalogue and
 source, not component-local constants.
@@ -187,10 +188,9 @@ A pull request is ready when the component has:
    comes from `aria-invalid` / `data-invalid`. See [API and data ownership](docs/overall-design.md#8-component-api-and-ownership).
 5. **Motion conformance**: the recipes declared in `meta.motion`, the MDX frontmatter and the Motion
    contract table match what the source runs. Capability applicability and property ownership hold, with
-   explicit branches driven by `useCadenceMotion().reduced` and `data-motion`. `reduced` keeps applicable
-   short opacity/colour feedback, removes travel, layout, rolling and stagger, and stops continuous loops;
-   `none` cancels every animation, transition and delay, including colour. Run the
-   [motion review](AGENTS.md#motion-review) before the PR.
+   one authored timing driven by `useCadenceMotion()`. An action that cannot prove its target commits its
+   semantic result immediately; nothing adds a mode, a playback speed or a `data-motion` attribute. Run
+   the [motion review](AGENTS.md#motion-review) before the PR.
 6. **Accessibility**: roles, keyboard, focus, and a screen-reader story.
 7. **A smoke line, if the component is a new primitive.** One case in `tests/smoke/interactions.test.tsx`
    that renders it and performs its primary action in Chromium. There is no per-component test file and no
@@ -209,7 +209,7 @@ pnpm check
 which typechecks the shipped source, runs Biome (lint, formatting, import order) over it, and runs one
 Chromium smoke pass over `tests/smoke/**` (~17 s). It does **not** run `registry:check`, the install
 matrix, the motion contract or the budgets; run `pnpm check:static` before a release. Neither replaces
-looking at the three modes when the change is animated.
+looking at the rendered action when the change is animated.
 
 Commit the payload files the build changed — normally just your component's — and never edit them by
 hand. `public/llms.txt` and `public/llms-full.txt` are not in Git: `registry:build` writes them for the
@@ -253,7 +253,7 @@ A new component needs no test file. If it is a primitive others build on, add on
 - Tailwind v4 utilities and shadcn semantic tokens only. No raw colors, no `transition-all`.
 - Motion presets from `registry/cadence/lib/motion.ts`. No ad-hoc durations.
 - Animate transform, opacity, or bounded filter; use measured, clamped `geometry.resize` for applicable
-  content-driven width/height, instant under reduced/none. Scope colour feedback to explicit properties.
+  content-driven width/height, immediate when the target is unprovable. Scope colour feedback to explicit properties.
   Assign one writer per property and preserve native editing, direct manipulation and finite-work protections.
 - Use Base UI `render`, `data-slot` on each part, and `cn()` with user classes last.
 - Sentence case in UI copy.

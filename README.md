@@ -1,6 +1,6 @@
 # Cadence UI
 
-Animation-first React components for [shadcn](https://ui.shadcn.com): Base UI for behaviour, Tailwind CSS v4 for styling, Motion for animation. Every component mirrors shadcn's API, ships its source, and documents a motion contract with a reduced-motion branch.
+Animation-first React components for [shadcn](https://ui.shadcn.com): Base UI for behaviour, Tailwind CSS v4 for styling, Motion for animation. Every component mirrors shadcn's API, ships its source, and documents a motion contract.
 
 ```bash
 npx shadcn@latest add @cadence/button
@@ -11,11 +11,11 @@ npx shadcn@latest add @cadence/button
 
 The [motion design](docs/animation-system.md) gives every component the appearance, size, colour, text,
 number and interaction motion its content actually has. Ownership is explicit: one writer per property,
-shared recipes and tokens, and a full/reduced/none contract that is part of the component rather than an
+shared recipes and tokens, and a single-clock motion contract that is part of the component rather than an
 opt-in switch.
 
 The [individual motion catalogue](docs/motion/README.md) gives every component its own choreography.
-Global style guides it; semantics, modes, ownership and accessibility remain mandatory.
+Global style guides it; semantics, ownership and accessibility remain mandatory.
 [Preset assignments](docs/motion/presets.md) centralise parameters so components share a rhythm without
 sharing one effect.
 
@@ -38,12 +38,12 @@ npx shadcn@latest add @cadence/cadence-theme
 npx shadcn@latest add @cadence/button
 ```
 
-Files land in `components/cadence/` (`src/components/cadence/` in a `src/` project) and use relative imports, so no `tsconfig` change is needed. Wrapping the app in `CadenceProvider` is optional and gives one place to switch motion mode:
+Files land in `components/cadence/` (`src/components/cadence/` in a `src/` project) and use relative imports, so no `tsconfig` change is needed. Wrapping the app in `CadenceProvider` is optional and scopes the motion tokens for a subtree:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
-<CadenceProvider mode="full">{children}</CadenceProvider>;
+<CadenceProvider>{children}</CadenceProvider>;
 ```
 
 ## Components
@@ -115,8 +115,9 @@ Component scope, batches and catalogue conventions are listed in
 - **UI only.** Components render invalid state from `aria-invalid`; they never validate a value, own a schema, or hold form state. See [Field](content/components/field.mdx).
 - **Motion has a contract.** Assess each component's applicable capabilities, preserve semantic behaviour,
   and give every animated property one owner. Shipped recipes must match their implementation and user docs.
-- **Reduced motion is a branch, not a patch.** Preserve full/reduced/none behaviour and test live mode
-  changes; [the motion design](docs/animation-system.md#6-modes) defines what each mode keeps.
+- **One clock, no mode.** Every action performs its authored recipe; an unprovable target commits its
+  semantic result immediately. [The motion design](docs/animation-system.md#6-one-clock) defines the
+  environment fallbacks.
 
 ## Development
 
@@ -138,7 +139,7 @@ Upstream source is fetched into `.cache/shadcn/` (gitignored) and summarised in 
 
 ## Documentation
 
-- Site: `/docs/installation`, `/docs/theming`, `/docs/motion`, `/docs/motion-modes`, plus a page per component.
+- Site: `/docs/installation`, `/docs/theming`, `/docs/motion`, plus a page per component.
 - Machine-readable: `/llms.txt`, `/llms-full.txt`, `/r/registry.json`, `/r/catalog.json`, `/r/<id>.md`.
 - Design record: [overall design](docs/overall-design.md), [motion design](docs/animation-system.md), [individual motion contracts](docs/motion/README.md), [presets](docs/motion/presets.md), [documentation site and distribution](docs/documentation-site-and-distribution.md), [scope](docs/parity-plan.md), [ADRs](docs/adr.md).
 - Contributing: [CONTRIBUTING.md](CONTRIBUTING.md), first-change walkthrough in [docs/onboarding.md](docs/onboarding.md); agent notes: [AGENTS.md](AGENTS.md).

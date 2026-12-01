@@ -17,7 +17,6 @@ or API as if it were already installed.
   /docs/installation           Installation (Next / Vite / manual)
   /docs/theming                Theming and tokens
   /docs/motion                 Delivered motion system, recipes and APIs
-  /docs/motion-modes           Full / reduced / none: resolution, usage, test matrix
   /docs/accessibility          Accessibility commitments and checklist
   /docs/registry               Self-hosted registry / private distribution
   /docs/ai                     llms.txt / MCP / Skill
@@ -65,7 +64,7 @@ Every component page renders from MDX. The table describes content areas, not a 
 | 6   | When to use                         | 3–5 concrete scenarios                                                                                                |
 | 7   | When not to use                     | Point to the alternative component (prevents misuse)                                                                  |
 | 8   | API                                 | Props table: type, default, description                                                                               |
-| 9   | **Motion contract**                 | Enter/exit/interaction/reduced, itemised (see below)                                                                  |
+| 9   | **Motion contract**                 | Enter/exit/interaction and its immediate fallback, itemised (see below)                                               |
 | 10  | Keyboard and accessibility          | Key table + screen-reader behaviour + focus strategy                                                                  |
 | 11  | Responsiveness and performance      | Breakpoint behaviour, size, SSR caveats                                                                               |
 | 12  | AI usage notes + related components | Trade-off advice for agents + cross-links                                                                             |
@@ -159,23 +158,22 @@ are inline code in the table's `Token`, `Recipe`, or `Recipe / cause`, or `Recip
 also explain timing with `duration.*`, `ease.*`, `spring.*`, and `distance.*`; these are tokens,
 not recipes. Multiple phases may repeat a recipe, but a cell must not repeat it. Prose, examples,
 and API tables are not declarations. A static component may use an empty Token column or a
-`Mode | Authored motion` (or `Mode | Animated properties`) table with no recipes. Composition tables name the recipes explicitly
+plain `Phase | Properties` table with no recipes. Composition tables name the recipes explicitly
 reused from installed dependencies; they do not invent transition calls in the wrapper.
 
 ```md
 ## Motion contract
 
-| Phase          | Properties               | Token                                      | Interruptible |
-| -------------- | ------------------------ | ------------------------------------------ | ------------- |
-| press          | scale while pressed      | `feedback.press/one-shot` / `spring.press` | yes           |
-| reduced / none | immediate state feedback | —                                          | —             |
+| Phase | Properties          | Token                                      | Interruptible |
+| ----- | ------------------- | ------------------------------------------ | ------------- |
+| press | scale while pressed | `feedback.press/one-shot` / `spring.press` | yes           |
 ```
 
 `registry:check` compares the table's exact recipe/form set with `meta.motion` and frontmatter `motion`,
 and checks the `## Recipes` table in `content/docs/motion.mdx` against the runtime catalogue.
 Missing sections/tables, unknown or extra recipes, missing recipes and duplicate declarations
 fail the check. Free prose and phase descriptions remain editorial content. This static gate
-complements the implementation checks and three-mode tests; it does not prove live animation.
+complements the implementation checks; it does not prove live animation.
 
 Frontmatter uses the same declarations as the registry: a string means `one-shot`; another form
 requires `{ recipe: "geometry.resize", form: "css-transition" }`. The table always spells out the
@@ -196,10 +194,10 @@ relationship:
 | Not applicable | Explain why this part has no such semantic event or why animation would violate its native semantics. |
 
 The design detail lives in `docs/motion/components/<id>.md`, reached through the
-[individual motion catalogue](motion/README.md). Its six-capability ownership table, action/mode table,
+[individual motion catalogue](motion/README.md). Its six-capability ownership table, action table,
 interruption rules, bindings and geometry boundaries are the design input; the public MDX table must
-stay truthful to what actually ships. Mode rows describe real full, reduced and none behaviour,
-including live cancellation. Do not embed internal design files in registry payloads or treat their
+stay truthful to what actually ships. Action rows describe the authored behaviour and its live
+cancellation. Do not embed internal design files in registry payloads or treat their
 preset and binding names as recipe declarations.
 
 Standalone `AnimatedText`, `AnimatedNumber`, `Reveal` and `RevealGroup` are installable with their
@@ -216,7 +214,7 @@ The first preview card is a concise specimen, not a configuration playground. It
 the documented component, its meaningful content, and the minimum composition needed to use it
 (such as an input label, an overlay trigger, or content separated by a Separator). Do not place demo
 configuration buttons, selects, switches, sliders or toolbars in this card, including controls for
-variant, size, orientation, placement, invalid/disabled state, sample data, locale, or motion mode.
+variant, size, orientation, placement, invalid/disabled state, sample data or locale.
 Do not move the same playground toolbar immediately outside the card to preserve the old structure.
 Explanations and example headings belong in the MDX body, not inside the top specimen.
 
@@ -233,9 +231,9 @@ the remaining range after Usage. Do not render a Cartesian product of every prop
 exhaustive matrix into a tall, crowded card. Review both desktop and narrow screens when making
 this editorial choice; a finite set of representative shapes is not every possible content value.
 
-Global motion mode, playback speed and theme stay in the site header. Top specimens and ordinary
-body examples inherit those settings; they do not silently force a local mode. A specifically named
-motion-mode example may use an explicit provider and must describe that override outside its card.
+The theme stays in the site header. Top specimens and ordinary body examples use the document clock;
+they do not force a local token scope. A specifically named token-scope example may use an explicit
+`CadenceProvider` and must describe that override outside its card.
 
 #### After Usage: explain each difference with its own specimen
 
@@ -261,8 +259,8 @@ actions in the section; do not recreate an all-purpose playground in every examp
 examples independent state and unique IDs so labels, focus, portals and ARIA references stay correct.
 
 Preview cards use the shared site frame and the actual registry components. Keep per-component
-loading boundaries, server-rendered specimens, keyboard access, responsive containment and
-full/reduced/none behavior. No-JS must retain readable specimens, explanations and code; hydrated
+loading boundaries, server-rendered specimens, keyboard access, responsive containment and the
+authored motion. No-JS must retain readable specimens, explanations and code; hydrated
 component interactions still require JavaScript. Custom MDX preview references must not make
 registry `docs`, `/r/<id>.md` or llms output depend on a site runtime to understand an example:
 keep the explanation and runnable code in the distributed body.
@@ -280,7 +278,7 @@ The explanation and runnable code stay beside the reference in MDX, including in
 Each component route entry imports its own preview module. The shared server page template passes
 that same component to the top card and MDX renderer, and validates named examples before rendering either
 the top card or an MDX specimen. The client frame receives the selected specimen as `children`;
-it owns only the resolved mode marker and instant measured height. The preview catalogue and
+it owns only the instant measured height. The preview catalogue and
 example-name catalogue stay outside that client boundary. Selection does not change the specimen's
 client ownership, state, IDs, portals or inherited provider. Await selection before returning the
 frame, with no local loading fallback, so the real specimen remains in SSR and no-JS HTML.
@@ -300,8 +298,6 @@ real interactions and configuration controls still need source and browser revie
 | Capability             | Implementation                                                                                                                                                                             | Value                                                                                     |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
 | Named example previews | Fixed specimens in the top card and flat example sections after Usage; section anchors identify examples                                                                                   | Differences are visible and explained without configuring a playground                    |
-| Playback speed gear    | One `Select` in the site header (`2×` / `1×` / `0.5×` / `0.25×`); `CadenceProvider timeScale={1 / speed}`, never a token edit                                                              | Lets people see the details                                                               |
-| Reduced-motion preview | One switch in the site header (`full` / `reduced` / `none`), mirrored in `?motion=`; the provider resolves it once for the whole site                                                      | A mode is a setting; 29 copies of the switch would be 29 chances to disagree              |
 | Theme switching        | `data-theme` / `class="dark"`                                                                                                                                                              | Both themes                                                                               |
 | Component source copy  | Reads the registry `content`; separate from the runnable code accompanying each example                                                                                                    | Installable source stays current; example code explains usage                             |
 | Install copy           | `npx shadcn add @cadence/<id>`                                                                                                                                                             | Lowers the conversion barrier                                                             |
@@ -341,8 +337,7 @@ a second — and each delivery started a new spring. A restart discards the prog
 spring never accelerated: it crept at a near-constant rate until the content stopped, then ran one real spring
 for the remaining three quarters of the distance. The reader sees an easing curve, not their example growing.
 Applying the measurement at once is the distinction in [ADR-015](adr.md): measured geometry is layout, not
-motion, so there is no recipe here, no token, and nothing for `reduced` / `none` to disable — all three modes
-render the same box.
+motion, so there is no recipe here and no token; every viewer renders the same box.
 
 What the old version could not smooth is unchanged: a `Suspense` boundary whose fallback is in the HTML and
 whose content arrives in a later chunk is patched before hydration, with no JavaScript running to measure it —
@@ -357,12 +352,10 @@ The one thing the frame does animate is not geometry. `previews/shell.tsx` gives
 still the measured one, applied at once. `@starting-style` rather than Motion is the whole point: the preview
 usually arrives either as a node inserted during parse or as a route change, and by the time JavaScript could
 run the element is already painted at its final state, so a JS entrance would first have to snap it back to
-`opacity: 0` — the flash it exists to prevent. The duration is a custom property, so `data-motion="none"`
-collapses the landing to zero. PreviewStack resolves its local mode/timeScale clock; reduced keeps only
-opacity, and none removes the starting state and transition. A complementary system media rule
-removes travel before hydration can resolve the effective React mode. One limit is
-worth knowing: on a cold load with `?motion=none` in the URL, the mode is only resolved after hydration, so
-that first landing still plays once — the frame cannot know a client preference before the client runs.
+`opacity: 0` — the flash it exists to prevent. The duration is a custom property, so a scoped override of
+`--motion-duration-base` shortens the landing together with every other action in that scope; the stack has
+no mode or speed of its own. One limit is worth knowing: `@starting-style` runs before hydration, so a token
+override applied only after hydration cannot cancel a landing that has already played.
 
 This section defines the authoring target. Migrating the existing component pages, shared preview
 infrastructure and regression coverage is separate implementation work; changing this definition
@@ -426,12 +419,12 @@ breadcrumb, header, preview, and body.
 The entrance follows the shared **visible-first** reveal policy of
 [animation system §3.3](animation-system.md#4-ownership-and-lifecycle), not a hidden-SSR strategy:
 
-| State                                             | What the reader sees                                                      |
-| ------------------------------------------------- | ------------------------------------------------------------------------- |
-| SSR HTML, no JS, print, hydration, first commit   | final content; no inline `opacity` / `clip-path` / `filter` / `transform` |
-| A later eligible client insertion (route change)  | one entrance: fade from 0 with `distance.lg` travel on the `reveal` clock |
-| Focus, text selection or a competing mutation     | settled immediately — the entrance never conceals the interaction         |
-| `reduced` / `none` / zero clock / hidden document | `reduced` keeps opacity only; the others render the resting state at once |
+| State                                                 | What the reader sees                                                      |
+| ----------------------------------------------------- | ------------------------------------------------------------------------- |
+| SSR HTML, no JS, print, hydration, first commit       | final content; no inline `opacity` / `clip-path` / `filter` / `transform` |
+| A later eligible client insertion (route change)      | one entrance: fade from 0 with `distance.lg` travel on the `reveal` clock |
+| Focus, text selection or a competing mutation         | settled immediately — the entrance never conceals the interaction         |
+| Zero clock / hidden document / print / forced colours | the resting state at once                                                 |
 
 **The server paints final content.** Nothing outside the component hides the body, so there is no
 `<noscript>` repair rule and no `@media print` override — both were removed with the hidden state they
@@ -441,10 +434,9 @@ runs, which is also why a fragment scroll needs no entrance trigger (§2.2).
 Only a _later_ insertion may enter: the component plays once, on the committed frame that follows a client
 insertion, and never on hydration or the first client commit. The entrance is one opacity channel plus
 `distance.lg` travel on the `reveal` recipe (`duration.base`, `ease.out`); there is no clip wipe and no blur.
-A host that contains focus or a text selection, an effective `reduced` mode (opacity only), `none` or a zero
-clock, a hidden document, or a class/style/attribute mutation all settle it before or instead of painting it.
-An entrance is consumed once: returning to `full` after an initial `none`, or restoring an already-presented
-document, must not re-hide or replay it.
+A host that contains focus or a text selection, a zero clock, a hidden document, or a
+class/style/attribute mutation all settle it before or instead of painting it.
+An entrance is consumed once: restoring an already-presented document must not re-hide or replay it.
 
 The unanimated outer `div` is the article's layout slot — the grid item of a component page's `xl` layout —
 not an observer box. There is no intersection observer and no viewport cause: the document is already
@@ -454,8 +446,8 @@ Toc stays outside it (§2.5) so the entrance transform cannot affect its sticky 
 The component stays outside `registry/cadence/**`: the site owns the readable-first document policy, the
 entrance is not a shipped recipe surface, and a page-wide entrance is not part of any component's motion
 contract. Its timings still come from `lib/motion.ts`, and the committed control adapter stops an existing
-writer before paint when the mode or clock changes even if the target is unchanged. Every mode renders
-resting content in server HTML.
+writer before paint when the clock changes even if the target is unchanged. Server HTML always contains
+resting content.
 
 ### 2.5 Site width and alignment
 
@@ -484,8 +476,8 @@ affect its sticky position. Heading text, nesting depth and collision-safe ids c
 same MDX compilation that renders the body; there is no second Markdown heading parser.
 The site imports the registry's `toc` directly. Scroll tracking enhances native anchors and
 marks the current section with `aria-current="location"`. One persistent `layout.shared` indicator
-slides and scales along the rail in full; reduced/none place it immediately. Section link activation
-uses the token-backed `scroll.navigate` recipe in full; reduced/none navigate immediately.
+slides and scales along the rail. Section link activation
+uses the token-backed `scroll.navigate` recipe; a destination the component cannot prove navigates immediately.
 Fragment history, focus and no-JS navigation remain available.
 
 ---
@@ -652,7 +644,7 @@ See the registry guide for namespace pinning and self-hosting; a frozen index al
 
 - Prefer an existing Cadence component; do not re-implement motion by hand.
 - Read the component's Motion contract before changing animation code.
-- Keep the reduced-motion branch; never remove `data-motion`.
+- Keep the component's declared motion; do not add a mode, a playback speed or a `data-motion` attribute.
 - Motion presets live in `components/cadence/lib/motion.ts`.
 
 ## Components
@@ -691,7 +683,7 @@ MCP, additional llms endpoints and a distributed skill are unscheduled extension
 ## 7. Contribution flow
 
 CONTRIBUTING.md owns the scaffold and PR checklist. A proposal names its user task, upstream surface,
-motion cause, reduced/none behaviour and data ownership before implementation. Required checks,
+motion cause, interruption behaviour and data ownership before implementation. Required checks,
 appropriate production interaction/keyboard/focus/axe tests, payload freshness and dual-theme visual
 review support approval. Rendering alone is insufficient. Follow the motion review checklist and
 retain caller API/event/ref semantics. Hosting, publication, release automation and release tags
@@ -708,7 +700,7 @@ npx shadcn@latest init            # choose Base UI
 # add the @cadence registry to components.json
 npx shadcn@latest add @cadence/button
 # import and use it in page.tsx
-pnpm dev                          # see the motion; toggle system reduced motion to see the downgrade
+pnpm dev                          # see the motion
 ```
 
 Any step that requires "reading the source to figure it out" counts as a documentation defect.

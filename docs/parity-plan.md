@@ -7,7 +7,7 @@ by replacing resolved items — it is not a completion log. Concepts and contrac
 ## 1. Product objective
 
 Provide a source-distributed, API-compatible superset of shadcn with purposeful motion. A consumer can
-keep upstream JSX and gain the documented full/reduced/none contract without losing native semantics,
+keep upstream JSX and gain the documented motion contract without losing native semantics,
 accessibility, controlled state or source ownership.
 
 Every component also has an [individual motion contract](motion/README.md). Shared style is guidance;

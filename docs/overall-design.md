@@ -7,19 +7,19 @@ and [scope](parity-plan.md) define their respective contracts.
 
 ## 1. Design principles
 
-| Principle                 | Contract                                                                                           |
-| ------------------------- | -------------------------------------------------------------------------------------------------- |
-| P1 Source ownership       | Ordinary editable source files, no runtime UI package or injected licensing                        |
-| P2 No alias assumptions   | Relative imports and bare package names inside shipped source                                      |
-| P3 Motion contract        | Every component has an individual design; every action names cause, recipe, modes and cancellation |
-| P4 Accessibility parity   | Preserve native semantics, keyboard/focus, screen-reader state and reduced motion                  |
-| P5 Docs as data           | One component MDX body feeds the site, registry docs and generated AI text                         |
-| P6 Light by default       | Declare dependencies explicitly; heavy optional engines never load incidentally                    |
-| P7 Traceability           | Item metadata and sourceSha identify distributed source; snapshots identify exact bytes            |
-| P8 Superset               | Same upstream ids, exports, props/defaults and data-slot; additions are documented                 |
-| P9 Motion follows meaning | Cover applicable changes with coordinated motion; each property has one owner and cause            |
-| P10 Pinned upstream       | upstream/manifest.json is authoritative; parity is checked against its pin                         |
-| P11 UI only               | Consumers own data, form state and validation                                                      |
+| Principle                 | Contract                                                                                                            |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| P1 Source ownership       | Ordinary editable source files, no runtime UI package or injected licensing                                         |
+| P2 No alias assumptions   | Relative imports and bare package names inside shipped source                                                       |
+| P3 Motion contract        | Every component has an individual design; every action names cause, recipe, modes and cancellation                  |
+| P4 Accessibility parity   | Preserve native semantics, keyboard/focus, screen-reader state, and state that stays readable without its animation |
+| P5 Docs as data           | One component MDX body feeds the site, registry docs and generated AI text                                          |
+| P6 Light by default       | Declare dependencies explicitly; heavy optional engines never load incidentally                                     |
+| P7 Traceability           | Item metadata and sourceSha identify distributed source; snapshots identify exact bytes                             |
+| P8 Superset               | Same upstream ids, exports, props/defaults and data-slot; additions are documented                                  |
+| P9 Motion follows meaning | Cover applicable changes with coordinated motion; each property has one owner and cause                             |
+| P10 Pinned upstream       | upstream/manifest.json is authoritative; parity is checked against its pin                                          |
+| P11 UI only               | Consumers own data, form state and validation                                                                       |
 
 ## 2. Architecture
 
@@ -128,14 +128,14 @@ state.
 ## 9. Shared runtime
 
 All installable shared code lives in `registry/cadence/lib` and is referenced through registry items.
-`CadenceProvider` is optional: standalone components still follow system preference. A provider adds
-an inherited mode and clock; a local full override cannot bypass an OS reduced-motion preference.
-Every writer owns its recipe timing and observes the mode and clock changes its contract names.
+`CadenceProvider` is optional: standalone components still read the document clock. A provider scopes
+the motion tokens for its subtree. Every writer owns its recipe timing and observes the token changes
+its contract names.
 
 The design coordinates CSS state feedback, Motion geometry/content work and existing native or
 third-party engine adapters through one policy; it does not require a Motion wrapper on every DOM
-node. `none` stops all Cadence-authored transitions including colour feedback; `reduced` stops
-autonomous continuous motion while preserving a readable static state.
+node. A zero duration stops all Cadence-authored transitions including colour feedback, while the
+semantic state remains readable.
 
 ## 10. Build and validation
 
@@ -158,8 +158,8 @@ allowed. No `components.json` or second `components/ui` tree belongs here.
 ## 11. Definition of done
 
 A component requires source, matching metadata and MDX, a registered preview, a smoke interaction where
-it owns shared plumbing, and motion conformance where applicable. Verify actual full/reduced/none
-behaviour, same-node cancellation and relevant browser paths, not only helper imports or `data-motion`
+it owns shared plumbing, and motion conformance where applicable. Verify the actual action,
+same-node cancellation and relevant browser paths, not only helper imports or `data-motion`
 attributes. Required correctness checks, current payloads and dual-theme visual review must agree.
 Performance is assessed by the release sweep, not by `pnpm check`. CONTRIBUTING.md owns the pull
 request checklist; [scope](parity-plan.md) owns conventions and remaining work.

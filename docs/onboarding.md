@@ -83,7 +83,7 @@ note does not replace it.
   produced and never hand-edit them. `public/llms.txt` and `public/llms-full.txt` are written by the
   same command but are not tracked, so a fresh checkout has no copy until you build.
 - Never include a Next build tree in a commit.
-- Motion behaviour that a reviewer cannot see from the diff — full/reduced/none, interruption, scroll
+- Motion behaviour that a reviewer cannot see from the diff — interruption, scroll
   and focus paths — deserves a short reproduction description in the pull request, plus a screenshot or
   recording for visual changes. Local artifacts belong in ignored `.cache/` and are not evidence anyone
   else can see.
