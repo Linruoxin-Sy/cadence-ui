@@ -88,7 +88,6 @@ const pascal = id
 const sourcePath = path.join(root, "registry", "cadence", id, "index.tsx");
 const docPath = path.join(root, "content", "components", `${id}.mdx`);
 const previewPath = path.join(root, "components", "site", "previews", `${id}.tsx`);
-const testPath = path.join(root, "tests", "components", `${id}.test.tsx`);
 const routePath = path.join(root, "app", "(site)", "components", id, "page.tsx");
 const exampleCatalogPath = path.join(root, "components", "site", "previews", "examples.json");
 const exampleCatalog = JSON.parse(await readFile(exampleCatalogPath, "utf8"));
@@ -106,7 +105,7 @@ const exists = async (file) => {
   }
 };
 
-for (const file of [sourcePath, docPath, previewPath, testPath, routePath, targetPath]) {
+for (const file of [sourcePath, docPath, previewPath, routePath, targetPath]) {
   if (await exists(file)) fail(`${path.relative(root, file)} already exists`);
 }
 
@@ -134,13 +133,7 @@ const motionSection = motion.length
   ? `| Phase | Properties | Token | Interruptible |
 | --- | --- | --- | --- |
 ${motion.map((recipe) => `| TODO | TODO | \`${recipe}/one-shot\` | TODO |`).join("\n")}`
-  : `No motion. The component is structural: it keeps the focus ring and colour transitions only.
-
-| Mode | Authored motion |
-| --- | --- |
-| full | none |
-| reduced | none |
-| none | none |`;
+  : `No motion. The component is structural: it keeps the focus ring and colour transitions only.`;
 
 const docs = `---
 title: ${title}
@@ -264,43 +257,13 @@ export function ${pascal}Preview({ example }: { example?: string }) {
 }
 `;
 
-const test = `import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
-import { ${pascal} } from "@/registry/cadence/${id}";
-${
-  motion.length
-    ? `import { CadenceProvider } from "@/registry/cadence/lib/provider";
-import { expectMotionContract } from "../motion-contract";
-`
-    : ""
-}
-describe("${pascal}", () => {
-  it("renders with its data-slot", () => {
-    render(<${pascal}>Hello</${pascal}>);
-    expect(screen.getByText("Hello")).toHaveAttribute("data-slot", "${id}");
-  });
-${
-  motion.length
-    ? `  // TODO: mount and exercise the actual animated parts (including portals).
-  // This deliberately fails until the static source stub implements its motion contract.
-  it.each(["full", "reduced", "none"] as const)("honours %s motion", (mode) => {
-    render(<CadenceProvider mode={mode}><${pascal}>Hello</${pascal}></CadenceProvider>);
-    expectMotionContract(mode);
-  });
-`
-    : ""
-}});
-`;
-
 await mkdir(path.dirname(sourcePath), { recursive: true });
 await mkdir(path.dirname(targetPath), { recursive: true });
 await writeFile(targetPath, motionTargetTemplate(id, title, pascal));
 await writeFile(targetIndexPath, targetIndex);
-await mkdir(path.dirname(testPath), { recursive: true });
 await writeFile(sourcePath, source);
 await writeFile(docPath, docs);
 await writeFile(previewPath, preview);
-await writeFile(testPath, test);
 await mkdir(path.dirname(routePath), { recursive: true });
 await writeFile(routePath, componentRouteSource(id));
 await writeFile(exampleCatalogPath, `${JSON.stringify(exampleCatalog, null, 2)}\n`);

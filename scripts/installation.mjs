@@ -145,13 +145,13 @@ export function manualInstructions(plan) {
     lines.push("No additional item-specific CSS configuration is required beyond the base theme.", "");
   if (plan.provider)
     lines.push(
-      "The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:",
+      "The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:",
       "",
       "```tsx",
       'import { CadenceProvider } from "@/components/cadence/lib/provider";',
       "",
       "export function MotionRoot({ children }: { children: React.ReactNode }) {",
-      '  return <CadenceProvider mode="full">{children}</CadenceProvider>;',
+      "  return <CadenceProvider>{children}</CadenceProvider>;",
       "}",
       "```",
       "",

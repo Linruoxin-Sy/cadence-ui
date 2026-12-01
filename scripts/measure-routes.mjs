@@ -184,7 +184,6 @@ try {
     const context = await browser.newContext({
       viewport: { width, height },
       isMobile: width === 390,
-      reducedMotion: "no-preference",
       deviceScaleFactor: 1,
     });
     const rows = [];
@@ -298,7 +297,7 @@ try {
         {
           metric: "page",
           protocol:
-            "production next start; per route a fresh page in one context, cache disabled, load + networkidle + 10s + networkidle with no interaction; default motion mode (no query parameter); JS total = gzip6 of every JavaScript HTTP entity the page fetched (measureInitialScripts, prefetch and async included); declaredJs = the scripts the document declares with <script src>, fetchedJs = the remainder fetched afterwards; cold CLS = session-window CLS of layout-shift entries with no recent input, from navigation to the end of the observation window, with the raw shift entries kept per route; jsFiles = one entry per JavaScript entity with its body sha256, HTTP status and CDP initiator",
+            "production next start; per route a fresh page in one context, cache disabled, load + networkidle + 10s + networkidle with no interaction; the document motion clock; JS total = gzip6 of every JavaScript HTTP entity the page fetched (measureInitialScripts, prefetch and async included); declaredJs = the scripts the document declares with <script src>, fetchedJs = the remainder fetched afterwards; cold CLS = session-window CLS of layout-shift entries with no recent input, from navigation to the end of the observation window, with the raw shift entries kept per route; jsFiles = one entry per JavaScript entity with its body sha256, HTTP status and CDP initiator",
           environment,
           build: buildEvidence,
           browserVersion: browser.version(),
@@ -395,7 +394,6 @@ try {
     const context = await browser.newContext({
       viewport: { width, height },
       isMobile: width === 390,
-      reducedMotion: "no-preference",
       deviceScaleFactor: 1,
     });
     const rows = [];
@@ -404,7 +402,7 @@ try {
       const errors = [];
       page.on("pageerror", (error) => errors.push(error.message));
       await page.addInitScript(frameScript);
-      await page.goto(`${base}/components/${target.id}?motion=full`);
+      await page.goto(`${base}/components/${target.id}`);
       await page.waitForLoadState("networkidle");
       const preview = page.locator(`[data-preview="${target.id}"]`).first();
       await preview.scrollIntoViewIfNeeded();

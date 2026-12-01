@@ -13,7 +13,7 @@ export { valueExports } from "./motion-source.mjs";
 export const CAPABILITIES = ["Appearance", "Size", "Surface colour", "Text colour", "Changed text", "Changed numbers"];
 const SECTIONS = [
   "Capability ownership",
-  "Choreography and modes",
+  "Choreography",
   "Interruption and lifecycle",
   "Geometry and performance",
   "Acceptance scenarios",
@@ -165,22 +165,22 @@ export function parseMotionTarget(markdown, id, presets) {
   for (const heading of SECTIONS) {
     const body = blocks.get(heading);
     const prose = body?.map(narrative).join(" ") ?? "";
-    const needsProse = !["Capability ownership", "Choreography and modes"].includes(heading);
+    const needsProse = !["Capability ownership", "Choreography"].includes(heading);
     if (!body?.length || (needsProse && (!meaningful(prose) || prose.trim().length < 40)))
       problems.push(`${heading}: substantive content required (no scaffold placeholders)`);
   }
-  const actionRows = table(blocks.get("Choreography and modes"), 5, "actions", problems);
-  if (actionRows[0]?.slice(1, 4).map(plain).join("/").toLowerCase() !== "full/reduced/none")
-    problems.push("actions: full/reduced/none must be independent columns");
+  const actionRows = table(blocks.get("Choreography"), 3, "actions", problems);
+  if (actionRows[0]?.[1] && plain(actionRows[0][1]).toLowerCase() !== "action")
+    problems.push("actions: the middle column must be Action");
   const bindings = new Map();
   const actions = [];
   for (const [index, cells] of actionRows.slice(1).entries()) {
     const values = cells.map(plain);
-    if (values.some((value) => !meaningful(value)))
-      problems.push(`action ${index + 1}: trigger/owner and all mode outcomes required`);
+    if (values.slice(0, 2).some((value) => !meaningful(value)))
+      problems.push(`action ${index + 1}: trigger/owner and action required`);
     const references = [];
     // AST excludes comments/code fences; each semicolon-delimited chain must be complete.
-    for (const chain of (values[4] ?? "").split(";")) {
+    for (const chain of (values[2] ?? "").split(";")) {
       const match = chain
         .trim()
         .match(/^([\w-]+\.[\w-]+\.[\w.-]+) → ([\w.-]+) → ([a-z][\w.-]*\/[a-z][\w-]*)(?: \([^\n]+\))?$/);
@@ -200,7 +200,7 @@ export function parseMotionTarget(markdown, id, presets) {
       bindings.set(binding, { preset, form, part });
       references.push(binding);
     }
-    actions.push({ trigger: values[0], full: values[1], reduced: values[2], none: values[3], bindings: references });
+    actions.push({ trigger: values[0], action: values[1], bindings: references });
   }
   if (!actions.length) problems.push("at least one authored action required");
   const capabilityRows = table(blocks.get("Capability ownership"), 3, "capabilities", problems);
