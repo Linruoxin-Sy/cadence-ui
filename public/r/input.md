@@ -108,27 +108,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -214,13 +193,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -409,18 +388,18 @@ The native control stays the only editor node. Cadence never mirrors, copies or
 re-measures the value, so typing, selection, composition and autofill are always the
 browser's own.
 
-| Recipe | Owner and full behaviour | reduced | none |
-| ------ | ------------------------ | ------- | ---- |
-| `data.transition/one-shot` | Independent insertion of a later-mounted field fades the control's own opacity. A presenting Field or group owns the entrance instead, and focus, typing or a missing presenting parent keeps native paint. | Short opacity. | Immediate. |
-| `state.color/css-transition` | Background, foreground, border and the scoped focus/invalid shadow. DOM focus-within, invalid state, a theme-owned switch and any palette we cannot prove settle every declared property at its target; otherwise an authored colour change transitions. | Short eligible colour. | Zero duration and delay. |
-| `geometry.resize/measured` | One explicitly authored border box, measured once from the committed box outside the interpolated origin and clamped to the available parent. A focused editor, typing, selection, pointer work, passive parent or font reflow, file internals and a caller transition on the same axis all commit final geometry immediately. | Immediate size. | Immediate size. |
+| Recipe                       | Action                                                                                                                                                                                                                                                                                                                         |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `data.transition/one-shot`   | Independent insertion of a later-mounted field fades the control's own opacity. A presenting Field or group owns the entrance instead, and focus, typing or a missing presenting parent keeps native paint.                                                                                                                    |
+| `state.color/css-transition` | Background, foreground, border and the scoped focus/invalid shadow. DOM focus-within, invalid state, a theme-owned switch and any palette we cannot prove settle every declared property at its target; otherwise an authored colour change transitions.                                                                       |
+| `geometry.resize/measured`   | One explicitly authored border box, measured once from the committed box outside the interpolated origin and clamped to the available parent. A focused editor, typing, selection, pointer work, passive parent or font reflow, file internals and a caller transition on the same axis all commit final geometry immediately. |
 
 Focus and invalid changes retarget directly; there is no shake, queued warning or
 validation logic. Entering composition or editing cancels any conflicting size work, and
 blur does not replay skipped work. Parent removal owns any exit, so the control is never
-held in a retained fade that postpones native focus cleanup. Live reduction finishes
-geometry, and `none` or a zero clock also cancels colour and opacity without leaving a
-copied value behind.
+held in a retained fade that postpones native focus cleanup. An unprovable target
+finishes geometry immediately, and a zero clock also cancels colour and opacity without
+leaving a copied value behind.
 
 ## Accessibility
 

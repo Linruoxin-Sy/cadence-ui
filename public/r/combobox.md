@@ -134,27 +134,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -240,13 +219,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -259,12 +238,12 @@ in `CadenceProvider` is optional.
 
 Complete the base theme setup linked above, including Cadence's easing tokens,
 and ensure Tailwind scans the copied files. These payloads contain no additional
-Combobox-specific CSS or assets. Full mode owns the popup entrance and anchored
-ending, the insertion envelopes, the selection tick and scoped paint. Reduced keeps
-opacity and removes scale and travel; none resolves every clock to zero from the
-first frame. Filtering and list placement update immediately
-in every mode. Standalone components respect the system motion preference, as
-does a nested full provider.
+Combobox-specific CSS or assets. The popup owns the entrance and anchored
+ending, the insertion envelopes, the selection tick and scoped paint, all at
+the authored timing. An action that cannot prove its target commits its
+semantic result immediately. Filtering and list placement never animate.
+Standalone components use the document clock; a nested provider
+scopes the tokens its subtree inherits.
 
 Usage, the top specimen and every body example use only this dependency graph.
 Button for Controlled values and submission is already included transitively
@@ -1288,73 +1267,6 @@ export function SeparateTrigger() {
 }
 ```
 
-## Without motion
-
-The first fixed provider disables panel and indicator motion from the first mounted frame. The nested full provider restores its local clock, subject to the system reduced-motion preference. Ordinary examples inherit the site header.
-
-<ComponentExample name="without-motion" />
-
-```tsx
-"use client";
-
-import {
-  Combobox,
-  ComboboxContent,
-  ComboboxEmpty,
-  ComboboxInput,
-  ComboboxItem,
-  ComboboxList,
-} from "@/components/cadence/combobox";
-import { CadenceProvider } from "@/components/cadence/lib/provider";
-
-const frameworks = ["Next.js", "SvelteKit", "Nuxt.js", "Remix", "Astro"];
-function Options() {
-  return (
-    <>
-      <ComboboxEmpty>No framework found.</ComboboxEmpty>
-      <ComboboxList>
-        {(item: string) => (
-          <ComboboxItem key={item} value={item}>
-            {item}
-          </ComboboxItem>
-        )}
-      </ComboboxList>
-    </>
-  );
-}
-function Picker({
-  label,
-  side = "bottom",
-  align = "start",
-}: {
-  label: string;
-  side?: "top" | "bottom" | "left" | "right" | "inline-start" | "inline-end";
-  align?: "start" | "center" | "end";
-}) {
-  return (
-    <Combobox items={frameworks}>
-      <ComboboxInput className="w-56 max-w-full" aria-label={label} placeholder={label} />
-      <ComboboxContent side={side} align={align}>
-        <Options />
-      </ComboboxContent>
-    </Combobox>
-  );
-}
-
-export function PickerMotion() {
-  return (
-    <CadenceProvider mode="none">
-      <div className="flex flex-wrap gap-4">
-        <Picker label="Instant framework" />
-        <CadenceProvider mode="full">
-          <Picker label="Nested full framework" />
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
-  );
-}
-```
-
 ## When to use
 
 - Choosing one value from a list too long to scan: countries, assignees, repositories.
@@ -1410,13 +1322,13 @@ anchored ending on the surface it is given. The list itself never animates: a fi
 keystroke, and a row that is still travelling when the next character arrives is a list the reader has to
 chase.
 
-Every mode is explicit. Full runs the declared popup, insertion, colour and tick clocks. Reduced keeps the
-popup and insertion opacity, holds the tick at full size and never starts a spatial writer. None resolves
-every clock to zero and paints the semantic state first; Base UI's native close path still completes. A
-live downgrade cancels the running writer, and an entrance is never replayed for a revision that was
-already settled. Each portal resolves its own effective mode, including `full` nested inside `none` (the OS
-reduced-motion preference still wins). Ordinary examples inherit the site header on the same component
-tree; the named Without motion example demonstrates explicit local overrides.
+Every animated part reads the same authored clock: the popup entrance, insertion
+envelopes, colour and tick run their declared recipes at that timing. An action
+that cannot prove its target paints the semantic state first; Base UI's native
+close path still completes. A retained surface renders its final state rather
+than replaying an entrance. Each portal resolves its own subtree's tokens, and a
+nested provider inherits whatever its CSS does not override. Ordinary examples
+share the document clock on the same component tree.
 
 The composed Input Group frame and Button keep their own migrated owners inside this composition: the frame
 owns its border, background and shadow, the composed button owns its surface and foreground, and the native
@@ -1447,7 +1359,7 @@ hidden/inert nodes and parent dialogs keep their owners; cleanup preserves calle
   not a name.
 - The selected row keeps `aria-selected="true"`; the tick is a visual duplicate, never the only signal.
 - The empty state is a sibling of the list inside the popup; it is readable feedback, not a selectable option.
-- Under reduced motion nothing is conveyed by the panel's scale: the list is there, the tick is at full
+- Nothing is conveyed by the panel's scale: the list is there, the tick is at full
   size, and `aria-selected` carries the state.
 
 ## Validation and data ownership

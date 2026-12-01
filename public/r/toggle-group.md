@@ -120,27 +120,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -226,13 +205,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -242,14 +221,13 @@ The group shares Toggle's variant classes and the installed motion executors.
 Provider files and `motion` are required imports even without a provider wrapper.
 
 Complete the base theme setup linked above and ensure Tailwind scans the copied
-files. No extra item CSS or external asset is required. Full mode provides one
-group entrance, coordinated strip geometry/reflow, a shared single-selection
-plate or local multiple-selection indicators, scoped colours, changed primitive
-text and safe inner press feedback. Reduced settles geometry and scale while
-retaining short opacity/colour; none settles every property immediately. A full
-zero clock preserves the accepted held pose and settles timing immediately.
-Standalone groups follow the system preference; nested full scopes still respect
-system reduced motion.
+files. No extra item CSS or external asset is required. Every part resolves at
+the authored timing. The group provides one group entrance, coordinated strip
+geometry/reflow, a shared single-selection plate or local multiple-selection
+indicators, scoped colours, changed primitive text and safe inner press
+feedback. A zero clock preserves the accepted held pose and settles timing
+immediately. Standalone groups use the document clock; a nested provider only
+scopes the shared tokens.
 
 Usage, the top specimen, Multiple and Vertical use icons. They need this
 example-only package; Toggle Group itself does not:
@@ -271,9 +249,9 @@ preview shell is not consumer setup.
 
 In Next.js App Router, Segmented with a required selection and Controlled need
 client modules for `useState`, change handlers and the external button's click
-handler. Usage, Visual variants, Multiple, Spacing, Vertical, Sizes, Disabled
-and Explicit motion scopes can be composed in synchronous Server Components
-with the shown JSX and serializable props. Caller refs, event handlers,
+handler. Usage, Visual variants, Multiple, Spacing, Vertical, Sizes and Disabled
+can be composed in synchronous Server Components with the shown JSX and
+serializable props. Caller refs, event handlers,
 function-valued `render`, `className(state)` or `style(state)`, and client hooks
 such as `useState` or `useRef` need a caller client boundary. Keep the installed
 sources' client directives.
@@ -559,39 +537,6 @@ export function DisabledGroups() {
 }
 ```
 
-## Explicit motion scopes
-
-The first group is fixed to none from its first DOM appearance. A second provider explicitly selects full inside that outer none scope; the system reduced-motion preference still wins. All ordinary groups inherit the site header.
-
-<ComponentExample name="without-motion" />
-
-```tsx
-import { CadenceProvider } from "@/components/cadence/lib/provider";
-import { ToggleGroup, ToggleGroupItem } from "@/components/cadence/toggle-group";
-
-export function StaticGroup() {
-  return (
-    <CadenceProvider mode="none">
-      <div className="flex flex-wrap gap-4">
-        <div data-testid="initial-none">
-          <ToggleGroup value={["static"]} aria-label="Static group">
-            <ToggleGroupItem value="static">On</ToggleGroupItem>
-          </ToggleGroup>
-        </div>
-        <CadenceProvider mode="full">
-          <div data-testid="explicit-full">
-            <ToggleGroup defaultValue={["first"]} aria-label="Explicit full toggle-group">
-              <ToggleGroupItem value="first">First</ToggleGroupItem>
-              <ToggleGroupItem value="second">Second</ToggleGroupItem>
-            </ToggleGroup>
-          </div>
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
-  );
-}
-```
-
 ## Changing content
 
 Change a label, size or item order independently, or use Change together to revise
@@ -698,8 +643,6 @@ Authored intensity is **medium**: One group entrance and measured strip coordina
 | retained item reflow | item translation, coupled to selection plate | `layout.move/one-shot` | yes |
 | state / variant | scoped track, item foreground, indicator surface and border/shadow paint | `state.color/css-transition` | yes |
 | primitive label revision | changed-run opacity, retained native Text node | `text.change/changed-runs` | yes |
-| reduced | immediate layout/plate/press; short eligible opacity and colour | – | yes |
-| none | final selection, text and every property; zero duration/delay | – | yes |
 
 First placement and restoration after an empty selection are immediate. A
 controlled request never moves the plate before the value is accepted. Single
@@ -712,7 +655,7 @@ positions and strip extent from one snapshot. A fixed selection follows that sam
 projection. A safe simultaneous selection/reflow composes the selection clock and strip
 projection once in the same plate writer. An unsafe custom adapter, missing source,
 focused or held layout settles the affected geometry together; independent press/text/colour owners
-remain eligible under their actual mode. Growth never introduces truncation. Passive
+remain eligible on their own clock. Growth never introduces truncation. Passive
 font/viewport changes settle immediately. Caller scrolling is preserved.
 
 The actual rendered plate/track/foreground palette is checked across the affected
@@ -721,9 +664,9 @@ immediately. Focus feedback is immediate. Rich children remain composed and only
 explicit quantitative child rolls digits; an ordinary numeric option label uses
 text replacement. Native editing, copying and selection take precedence over paint.
 
-A live downgrade cancels existing spatial writers. None cancels every clock; a zero
-clock in full instead retains a held `scale.press` pose until release. Disabling,
-blur or a changed native action clears local feedback without changing selection.
+A zero clock cancels existing spatial writers but retains a held `scale.press`
+pose until release. Disabling, blur or a changed native action clears local feedback
+without changing selection.
 SSR and no-JS show the current selected decoration and exact text; hydration does
 not replay an entrance. Later insertion has one root opacity owner, with parent
 appearance taking precedence.
@@ -777,7 +720,7 @@ layout reads.
 
 ## Notes for AI
 
-- `value` is an array in every mode, with or without `multiple`.
+- `value` is always an array, with or without `multiple`.
 - Use `variant="segmented"` for a pill-shaped control; no separate component is needed.
 - Use `multiple` for independent pressed fills; `spacing={0}` joins neighbors.
 - To require a selection, control the value and ignore empty change requests.

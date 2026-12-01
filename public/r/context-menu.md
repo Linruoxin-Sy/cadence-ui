@@ -109,27 +109,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -215,13 +194,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -250,9 +229,9 @@ Logical sides in RTL uses `DirectionProvider` from the already required
 
 In Next.js App Router, keep Usage, Beside a row menu, Selection items, Submenus,
 Destructive and disabled items, and Controlled open in client modules: they own
-state and handlers. Where the panel opens, Pointer alignment, Logical sides in
-RTL and Explicit motion scopes are static compositions and can be rendered by
-a Server Component with serializable props. Adding event handlers, refs or
+state and handlers. Where the panel opens, Pointer alignment and Logical sides in
+RTL are static compositions and can be rendered by a Server Component with
+serializable props. Adding event handlers, refs or
 function-valued `render`, `className` or `style` props requires a client caller;
 synchronous `useId` alone does not. Keep the shipped client directives. The
 site's preview shell is not consumer setup. Opening, navigation, selection and
@@ -290,10 +269,10 @@ passes an anchor through the item's `render` prop so its `href` and the menu
 role, focus and activation behavior share one element. This component supplies
 no form-state or validation package; the examples update only local state.
 
-Full mode fades the panel in with a short approach from the side Base UI resolved, and
-animates the checkbox/radio mark. Reduced retains opacity at full size; none settles
-every owned property on the first mounted frame. A nested provider can restore full
-inside none, subject to the system reduced-motion preference. Preserve the primitive's
+The panel fades in with a short approach from the side Base UI resolved, and
+animates the checkbox/radio mark. An action that cannot prove its target commits
+its semantic result on the first mounted frame. `CadenceProvider` scopes a subtree's
+tokens without changing the authored timing. Preserve the primitive's
 events and focus behavior when supplying custom render elements or handlers.
 
 ## Usage
@@ -729,50 +708,6 @@ export function ControlledMenu() {
 }
 ```
 
-## Explicit motion scopes
-
-Ordinary examples inherit the site header. This exception mounts the first menu in none from its first frame and overrides the second back to full. The OS reduced-motion preference still wins over full. Install the cadence-provider dependency to import CadenceProvider from its installed lib/provider path. Right-click each target to compare; neither changes the global mode.
-
-<ComponentExample name="without-motion" />
-
-```tsx
-"use client";
-
-import { ContextMenu, ContextMenuCheckboxItem, ContextMenuContent, ContextMenuGroup, ContextMenuTrigger } from "@/components/cadence/context-menu";
-import { CadenceProvider } from "@/components/cadence/lib/provider";
-
-export function MenuMotionScopes() {
-  return (
-    <CadenceProvider mode="none">
-      <div className="flex flex-wrap gap-3">
-        <ContextMenu>
-          <ContextMenuTrigger tabIndex={0} className="rounded-md border border-dashed px-4 py-4 text-sm">
-            Open without motion
-          </ContextMenuTrigger>
-          <ContextMenuContent aria-label="File actions" data-testid="initial-none">
-            <ContextMenuGroup>
-              <ContextMenuCheckboxItem>Grid</ContextMenuCheckboxItem>
-            </ContextMenuGroup>
-          </ContextMenuContent>
-        </ContextMenu>
-        <CadenceProvider mode="full">
-          <ContextMenu>
-            <ContextMenuTrigger tabIndex={0} className="rounded-md border border-dashed px-4 py-4 text-sm">
-              Open nested full
-            </ContextMenuTrigger>
-            <ContextMenuContent aria-label="File actions" data-testid="nested-full">
-              <ContextMenuGroup>
-                <ContextMenuCheckboxItem>Grid</ContextMenuCheckboxItem>
-              </ContextMenuGroup>
-            </ContextMenuContent>
-          </ContextMenu>
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
-  );
-}
-```
-
 ## When to use
 
 - A canvas, map, or list of files where the object itself is the target.
@@ -852,12 +787,12 @@ shared element across items — `layout.move`, which belongs to `tabs` and `togg
 menu that can be entered at any row. Checkbox and radio marks keep their independent state; there
 is no shared selection pill.
 
-Each portal resolves token durations from its local provider, including `full` nested inside
-`none` (the OS reduced-motion preference still wins). Full → reduced cancels the approach, the
-mark scale and measured geometry while keeping the short opacity and colour feedback; `none`
-settles every property on the first frame and cancels the running writers. The site header changes
-the inherited mode without remounting the target or clearing caller-owned selection; the explicit
-motion-scope example demonstrates fixed local overrides. Base UI `className(state)` and
+Each portal resolves token durations from its local provider, and a nested provider
+inherits whatever its CSS does not override. A reversal cancels the approach, the
+mark scale and measured geometry while keeping the short opacity and colour feedback;
+an action that cannot prove its target settles every property on the first frame and
+cancels the running writers. A token change never remounts the target or clears
+caller-owned selection. Base UI `className(state)` and
 `style(state)` callbacks are evaluated before merging; caller utilities and styles win. Native
 `render`, events, refs and focus remain owned by the primitive.
 

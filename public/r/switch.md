@@ -94,27 +94,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -200,13 +179,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -221,17 +200,16 @@ an application wrapper.
 
 Complete the base theme setup linked above and ensure Tailwind scans the copied
 files. There is no additional Switch-specific CSS, icon package or external
-asset. `state.morph` animates only the thumb's horizontal transform in full;
-reduced and none jump to the checked endpoint without travel animation. The
-thumb's endpoint is measured from the rendered track and thumb — never a
-hard-coded pixel value — so both `default` and `sm`, and a caller restyle, land
-flush; the first measurement and a passive resize are painted immediately,
-including an initially checked switch in none. The track and the thumb each own
-one scoped colour transaction. An explicit `size` change interpolates the
-measured track box and remeasures the endpoint, while a passive layout change
-stays native. Standalone switches follow the system motion preference. The
-optional `CadenceProvider` controls a subtree's mode and timing; a nested full
-scope still respects system reduced motion.
+asset. `state.morph` animates only the thumb's horizontal transform at the
+authored timing. The thumb's endpoint is measured from the rendered track and
+thumb — never a hard-coded pixel value — so both `default` and `sm`, and a
+caller restyle, land flush; the first measurement and a passive resize are
+painted immediately, including an initially checked switch. The track and the
+thumb each own one scoped colour transaction. An explicit `size` change
+interpolates the measured track box and remeasures the endpoint, while a
+passive layout change stays native. Standalone switches use the document
+clock. The optional `CadenceProvider` scopes a subtree's tokens; a nested
+scope inherits whatever its CSS does not override.
 
 Usage, the top specimen and the labelled examples also need
 [Label](/components/label). Controlled additionally uses [Button](/components/button).
@@ -249,14 +227,13 @@ Switch's target list. Label adds no npm package; Button also requires:
 npm install class-variance-authority
 ```
 
-Explicit motion scopes uses only Switch and the included provider. No example
-needs another package or external asset. The site's preview shell is not
-consumer setup.
+No example needs another package or external asset. The site's preview shell is
+not consumer setup.
 
 In Next.js App Router, Controlled needs a client module for `useState`,
 `onCheckedChange` and the external button's click handler. Usage, Sizes, In a
-settings row, Disabled and read-only, and Explicit motion scopes can be composed
-in a synchronous Server Component using the shown `useId` or stable unique IDs,
+settings row, and Disabled and read-only can be composed in a synchronous
+Server Component using the shown `useId` or stable unique IDs,
 JSX and serializable props; their existing client directives may also be kept.
 An event handler, a function-valued `render`, `className(state)` or `style(state)`,
 or a client-side hook such as `useState` or `useRef` needs a caller client
@@ -444,34 +421,6 @@ export function DisabledSwitches() {
 }
 ```
 
-## Explicit motion scopes
-
-The checked switch is explicitly `none` from its first render. Its thumb still reaches the measured checked endpoint, then jumps immediately when toggled. The neighbour explicitly restores `full` inside that scope, subject to system reduced-motion preferences. Ordinary switches follow the site header.
-
-<ComponentExample name="without-motion" />
-
-```tsx
-"use client";
-
-import { CadenceProvider } from "@/components/cadence/lib/provider";
-import { Switch } from "@/components/cadence/switch";
-
-export function StaticSwitch() {
-  return (
-    <CadenceProvider mode="none">
-      <div className="flex items-center gap-6">
-        <div data-testid="initial-none">
-          <Switch aria-label="Static switch" defaultChecked />
-        </div>
-        <CadenceProvider mode="full">
-          <Switch aria-label="Explicit full switch" />
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
-  );
-}
-```
-
 ## When to use
 
 - A setting that takes effect immediately: public/private, alerts on/off, a feature
@@ -510,18 +459,17 @@ distance is read from the track and the thumb, never written down — while the
 track and the thumb each run one state paint transaction. Nothing else in the
 control moves.
 
-| Recipe / form | Owner and full behaviour | reduced | none |
-| ------------- | ------------------------ | ------- | ---- |
-| `data.transition/one-shot` | One opacity entrance on a switch inserted into an already-presented page. A presenting parent (such as an entering field), a hidden or unusable control and an already-visible switch keep native paint, and the thumb never sweeps in. | Short opacity. | Immediate. |
-| `state.morph/one-shot` | The thumb's own endpoint revision: the measured travel with a non-overshooting indicator spring. The first measurement and a passive font/viewport/caller-layout change paint the endpoint immediately, and a rapid toggle retargets the same thumb host. | Position immediately. | Position immediately. |
-| `state.color/css-transition` | The track's background, border and focus-ring paint on one clock, and the thumb's own fill on its own host. Real DOM focus and a palette we cannot prove settle all of that paint at its target. | Short eligible colour. | Zero duration and delay. |
-| `geometry.resize/measured` | An explicit `size` change interpolates the measured track box. The thumb endpoint is remeasured from the same change and held to the interval that stays valid through the whole transaction, then painted at the exact measured endpoint. | Final geometry immediately. | Final geometry immediately. |
+| Recipe / form | Action |
+| ------------- | ------ |
+| `data.transition/one-shot` | One opacity entrance on a switch inserted into an already-presented page. A presenting parent (such as an entering field), a hidden or unusable control and an already-visible switch keep native paint, and the thumb never sweeps in. |
+| `state.morph/one-shot` | The thumb's own endpoint revision: the measured travel with a non-overshooting indicator spring. The first measurement and a passive font/viewport/caller-layout change paint the endpoint immediately, and a rapid toggle retargets the same thumb host. |
+| `state.color/css-transition` | The track's background, border and focus-ring paint on one clock, and the thumb's own fill on its own host. Real DOM focus and a palette we cannot prove settle all of that paint at its target. |
+| `geometry.resize/measured` | An explicit `size` change interpolates the measured track box. The thumb endpoint is remeasured from the same change and held to the interval that stays valid through the whole transaction, then painted at the exact measured endpoint. |
 
-Under `reduced` the thumb still ends up in the right place: position is state, not
-decoration. What is dropped is the travel animation and the size interpolation.
-Under `none` the thumb, the track box and every colour reach their target with
-zero duration and delay. A native form reset stays Base UI's own path: Cadence
-adds no callback, revision or replay for it.
+The thumb always ends up in the right place: position is state, not decoration.
+A zero duration settles the thumb, the track box and every colour before the
+next paint. A native form reset stays Base UI's own path: Cadence adds no
+callback, revision or replay for it.
 
 ## Keyboard interactions
 

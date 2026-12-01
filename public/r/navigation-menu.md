@@ -122,27 +122,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -228,13 +207,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -277,11 +256,11 @@ the menu. Base UI owns hover intent, click/touch, focus guards, keyboard
 traversal and outside/Escape dismissal. Keep its native focus handlers and
 portal lifecycle. Intent delays are not animation durations.
 
-Provider imports are required; wrapping is optional. Standalone menus respect
-the system preference. Full mode scales/fades the popup and resizes its
-measured width/height; reduced keeps opacity and applies geometry instantly;
-none removes every authored transition. Keep the same popup through updates
-and mode changes. `keepMounted` retains an inactive panel while the portal is
+Provider imports are required; wrapping is optional. Standalone menus use the
+document clock; `CadenceProvider` scopes a subtree's tokens. The popup fades in
+with a short approach and interpolates its measured width/height at the
+authored timing. Keep the same popup through updates and scope changes.
+`keepMounted` retains an inactive panel while the portal is
 open, and the same panel stays in the document as Base UI's hidden, inert node
 after a complete close, so its draft, caret and selection survive a reopen.
 Store persistent drafts in caller state.
@@ -500,7 +479,7 @@ export function RetainedContentExample() {
 
 ## Changing panel content
 
-The in-panel action reveals actual additional destinations and changes the content width. Base UI measures the same shared popup after the update. Full mode interpolates measured width/height; reduced and none apply geometry immediately. The action belongs to this example and does not configure other instances.
+The in-panel action reveals actual additional destinations and changes the content width. Base UI measures the same shared popup after the update. The shared shell interpolates the measured width/height of the committed destination. The action belongs to this example and does not configure other instances.
 
 <ComponentExample name="changing-content" />
 
@@ -704,31 +683,6 @@ export function RtlExample() {
 }
 ```
 
-## Without motion
-
-This fixed local provider demonstrates `mode="none"` from the first popup insertion. Navigation, focus, links and measurements still work; presence, the content revision and the chevron reach their final state on the first frame, and the shared shell takes the measured destination immediately. Every other example inherits the site header mode/speed and the system preference.
-
-<ComponentExample name="without-motion" />
-
-```tsx
-"use client";
-
-import { CadenceProvider } from "@/components/cadence/lib/provider";
-import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger } from "@/components/cadence/navigation-menu";
-
-export function WithoutMotionExample() {
-  return (
-    <CadenceProvider mode="none">
-      <NavigationMenu aria-label="Instant resources">
-        <NavigationMenuList><NavigationMenuItem value="guides"><NavigationMenuTrigger>Guides</NavigationMenuTrigger>
-          <NavigationMenuContent className="w-60"><NavigationMenuLink href="/docs/installation">Installation</NavigationMenuLink></NavigationMenuContent>
-        </NavigationMenuItem></NavigationMenuList>
-      </NavigationMenu>
-    </CadenceProvider>
-  );
-}
-```
-
 ## When to use
 
 - Primary site navigation with grouped destinations.
@@ -782,8 +736,8 @@ entering content writes its own opacity and travel inside the viewport, and the 
 positioner keeps its coordinates and `--transform-origin`, so `sideOffset`/`alignOffset` and collision flips stay
 native and immediate. Cadence retains no outgoing panel: an inactive `keepMounted` content stays Base UI's hidden,
 inert node and receives no Cadence paint. Closed content is current on the next open without replaying hidden
-updates. Portal surfaces resolve their own mode and token clock, so a nested full scope restores timing inside none;
-caller custom motion must obey the same mode contract.
+updates. Portal surfaces resolve their own token clock, so a nested provider scopes the tokens of its subtree;
+caller custom motion must obey the same token contract.
 
 ## Keyboard interactions
 
@@ -807,14 +761,14 @@ focus guards and outside/Escape dismissal. Disabled triggers stay focusable but 
 Popup width and height are limited by Base UI's available viewport dimensions. Its viewport scrolls
 when content exceeds that space. Supply responsive widths/grids for your destinations; the component
 does not replace your information architecture with a mobile drawer. A passive viewport, font or
-scrollbar reflow settles the shell immediately in every mode; only a committed destination measured by
-the primitive is interpolated. Reduced and none never tween width or height.
+scrollbar reflow settles the shell immediately; only a committed destination measured by
+the primitive is interpolated. No other action tweens width or height.
 
 ## Performance
 
 one shared popup, one measured shell writer and Base UI's own post-commit measurements and
 mutation/resize tracking. No timer, layout animation loop or persistent `will-change`; the chevron only
-marks will-change while full motion owns its angle. Two scoped child-list observers repair newly
+marks will-change while it owns its angle. Two scoped child-list observers repair newly
 inserted focus sentinels; they disconnect on unmount. Geometry is limited to the popup's width and
 height; nothing interpolates `top`/`left`. Inactive content unmounts by default; `keepMounted`
 deliberately retains caller state and its DOM cost, without a Cadence writer.

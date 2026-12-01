@@ -98,27 +98,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -204,20 +183,20 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
 Keep `aspect-ratio/index.tsx`, `lib/aspect-ratio-layout.ts` and the shared `motion`,
 `provider`, `geometry` and `surface-presence` files at the listed relative paths. The
 wrapper keeps its own ratio geometry and surface paint, so Aspect Ratio needs no other
-registry item. An optional provider controls its mode.
+registry item. An optional provider scopes its tokens.
 
 Aspect ratio is a client component: it keeps one opacity channel, one measured size
 axis and one scoped surface palette on the reserved wrapper, and needs the `motion`
@@ -334,8 +313,8 @@ export function RatioGrid() {
 Changing `ratio` on a mounted box is the one intentional geometry change this
 component owns. The wrapper interpolates the physical dimension the new ratio moved
 and leaves the definite width with its parent; the media keeps `object-cover` so each
-intermediate frame crops instead of stretching. Reduced mode commits the final box
-before paint, and none mode does the same with no delay at all.
+intermediate frame crops instead of stretching. A ratio change whose target cannot
+be measured commits the final box before paint.
 
 <ComponentExample name="switch" />
 
@@ -387,12 +366,12 @@ The ratio is written as `--ratio`, and the box uses `aspect-(--ratio)`. Your own
 
 Authored intensity is **subtle**: Aspect Ratio fades its own reserved wrapper, interpolates the one physical dimension a ratio change moved and transitions an authored wrapper surface; media decode and parent resizing keep native ownership.
 
-| Cause / owner | Recipe / form | Full | Reduced | None |
-| --- | --- | --- | --- | --- |
-| Independent insertion / wrapper | `enter.pop/one-shot` | Opacity entrance, reserved space already final | Short opacity | Immediate |
-| Retained removal / wrapper | `exit.fade/one-shot` | One wrapper fade on the retained host | Short opacity | Immediate |
-| `ratio` changes / wrapper | `geometry.resize/measured` | One dependent physical axis interpolated | Final ratio geometry immediately | Immediate |
-| Authored wrapper surface changes | `state.color/css-transition` | Scoped surface colour | Short colour | Immediate |
+| Cause / owner                    | Recipe / form                | Action                                         |
+| -------------------------------- | ---------------------------- | ---------------------------------------------- |
+| Independent insertion / wrapper  | `enter.pop/one-shot`         | Opacity entrance, reserved space already final |
+| Retained removal / wrapper       | `exit.fade/one-shot`         | One wrapper fade on the retained host          |
+| `ratio` changes / wrapper        | `geometry.resize/measured`   | One dependent physical axis interpolated       |
+| Authored wrapper surface changes | `state.color/css-transition` | Scoped surface colour                          |
 
 Only the axis the new ratio actually moved is animated; the definite dimension stays
 with its owner and the CSS ratio is never tweened. When the axis settles, the pixel
@@ -407,8 +386,8 @@ owner, removal is immediate. A retained exit keeps the original media subtree, s
 focus, form participation and media resources stay with the parent. Re-entering the
 same wrapper retargets the current opacity instead of replaying the entrance. Rapid
 ratio changes retarget from the current presentation, and a simultaneous parent
-resize or writing-mode change invalidates the old axis measurement. Live reduction
-finishes geometry before paint; none and a zero clock also cancel fades and colour.
+resize or writing-mode change invalidates the old axis measurement. A zero duration
+settles geometry, fades and colour before the next paint.
 
 Image decode, video loading and responsive reflow never restart the entrance or
 reset the ratio. Descendant text and interactive children keep their own colour
@@ -420,9 +399,8 @@ owners; the wrapper only transitions the surface palette it paints.
   `alt` on images, a `title` on iframes.
 - A background-only ratio box (no media yet) is decorative — keep it empty, or give
   it `aria-hidden` if it would otherwise be an empty accessible node.
-- Media that animates (autoplay video, GIF) counts against both the CLS budget and
-  the reduced-motion contract; pause or replace it under
-  `prefers-reduced-motion`.
+- Media that animates (autoplay video, GIF) counts against the CLS budget; pause or
+  replace it yourself.
 
 ## Responsiveness and performance
 

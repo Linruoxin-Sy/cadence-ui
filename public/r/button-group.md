@@ -119,27 +119,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -225,20 +204,20 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
 Copy the complete manual file list at its listed relative paths. Button Group includes shared
 presence, geometry, text, numeric and colour controllers, and imports Separator even when
 `ButtonGroupSeparator` is omitted. Separator retains its own rule owner. The optional provider
-controls modes and clocks. Keep the source files'
+scopes the shared token clock. Keep the source files'
 `"use client"` directives. In Next.js App Router, a Server Component can render
 these client parts with serializable props. Calling the exported
 `buttonGroupVariants` function belongs in a `"use client"` module.
@@ -396,8 +375,8 @@ export function GroupRules() {
           Motion
         </a>
         <ButtonGroupSeparator orientation="horizontal" />
-        <a className={buttonVariants({ size: "sm" })} href="/docs/motion-modes">
-          Modes
+        <a className={buttonVariants({ size: "sm" })} href="/docs/accessibility">
+          Accessibility
         </a>
       </ButtonGroup>
     </div>
@@ -491,11 +470,10 @@ Authored intensity is **medium**: A single joined-group destination coordinates 
 | `state.color/css-transition` | Text surface, border, shadow and foreground; inherited rule background | `state.color` | Yes; unknown/unreadable paint paths stay immediate |
 | `text.change/changed-runs` | Only changed runs in direct plain ButtonGroupText | `text.replace`, stagger none | Yes; retained text stays retained |
 | `number.roll/reels` | Direct numeric quantities in ButtonGroupText | `number.compact` | Yes; exact semantic value commits immediately |
-| reduced | Short eligible segment/text opacity and colour; immediate layout and quantities | Reduced policy | Active spatial work cancels |
-| none / zero clock | Current content and native geometry immediately; zero presentation delay | Immediate policy | Existing one-shot writers cancel |
+| zero duration | Current content and native geometry immediately; zero presentation delay | Immediate policy | Existing one-shot writers cancel |
 
 An independent group entrance includes its initial controls once. Composed Button and Separator
-retain their own later actions and mode scopes. Removed controls leave their tab, form and ref
+retain their own later actions and token scopes. Removed controls leave their tab, form and ref
 registrations immediately; only a bounded inert plain-text visual may finish its exit. Unavailable
 identities/layers, clipping, native size engines and dependent geometry use the affected immediate
 fallback. Parent removal cancels subordinate work. Ordinary focused controls can follow safe member

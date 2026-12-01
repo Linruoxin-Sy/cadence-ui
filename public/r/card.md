@@ -127,27 +127,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -233,17 +212,17 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
-Card installs its relative shared motion, geometry, text and quantity helpers. The provider is optional; without one, Card follows the system preference. Follow the generated setup above, including the shared theme CSS. Keep the `"use client"` directive. Server-rendered and no-JavaScript cards remain naturally sized and visible; hydration does not replay the first screen.
+Card installs its relative shared motion, geometry, text and quantity helpers. The provider is optional; without one, Card uses the document clock. Follow the generated setup above, including the shared theme CSS. Keep the `"use client"` directive. Server-rendered and no-JavaScript cards remain naturally sized and visible; hydration does not replay the first screen.
 
 For the action compositions, follow [Button's installation](/components/button#installation),
 including its dependencies and motion setup. To reproduce the top preview, also follow
@@ -385,7 +364,7 @@ export function CardSizes() {
 
 ## Content-sized
 
-`fit="content"` hugs its real flow box, even in a stretching grid. One geometry owner measures final layout and interpolates only safe owned axes in full mode. Toggle the caller-owned text to compare it with a normal card; the same shell and caller ref remain in place. Narrowing the parent wraps the text and remeasures it. Reduced and none commit geometry immediately. Wrapping width, focused editors, constrained axes and any dimension that would conceal required content keep native layout. Use it when differing content heights carry information; ordinary card grids usually should line up.
+`fit="content"` hugs its real flow box, even in a stretching grid. One geometry owner measures final layout and interpolates only safe owned axes. Toggle the caller-owned text to compare it with a normal card; the same shell and caller ref remain in place. Narrowing the parent wraps the text and remeasures it. A target it cannot measure commits immediately. Wrapping width, focused editors, constrained axes and any dimension that would conceal required content keep native layout. Use it when differing content heights carry information; ordinary card grids usually should line up.
 
 <ComponentExample name="content-sized" />
 
@@ -487,8 +466,7 @@ Authored intensity is **medium**: One retained surface envelope and measured siz
 | Direct display string | changed graphemes only, no stagger | `text.change/changed-runs` | Yes |
 | Direct quantity | changed decimal places with exact prior output | `number.roll/reels` | Yes |
 | Palette change | explicit background, foreground, border and fixed-topology shadow properties at disjoint owners | `state.color/css-transition` | Yes |
-| reduced | short opacity/colour; geometry and quantities immediate | Same recipes, no travel or reels | Live cancellation |
-| none / zero clock | immediate current semantic target; no duration or delay | Same recipes, zero clock | Cancels active work |
+| Zero duration | immediate current semantic target; no duration or delay | Same recipes, zero clock | Cancels active work |
 
 An ancestor Card owns the same entrance and resize cause once. Independently overridden text colours have their own owner; ordinary inherited paint stays at the ancestor. Unknown caller palettes, transition/animation owners, unsafe shaping or pixel transport use immediate local fallbacks. Passive viewport/font/media reflow is native. Strings such as `00123` remain text. Forms, media, rich JSX and actual editable contexts retain their native content and lifetimes. Returning from editing retains a native-edited buffer as the baseline without replay; a later changed display value resumes caller output. There is no automatic hover lift on the plain Card surface.
 

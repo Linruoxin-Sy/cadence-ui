@@ -116,27 +116,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -222,13 +201,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -236,7 +215,7 @@ Keep `field/index.tsx`, `separator/index.tsx`, `lib/cn.ts` and the listed
 `lib/` motion files at their relative paths. Field renders Separator for
 `FieldSeparator` even when you do not render that part, and keeps its own local
 motion owners; Separator retains its own delivered motion contract and the
-optional provider controls both modes. Keep the source files' `"use client"` directives.
+optional provider scopes the tokens. Keep the source files' `"use client"` directives.
 In Next.js App Router, a Server Component can render these client parts with
 serializable props. Calling the exported `fieldVariants` function belongs in a
 `"use client"` module; none of the examples below calls it.
@@ -263,10 +242,10 @@ copy `checkbox/index.tsx` from its [registry JSON](https://cadence.dev/r/checkbo
 and the same `lib/` motion and provider files listed by Button; Checkbox does not
 need `button/index.tsx`. Button adds `motion`, and Checkbox adds `motion` and
 `lucide-react`. Wrapping the application in their provider is optional.
-Button drops its press scale in reduced and none modes;
-Checkbox keeps an opacity-only indicator in reduced and changes instantly in
-none. Field keeps a short opacity and immediate geometry in reduced and commits
-instantly in none.
+Button, Checkbox and Field each run their own animated parts at the authored
+timing. Field keeps a short opacity over measured message geometry, and a
+target it cannot measure commits its semantic result immediately instead of
+animating.
 
 Keep the documented example compositions and top preview's existing `"use client"`
 boundaries. The error example needs a client boundary for its state and event
@@ -547,17 +526,17 @@ export function ChoiceCard() {
 Authored intensity is **subtle**: FieldContent owns one measured helper/error block while each message row, structure entry, display run and colour owner settles independently on its own host.
 Initial SSR and hydration remain visible.
 
-| Recipe | Owner and full behaviour | reduced | none |
-| ------ | ------------------------ | ------- | ---- |
-| `data.transition/one-shot` | Independent Field, FieldSet, FieldGroup and message-row insertion, opacity only; a presenting ancestor consumes the nested structure entrance. | Short opacity. | Immediate. |
-| `exit.fade/one-shot` | A message row retained by its own presence scope fades out before the caller-owned completion removes it; a retained slot that resolves to nothing removes immediately. | Short opacity. | Immediate. |
-| `geometry.resize/measured` | FieldContent owns the one measured message block at the final width; a focused editor, a captured pointer, a caller clock, an unreadable destination or a passive resize settles it immediately. | Native block size immediately. | Native block size immediately. |
-| `state.color/css-transition` | FieldLabel owns its surface and foreground together; title, legend, description and error own their foreground. DOM focus-within or an invalid state settles all declared paint immediately, and the composed rule keeps Separator's own background owner. | Short eligible colour. | Zero duration and delay. |
-| `text.change/changed-runs` | Direct strings replace changed graphemes with no stagger on one display host; rich descendants and the multi-error list keep their own structure. | Short changed-only opacity, no travel. | Exact text immediately. |
-| `number.roll/reels` | A direct quantity rolls changed decimal places with exact React output; identifiers supplied as text stay exact and immediate. | Final value immediately. | Final value immediately. |
+| Recipe | Action |
+| ------ | ------ |
+| `data.transition/one-shot` | Independent Field, FieldSet, FieldGroup and message-row insertion, opacity only; a presenting ancestor consumes the nested structure entrance. |
+| `exit.fade/one-shot` | A message row retained by its own presence scope fades out before the caller-owned completion removes it; a retained slot that resolves to nothing removes immediately. |
+| `geometry.resize/measured` | FieldContent owns the one measured message block at the final width; a focused editor, a captured pointer, a caller clock, an unreadable destination or a passive resize settles it immediately. |
+| `state.color/css-transition` | FieldLabel owns its surface and foreground together; title, legend, description and error own their foreground. DOM focus-within or an invalid state settles all declared paint immediately, and the composed rule keeps Separator's own background owner. |
+| `text.change/changed-runs` | Direct strings replace changed graphemes with no stagger on one display host; rich descendants and the multi-error list keep their own structure. |
+| `number.roll/reels` | A direct quantity rolls changed decimal places with exact React output; identifiers supplied as text stay exact and immediate. |
 
 Rapid revisions converge on the latest value, and a returning message is never removed
-by an obsolete exit callback. Live mode downgrade and a zero clock cancel active
+by an obsolete exit callback. A zero duration cancels active
 writers. `data-[invalid=true]` recolours the field's text on the destructive token:
 that is a colour change, not a motion, and it is never the only signal.
 

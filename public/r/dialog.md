@@ -121,27 +121,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -227,13 +206,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -248,14 +227,14 @@ optional.
 Complete the base theme setup linked above, including Cadence's easing and scale
 tokens, and ensure Tailwind scans the copied files. There is no additional
 Dialog-specific CSS. Each portalled overlay and panel resolves its own token
-clock, including provider `timeScale`: full fades the overlay and fades/scales
-the panel, reduced drops the panel's scale and keeps a short opacity, and none
-settles every target on the first frame and cancels the running writer. The
+clock: the overlay fades and the panel fades and scales at the authored timing.
+An action without a provable target commits immediately and retires the
+running writer. The
 panel reads its natural height once after a known content revision and animates
 only that block size while it is open; a passive font or viewport change applies
-immediately. Without a wrapper, Dialog follows the system motion preference. Use
-the included provider for explicit scopes; a nested full scope still respects the
-system reduced-motion preference.
+immediately. Standalone components use the document clock; an included
+`CadenceProvider` scopes a subtree's tokens, and a nested scope inherits
+whatever its CSS does not override.
 
 Usage, Editing a project and the top specimen also use [Field](/components/field)
 and [Input](/components/input). Install them when copying the editing form:
@@ -267,8 +246,8 @@ npx shadcn@latest add @cadence/field @cadence/input
 For manual installation, follow their Manual tabs too: add `field/index.tsx`,
 `label/index.tsx`, `separator/index.tsx` and `input/index.tsx` alongside the shared
 files already listed here. They add no npm packages beyond Dialog's complete
-dependency command. The other examples' rendered controls need only Dialog,
-the included Button and, for Explicit motion scopes, the included provider.
+dependency command. The other examples' rendered controls need only Dialog
+and the included Button.
 Several snippets retain unused Field/Input imports; install those items if you
 copy the imports verbatim, or remove the unused imports. No example needs an
 extra asset; `lucide-react` already supplies the built-in close icon. The site's
@@ -277,8 +256,8 @@ preview shell is not consumer setup.
 In Next.js App Router, keep the editing, controlled and footer export examples
 in a client module because they own state and event handlers. Long content also
 needs a client module for its focus ref. Without the built-in close button,
-Modal and non-modal behavior, and Explicit motion scopes can be composed in a
-Server Component with the shown JSX elements and serializable props; their
+and with Modal and non-modal behavior, the remaining examples can be composed in
+a Server Component with the shown JSX elements and serializable props; their
 existing client directives may also be kept. `render={<Button />}` does not by
 itself require a caller client boundary. A function-valued `render`,
 `className(state)` or `style(state)`, event handler, or client-side hook such as
@@ -596,8 +575,8 @@ export function LongContentDialog() {
         <div className="grid gap-4 text-sm text-muted-foreground">
           {Array.from({ length: 16 }, (_, index) => index + 1).map((change) => (
             <p key={change}>
-              Change {change}: Components keep their native semantics, caller-owned data, and documented full, reduced,
-              and none motion behavior.
+              Change {change}: Components keep their native semantics, caller-owned data, and documented
+              motion behavior.
             </p>
           ))}
         </div>
@@ -656,65 +635,6 @@ export function DialogModality() {
 }
 ```
 
-## Explicit motion scopes
-
-These are explicit overrides: the first dialog starts under none, so both its portal overlay and panel have zero duration from insertion. The second restores full inside that none scope; the system reduced-motion preference still wins. Ordinary examples inherit the site header instead.
-
-<ComponentExample name="without-motion" />
-
-```tsx
-"use client";
-
-import { useId, useState } from "react";
-import { Button } from "@/components/cadence/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/cadence/dialog";
-import { Field, FieldLabel } from "@/components/cadence/field";
-import { Input } from "@/components/cadence/input";
-import { CadenceProvider } from "@/components/cadence/lib/provider";
-
-export function DialogMotionScopes() {
-  return (
-    <CadenceProvider mode="none">
-      <div className="flex flex-wrap gap-3">
-        <Dialog>
-          <DialogTrigger render={<Button variant="outline" />}>Open without motion</DialogTrigger>
-          <DialogContent data-testid="initial-none">
-            <DialogHeader>
-              <DialogTitle>Immediate dialog</DialogTitle>
-              <DialogDescription>Both overlay and panel start with zero duration.</DialogDescription>
-            </DialogHeader>
-            <DialogFooter showCloseButton />
-          </DialogContent>
-        </Dialog>
-        <CadenceProvider mode="full">
-          <Dialog>
-            <DialogTrigger render={<Button variant="outline" />}>Open nested full</DialogTrigger>
-            <DialogContent data-testid="nested-full">
-              <DialogHeader>
-                <DialogTitle>Nested full dialog</DialogTitle>
-                <DialogDescription>
-                  This explicit scope restores timing; the system reduced preference still wins.
-                </DialogDescription>
-              </DialogHeader>
-              <DialogFooter showCloseButton />
-            </DialogContent>
-          </Dialog>
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
-  );
-}
-```
-
 ## When to use
 
 - A focused task that must interrupt the page: rename, invite, confirm.
@@ -744,7 +664,7 @@ export function DialogMotionScopes() {
 
 Authored intensity is **medium**: Dialog owns its panel and backdrop presence, the panel's measured block size, scoped paint and owned title/description display; Base UI keeps mounting, modality and focus.
 
-Each portal surface resolves its own mode and token clock. A nested full scope restores timing inside none (subject to the system preference). Base parts accept `className(state)` and `style(state)`; caller values merge last. Live reduced drops the panel's scale envelope and keeps a short opacity; none settles every target on the first frame and cancels the running writer.
+Each portal surface resolves its own token clock; a nested provider inherits whatever its CSS does not override. Base parts accept `className(state)` and `style(state)`; caller values merge last. A zero duration settles every target on the first frame and retires the active writer.
 
 | Phase | Properties | Token | Interruptible |
 | --- | --- | --- | --- |

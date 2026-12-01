@@ -87,27 +87,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -193,13 +172,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -214,14 +193,13 @@ are required even without an application wrapper.
 Complete the base theme setup linked above and ensure Tailwind scans the copied
 files. There is no additional Radio Group-specific CSS, icon package or external
 asset. Only the dots and the group itself animate: `state.morph` fades and scales
-the dot of the actual changed options in full, keeps opacity with immediate full
-size in reduced, and settles immediately in none, including an initially selected
-item. `state.color` owns each item's border, background, ring and dot paint, so
-focus or invalid state applies it at once. A group inserted into an
-already-presented page fades in once; a group inserted with an entering field
-follows that field's entrance instead. Standalone groups follow the system motion
-preference; the optional `CadenceProvider` controls a subtree's mode and timing. A
-nested full scope still respects system reduced motion.
+the dot of the actual changed options at the authored timing; an initially
+selected item shows its final dot without an entrance. `state.color` owns each
+item's border, background, ring and dot paint, so focus or invalid state applies
+it at once. A group inserted into an already-presented page fades in once; a
+group inserted with an entering field follows that field's entrance instead.
+Standalone groups use the document clock; the optional `CadenceProvider` scopes
+a subtree's tokens.
 
 Usage, the top specimen and the labelled examples also need
 [Label](/components/label). Controlled and Native form submission additionally
@@ -239,8 +217,7 @@ Radio Group's target list. Label adds no npm package; Button also requires:
 npm install class-variance-authority
 ```
 
-Explicit motion scopes uses only Radio Group and the included provider. No
-example needs another package or external asset. The site's preview shell is
+No example needs another package or external asset. The site's preview shell is
 not consumer setup.
 
 In Next.js App Router, Controlled and Native form submission need a client
@@ -531,38 +508,6 @@ export function ShippingForm() {
 }
 ```
 
-## Explicit motion scopes
-
-The selected dot on the left is explicitly `none` from its first render. The independent group on the right explicitly restores `full` inside that scope, subject to system reduced-motion preferences. Ordinary groups inherit the site header; these overrides are fixed for this comparison.
-
-<ComponentExample name="without-motion" />
-
-```tsx
-"use client";
-
-import { CadenceProvider } from "@/components/cadence/lib/provider";
-import { RadioGroup, RadioGroupItem } from "@/components/cadence/radio-group";
-
-export function StaticRadio() {
-  return (
-    <CadenceProvider mode="none">
-      <div className="flex items-center gap-6">
-        <div data-testid="initial-none">
-          <RadioGroup defaultValue="static" aria-label="Static choice">
-            <RadioGroupItem value="static" aria-label="Static radio" />
-          </RadioGroup>
-        </div>
-        <CadenceProvider mode="full">
-          <RadioGroup aria-label="Explicit full choice">
-            <RadioGroupItem value="animated" aria-label="Explicit full radio" />
-          </RadioGroup>
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
-  );
-}
-```
-
 ## When to use
 
 - A small, fixed set of options where exactly one applies: a plan, a priority, a
@@ -607,16 +552,16 @@ The dot is the protagonist — the actual old and new dots exchange, and nothing
 travels across distant options. The group itself can fade in once, and each item
 owns the state paint around it.
 
-| Recipe / form | Owner and full behaviour | reduced | none |
-| ------------- | ------------------------ | ------- | ---- |
-| `data.transition/one-shot` | One opacity entrance on a group inserted into an already-presented page. A presenting parent (such as an entering field), a hidden or unusable group and an already-visible group keep native paint, and no option or layout moves. | Short opacity. | Immediate. |
-| `state.morph/one-shot` | Each item's own dot revision: opacity plus the `scale.in` pose to rest, driven only by that item's committed checked state. A rapid arrow or a reversal retargets the same dot means; an unmatched value shows no dot. | Opacity only, the dot appears at full size. | Final dot, or no dot, immediately. |
-| `state.color/css-transition` | The item's border, background, ring and dot `currentColor` paint on one clock. Real DOM focus or invalid state settles all of it at its target, and a palette we cannot prove does the same. | Short eligible colour. | Zero duration and delay. |
+| Recipe / form | Action |
+| ------------- | ------ |
+| `data.transition/one-shot` | One opacity entrance on a group inserted into an already-presented page. A presenting parent (such as an entering field), a hidden or unusable group and an already-visible group keep native paint, and no option or layout moves. |
+| `state.morph/one-shot` | Each item's own dot revision: opacity plus the `scale.in` pose to rest, driven only by that item's committed checked state. A rapid arrow or a reversal retargets the same dot means; an unmatched value shows no dot. |
+| `state.color/css-transition` | The item's border, background, ring and dot `currentColor` paint on one clock. Real DOM focus or invalid state settles all of it at its target, and a palette we cannot prove does the same. |
 
 The option circle keeps a fixed 16px size and a stable hit target, so neither is
-ever interpolated or scaled: caller layout applies immediately in every mode.
-Live reduction finishes an eligible colour or dot revision, `none` or a zero clock
-cancels them without touching the accepted selection, and a native form reset stays
+ever interpolated or scaled: caller layout applies immediately.
+A zero duration settles an eligible colour or dot revision without touching the
+accepted selection, and a native form reset stays
 Base UI's own path — Cadence adds no callback, revision or replay for it.
 
 ## Keyboard interactions

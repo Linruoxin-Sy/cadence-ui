@@ -97,27 +97,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -203,13 +182,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -218,14 +197,12 @@ including every file in the motion, geometry and provider items. Preserve the
 `"use client"` directives. The glyph's loop is a theme token, but its
 `useCadenceMotion`, retained-presence and measured-box helpers still require those
 shared files and their `motion` dependency. Wrapping the application in
-`CadenceProvider` is optional; without it, Spinner follows the system motion
-preference.
+`CadenceProvider` is optional; without it, Spinner reads the document
+clock.
 
-Full mode rotates the single glyph on Tailwind's `--animate-spin` theme clock;
-reduced and none both leave the same named glyph still. Provider `timeScale`,
-including zero, does not change the loop clock. Use `mode="none"` (or the OS
-reduced-motion preference) to stop it, as the explicit `data-motion="none"`
-example does from its first render. The same element owns a short opacity
+The busy glyph rotates on Tailwind's `--animate-spin` theme clock; it is a
+continuous theme clock, so no call site shortens or stops it.
+The same element owns a short opacity
 entrance, its foreground colour clock and an explicit caller icon-size revision;
 none of those touch the rotation. No additional item-specific CSS is required
 beyond the base theme and Tailwind utilities.
@@ -240,12 +217,12 @@ npx shadcn@latest add @cadence/button
 For a manual Button installation, follow its Manual tab too; it adds
 `button/index.tsx`, `@base-ui/react` and `class-variance-authority` alongside the
 shared files and packages already listed here. Usage, Sized by the caller, A
-specific label, `data-motion="none"` and the top specimen need no other registry items,
+specific label and the top specimen need no other registry items,
 npm packages or assets. `lucide-react` is already an implementation dependency
 for the loading glyph; the site's preview shell is not consumer setup.
 
-In Next.js App Router, all five body examples can be composed in a Server
-Component with their shown serializable props, including the nested provider.
+In Next.js App Router, all four body examples can be composed in a Server
+Component with their shown serializable props.
 Keep the installed sources' client boundaries. A caller that adds React state,
 event handlers or browser APIs needs its own client module. The examples are
 fixed loading states: the caller starts and finishes requests, mounts or removes
@@ -297,7 +274,7 @@ export function SavingButton() {
 
 The icon is `size-4` by default and inherits `currentColor`. The fixed 12, 16, 24 and 32 pixel
 specimens show caller classes rather than a finite `size` prop. Muted text colour belongs to the
-first specimen only; each glyph keeps its own accessible loading status and inherits header motion.
+first specimen only; each glyph keeps its own accessible loading status.
 
 <ComponentExample name="sizes" />
 
@@ -332,31 +309,6 @@ export function SavingInvoice() {
 }
 ```
 
-## Under `data-motion="none"`
-
-This example explicitly fixes its provider to `none` from the first render, independently of the
-header. The spinner stays visible and named, with no rotation or running animation; it is not a
-post-mount mode switch. Other examples inherit the header. Full rotates; reduced and none both keep
-the same still, named glyph, because the rotation is the busy signal rather than travel.
-
-<ComponentExample name="without-motion" />
-
-```tsx
-import { CadenceProvider } from "@/components/cadence/lib/provider";
-import { Spinner } from "@/components/cadence/spinner";
-
-export function StaticSpinner() {
-  return (
-    <CadenceProvider mode="none">
-      <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-        <Spinner aria-label="Static loading" data-testid="static-spinner" />
-        Loading the registry…
-      </span>
-    </CadenceProvider>
-  );
-}
-```
-
 ## When to use
 
 - An action the user just triggered: save, send, invite, publish. The spinner sits
@@ -383,7 +335,7 @@ export function StaticSpinner() {
 | `aria-label`| `string` | `"Loading"` | The accessible name; pass a specific one when it helps.         |
 
 All native `svg` props are forwarded, including `ref` and any `width`/`height` the caller sets.
-`data-slot="spinner"` and `data-motion` are always set, and `role="status"` with the label is the
+`data-slot="spinner"` is always set, and `role="status"` with the label is the
 announcement.
 
 ## Motion contract
@@ -395,16 +347,16 @@ The loop is the theme's `--animate-spin` clock rather than a Motion loop, for th
 callback to it. Only `transform` (rotation) changes, so the loop never triggers layout, and
 removal releases the loop before any retained fade rather than leaving a pinned animation.
 
-| Recipe | Owner / properties | Full | Reduced | None |
-| --- | --- | --- | --- | --- |
-| `enter.pop/one-shot` | Glyph opacity on a later insertion | Short entrance; role and label are immediate | Short opacity | Immediate |
-| `exit.fade/one-shot` | Glyph opacity on a retained removal | Rotation stops, then the fade | Short opacity, still glyph | Immediate removal |
-| `data.transition/continuous` | Glyph `transform` (rotation) | Theme-clock rotation while current and visible | Still glyph, no rotation | Still glyph, no rotation |
-| `geometry.resize/measured` | Reserved icon box, `width` and `height` | Bounded box continuity on an explicit caller size revision | Immediate box | Immediate box |
-| `state.color/css-transition` | Glyph `color` / currentColor stroke | Scoped foreground clock | Short colour | Immediate |
+| Recipe                       | Owner / properties                      | Action                                                     |
+| ---------------------------- | --------------------------------------- | ---------------------------------------------------------- |
+| `enter.pop/one-shot`         | Glyph opacity on a later insertion      | Short entrance; role and label are immediate               |
+| `exit.fade/one-shot`         | Glyph opacity on a retained removal     | Rotation stops, then the fade                              |
+| `data.transition/continuous` | Glyph `transform` (rotation)            | Theme-clock rotation while current and visible             |
+| `geometry.resize/measured`   | Reserved icon box, `width` and `height` | Bounded box continuity on an explicit caller size revision |
+| `state.color/css-transition` | Glyph `color` / currentColor stroke     | Scoped foreground clock                                    |
 
-Reduced and none both leave the same named glyph still: the rotation is the busy signal, so a
-frozen glyph still says "waiting" only because its label says so. A containing button or badge owns
+The glyph always rotates while the status is busy: the rotation is the busy signal, so a
+still glyph would say "waiting" only because its label says so. A containing button or badge owns
 its own surface and its own entrance; when it already fades the same insertion, Spinner's opacity
 envelope is consumed by that parent instead of racing it. Rotation and the entrance never write the
 icon box, and passive reflow or responsive sizing never animates it.
@@ -418,8 +370,7 @@ started the work, which is where the user's next action will be.
 
 - `role="status"` is a polite live region: the label is announced when the spinner
   appears, without interrupting. Do not wrap it in another `aria-live` region.
-- The label must carry the meaning. The rotation is never the only signal, and under
-  `data-motion="none"` it is not a signal at all.
+- The label must carry the meaning. The rotation is never the only signal.
 - Give the busy region `aria-busy="true"` and remove it when the work finishes, so the
   state survives even if the spinner unmounts early.
 - Do not replace a button's label with a spinner and nothing else. Keep the word, or
@@ -442,7 +393,7 @@ size, not by growing the icon.
   twenty simultaneously animating elements. For a list of pending rows, render one
   spinner for the list, not one per row.
 - No `will-change`: the browser promotes a transform animation on its own.
-- A hidden, offscreen or downgraded spinner holds no animation family at all, so an idle page
+- A hidden or offscreen spinner holds no animation family at all, so an idle page
   pays nothing for a spinner that is still mounted.
 
 ## Notes for AI
@@ -451,8 +402,7 @@ size, not by growing the icon.
   most common loading-state mistake: a skeleton in a button, or a spinner where the
   content shape was known all along.
 - Keep the button's text; add the spinner in front of it and disable the button.
-- Under `data-motion="none"` the icon stays visible. Do not hide it to "respect" the
-  preference — the state still has to be visible.
+- The icon stays visible. Do not hide it to remove the motion — the state still has to be visible.
 
 ---
 

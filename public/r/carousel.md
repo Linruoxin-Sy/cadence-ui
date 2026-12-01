@@ -118,27 +118,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -224,13 +203,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -242,11 +221,11 @@ Preserve the sources' `"use client"` directives and the exact
 engine's internals. Complete the base theme setup linked above and ensure
 Tailwind scans the copied files. No additional item-specific CSS is required.
 The provider files are required imports; an application wrapper is optional.
-Standalone components follow the system motion preference. Use
-`CadenceProvider` to control a subtree as shown above.
+Standalone components use the document clock; `CadenceProvider` scopes
+a subtree's tokens.
 
 Usage, Multiple visible slides, Vertical collection, Looping, Right-to-left,
-Drag behavior, Alignment and initial position, and Without motion use
+Drag behavior, Alignment and initial position use
 serializable props and children and can be composed in a Server Component.
 Changing slides and Content updates need a client caller for state and handlers. API and plugins
 needs a client caller for hooks, `setApi`, plugin lifecycle functions and
@@ -275,15 +254,15 @@ precedence over `opts.axis`. RTL needs both native `dir="rtl"` and
 SSR renders static markup; Embla initializes its position and options after
 hydration. Embla owns track translation, snapping, drag, loop, focus, resize
 and slide-mutation handling. Navigate through its API rather than adding a
-second transform or CSS transition to the track. Full mode interpolates;
-reduced and none keep the correct slide position and direct pointer tracking
-while making autonomous engine interpolation immediate. A live downgrade
+second transform or CSS transition to the track. Every navigation
+interpolates at the authored timing; Embla keeps direct pointer tracking
+and the correct slide position. A live clock change
 settles the existing target without resetting selection. Button retains its
 own press-feedback policy.
 
 Keep plugin instances stable and clean up API subscriptions. The caller owns
 data updates, external selection/status, and independent plugin animation or
-autoplay; pause those under reduced/none and provide pause controls. Carousel
+autoplay; pause those yourself and provide pause controls. Carousel
 does not bundle autoplay, data fetching or virtualization. Caller overrides
 of navigation `onClick`, `disabled`, or root `onKeyDownCapture` replace the
 corresponding defaults, so preserve the intended navigation yourself.
@@ -460,7 +439,7 @@ export function RtlExample() {
 
 ## Drag behavior
 
-Compare default snap dragging, `dragFree`, and `watchDrag: false` directly. Reduced/none preserve direct pointer tracking and stop autonomous release interpolation. Free drag can stop between snaps; the buttons still navigate normally.
+Compare default snap dragging, `dragFree`, and `watchDrag: false` directly. Direct pointer tracking and release interpolation stay with Embla. Free drag can stop between snaps; the buttons still navigate normally.
 
 <ComponentExample name="drag" />
 
@@ -646,7 +625,7 @@ export function ContentExample() {
 
 ## API and plugins
 
-Use the real Embla API for external navigation and subscribe with cleanup. A stable lifecycle-only plugin reports readiness without adding animation. This example also keeps a native narrow-screen duration override; reduced/none clamp its interpolation. Install Button for the external action.
+Use the real Embla API for external navigation and subscribe with cleanup. A stable lifecycle-only plugin reports readiness without adding animation. This example also keeps a native narrow-screen duration override; Cadence clamps its interpolation. Install Button for the external action.
 
 <ComponentExample name="api" />
 
@@ -721,7 +700,7 @@ export function ApiExample() {
 }
 ```
 
-The API is the actual Embla 8.6.0 instance, including events, `reInit`, `plugins`, `scrollTo`, `scrollProgress`, and `destroy`. Keep plugin instances stable. Plugins are not removed by motion mode changes: pause autoplay and independent plugin animation under reduced/none yourself and provide pause controls. Cadence clamps engine interpolation even when an API or plugin requests `jump=false`.
+The API is the actual Embla 8.6.0 instance, including events, `reInit`, `plugins`, `scrollTo`, `scrollProgress`, and `destroy`. Keep plugin instances stable. Plugins are not removed by clock changes: pause autoplay and independent plugin animation yourself and provide pause controls. Cadence clamps engine interpolation even when an API or plugin requests `jump=false`.
 
 ## Alignment and initial position
 
@@ -856,70 +835,6 @@ export function CustomControlsExample() {
 }
 ```
 
-## Without motion
-
-The first collection explicitly fixes `mode="none"`; its position updates immediately while dragging remains available. The second explicitly restores full mode inside this example, still respecting the system reduced-motion preference. Other examples inherit the header. Install the provider from `@cadence/cadence-provider`.
-
-<ComponentExample name="without-motion" />
-
-```tsx
-import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from "@/components/cadence/carousel";
-import { CadenceProvider } from "@/components/cadence/lib/provider";
-
-export function WithoutMotionExample() {
-  return (
-    <div className="w-full max-w-lg px-12 py-12">
-      <div className="grid gap-12">
-        <CadenceProvider mode="none">
-          <div className="grid gap-3">
-            <p className="text-sm font-medium">Fixed none</p>
-            <Carousel
-              aria-label="Immediate projects"
-              tabIndex={0}
-              className="w-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <CarouselContent className="touch-pan-y">
-                {[1, 2, 3, 4].map((slide) => (
-                  <CarouselItem key={slide} aria-label={`${slide} of 4`}>
-                    <div className="flex h-36 items-center justify-center rounded-xl border bg-muted text-3xl font-semibold">
-                      {slide}
-                    </div>
-                  </CarouselItem>
-                ))}
-              </CarouselContent>
-              <CarouselPrevious />
-              <CarouselNext />
-            </Carousel>
-          </div>
-        </CadenceProvider>
-        <CadenceProvider mode="full">
-          <div className="grid gap-3">
-            <p className="text-sm font-medium">Nested full</p>
-            <Carousel
-              aria-label="Nested full projects"
-              tabIndex={0}
-              className="w-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <CarouselContent className="touch-pan-y">
-                {[1, 2, 3, 4].map((slide) => (
-                  <CarouselItem key={slide} aria-label={`${slide} of 4`}>
-                    <div className="flex h-36 items-center justify-center rounded-xl border bg-muted text-3xl font-semibold">
-                      {slide}
-                    </div>
-                  </CarouselItem>
-                ))}
-              </CarouselContent>
-              <CarouselPrevious />
-              <CarouselNext />
-            </Carousel>
-          </div>
-        </CadenceProvider>
-      </div>
-    </div>
-  );
-}
-```
-
 ## When to use
 
 - Browse a short collection of related projects, cards or photos.
@@ -956,21 +871,19 @@ Authored intensity is **medium**: Embla owns collection travel and the final sna
 | Phase | Recipe | Behaviour |
 | --- | --- | --- |
 | Enter | `enter.pop/one-shot` | One short opacity envelope on the outer root when the carousel is inserted independently. Navigation, re-initialisation and retained surfaces never replay it, and nested slide content inserted with the surface shares that cause instead of adding a second entrance. |
-| Interaction | `data.transition/one-shot` | `data.transition/one-shot`, engine form: Embla alone translates the track. Default duration.base maps to 22 attraction units via carouselClock; timeScale scales it. Explicit full-mode opts.duration remains native. |
+| Interaction | `data.transition/one-shot` | `data.transition/one-shot`, engine form: Embla alone translates the track. Default duration.base maps to 22 attraction units via carouselClock. Explicit opts.duration remains native. |
 | Interruption | — | Next/previous/drag retarget Embla's existing location and velocity. Release uses the effective base clock, including breakpoint options, instead of a hard-coded release duration. |
-| Reduced | — | The opacity envelope stays as short local feedback. Track and loop relocation transforms retain the correct state position. Direct dragging remains available. All autonomous engine interpolation is zero; no CSS/Motion transform animation is added. |
-| None | — | Same immediate state positioning, with every engine duration zero even for explicit API/plugin duration requests, and no entrance opacity, delay or transition. |
 | Slide text | `text.change/changed-runs` | A direct plain string CarouselItem child changes in place without re-laying out the slide; rich slide trees and unchanged text remain composed and do not replay. A change observed while the slide is outside the viewport reaches its latest value immediately. |
 | Slide number | `number.roll/reels` | A direct finite number CarouselItem child rolls compactly between values; formatted, formatted-string or rich numeric content stays caller-composed. |
-| Buttons | — | Composed Button owns its declared feedback.press recipe; reduced/none remove press scale. Static control placement/vertical rotation are layout. |
+| Buttons | — | Composed Button owns its declared feedback.press recipe. Static control placement/vertical rotation are layout. |
 
-A mode downgrade settles autonomous navigation without resetting selection. A held drag keeps its
+A clock change settles autonomous navigation without resetting selection. A held drag keeps its
 native position and ownership; its release reaches the current engine target immediately. Local authored
 tokens and effective overrides supply the default clock, while real API reInit/breakpoint/plugin options
-retain their native precedence. Mode and clock edits keep the instance and plugin identities.
+retain their native precedence. Clock edits keep the instance and plugin identities.
 Hidden/offscreen, print and forced-colours cancel owned settling without replay on restoration. Engine friction,
 geometry and momentum destinations remain Embla-owned. Independent plugin animations remain
-caller-owned. Removing the track transform would display the wrong slide and is not reduction.
+caller-owned. Removing the track transform would display the wrong slide; immediate means the correct state position.
 
 ## Keyboard and accessibility
 
@@ -1004,7 +917,7 @@ text/number paint of a plain slide child.
 
 - Preserve opts, plugins, setApi, useCarousel and all native part props when adapting examples.
 - Use the exposed Embla API for selection rather than applying another transform to the track.
-- Keep selected position under reduced/none; assert the lack of interpolation, not transform:none.
+- Keep the selected position under a zero duration; assert the lack of interpolation, not transform:none.
 - Use Button for individual actions, Tabs for directly named panels, and Scroll Area for long content.
 
 ---

@@ -115,27 +115,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -221,13 +200,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -235,7 +214,7 @@ Copy all Manual files at their listed relative paths, including the provider, mo
 geometry, text, number, surface-presence and local media helpers. Empty uses `motion`
 and `class-variance-authority` and is a Client Component. Server-rendered content is
 visible immediately; hydration does not replay entrance. `CadenceProvider` is optional
-and controls full/reduced/none and the shared clock.
+and scopes the shared token clock.
 
 The icon examples also need `lucide-react`. The recovery examples use Button or its
 `buttonVariants` export; install Button when retaining those imports:
@@ -540,14 +519,14 @@ export function EmptyWithoutMedia() {
 
 Authored intensity is **medium**: One empty region coordinates surface opacity, readable height, changed display text, quantity reels and local media replacement while recovery controls retain native ownership.
 
-| Cause / owner | Recipe / form | Full | Reduced | None |
-| --- | --- | --- | --- | --- |
-| Insert / retained removal, Empty root | `enter.pop/one-shot`, `exit.fade/one-shot` | One opacity envelope | Short opacity | Immediate |
-| Later readable content height / root or owning parent | `geometry.resize/measured` | Clamped measured height | Immediate | Immediate |
-| Plain Title, Description and Content strings | `text.change/changed-runs` | Changed-only opacity, no stagger | Short opacity | Immediate |
-| Direct numeric children in those three parts | `number.roll/reels` | Compact place-value reels | Immediate | Immediate |
-| Current EmptyMedia visual identity changes | `data.transition/one-shot` | Local opacity replacement | Short opacity | Immediate |
-| Root/media surfaces and explicit display foreground | `state.color/css-transition` | Scoped colour | Short colour | Immediate |
+| Cause / owner                                         | Recipe / form                              | Action                           |
+| ----------------------------------------------------- | ------------------------------------------ | -------------------------------- |
+| Insert / retained removal, Empty root                 | `enter.pop/one-shot`, `exit.fade/one-shot` | One opacity envelope             |
+| Later readable content height / root or owning parent | `geometry.resize/measured`                 | Clamped measured height          |
+| Plain Title, Description and Content strings          | `text.change/changed-runs`                 | Changed-only opacity, no stagger |
+| Direct numeric children in those three parts          | `number.roll/reels`                        | Compact place-value reels        |
+| Current EmptyMedia visual identity changes            | `data.transition/one-shot`                 | Local opacity replacement        |
+| Root/media surfaces and explicit display foreground   | `state.color/css-transition`               | Scoped colour                    |
 
 Appearance, safe height, surface/foreground, owned strings and quantities are default
 capabilities. A measured parent region owns geometry once when present; Empty delegates
@@ -558,8 +537,8 @@ retain their structure and their own owners. Numeric-looking strings are text.
 Mount an Empty inside `AnimatePresence` to retain its exit; without a surviving owner,
 removal is immediate. Retained outgoing content is inert and aria-hidden, with no
 duplicate recovery action or announcement. Rapid revisions target current content.
-None and zero clock cancel pending effects; live reduction also finishes height and
-reels. Restoring full does not replay a settled action.
+A zero clock settles height and reels before the next paint and cancels pending
+effects. A restored clock does not replay a settled action.
 
 Media replacement tracks the direct supplied visual's type, key or image `src`. Give
 same-type illustrations distinct keys when replacing them. Only the current media

@@ -148,27 +148,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -254,13 +233,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -272,8 +251,8 @@ directories and shipped `"use client"` directives. Complete the linked manual
 base setup with Cadence theme CSS and ensure Tailwind CSS v4 scans the copied
 files. No additional Data Table stylesheet is required. Apply
 `bg-background text-foreground` to your application root. `CadenceProvider` is
-optional: without it, the controls follow the system motion preference; use it
-to choose a local mode or clock. All imports in Usage and the examples, including
+optional: without it, the controls use the document clock; a provider scopes a
+subtree's tokens. All imports in Usage and the examples, including
 Button and the provider, are already covered by this installation graph.
 
 Keep the exact `@tanstack/react-table@9.3.1` dependency. This file uses v9's
@@ -313,11 +292,10 @@ The caller-owned minimum height in Usage reserves room
 for ten rows, so filtering does not move the footer; retune or omit it for your
 page size and typography. While that reserve holds, the measured frame height
 has not changed, so there is nothing to animate. Row order, cell strings and
-quantities follow the committed result in every mode, and the frame springs only
+quantities follow the committed result, and the frame springs only
 its committed shrink. The installed
 Button, Checkbox and Dropdown Menu retain their own press, indicator and popup
-recipes: full uses their authored motion, reduced drops scale and retains fades,
-and none settles immediately.
+recipes at their authored timing.
 
 ## Usage
 
@@ -634,31 +612,6 @@ export function NativeContainer() {
 
 ```
 
-## Without motion
-
-This explicit local provider fixes only this specimen to none. Open Columns, select rows, and sort normally: menus appear on their first visible frame with zero motion duration, checkmarks switch immediately, and buttons do not scale. Other examples inherit the page header and system preference.
-
-<ComponentExample name="without-motion" />
-
-```tsx
-"use client";
-
-import { DataTableDemo, type Payment } from "@/components/cadence/data-table";
-import { CadenceProvider } from "@/components/cadence/lib/provider";
-
-const applicationPayments: Payment[] = [
-  { id: "invoice-1", email: "lee@example.com", amount: 42, status: "pending" },
-  { id: "invoice-2", email: "sam@example.com", amount: 125, status: "processing" },
-  { id: "invoice-3", email: "ada@example.com", amount: 316, status: "success" },
-  { id: "invoice-4", email: "max@example.com", amount: 88, status: "failed" },
-];
-
-export function WithoutMotion() {
-  return <CadenceProvider mode="none"><DataTableDemo data={applicationPayments} /></CadenceProvider>;
-}
-
-```
-
 ## When to use
 
 - Payment lists with sortable emails and small client-side collections.
@@ -743,14 +696,12 @@ revision rolls. Text and digits keep their exact identity: the amount keeps its
 | Checkbox or menu check | opacity and scale | `state.morph/one-shot` | yes |
 | Columns or Actions opening | opacity and a short anchor-side approach | `popup.anchored/one-shot` | yes |
 | Menu closing | opacity exit, no anchor movement | `exit.fade/one-shot` | yes |
-| reduced | row and menu opacity, no row travel, no reels, no measured frame height | the same recipes, zero travel | live cancellation |
-| none | every declared property, delay and loop at zero, colour included; the semantic result is immediate | the same recipes, zero clock | cancels active work |
 
 Recipes and timing tokens belong to the installed runtime: presets come from
 `lib/motion.ts` and are never restated here as literal durations. Dropdown Menu keeps
-its local clock, including timeScale and reducedDurationScale, even through a portal
-inside a differently configured provider. This block adds no loop, timer, stagger or
-permanent `will-change`, and it writes no local motion literal.
+its local clock even through a portal inside a differently configured provider.
+This block adds no loop, timer, stagger or permanent `will-change`, and it writes
+no local motion literal.
 
 ## Keyboard and accessibility
 
@@ -781,8 +732,9 @@ block is intended for paginated collections, not an unbounded dataset benchmark.
 With the caller-owned minimum removed, the result region follows the visible row
 count. The frame animates a committed shrink; growth settles to native layout at
 once, so content below the table moves immediately when a background update adds
-rows. Under none both directions are immediate. Only the frame reflows nearby
-controls: native cells keep their destination width and never continuously rewrap.
+rows, and a zero duration makes both directions immediate. Only the frame reflows
+nearby controls: native cells keep their destination width and never continuously
+rewrap.
 The block measures the frame once per committed change and reads no layout during
 render. Reserve space in the surrounding application layout when background updates
 must keep neighbouring content still.
@@ -792,7 +744,7 @@ must keep neighbouring content still.
 - Keep Base UI `render`, Dropdown Menu groups, native table markup and stable row IDs.
 - Register v9 features, row models, sorting and filtering functions explicitly.
 - Keep data fetching, validation, stale selection cleanup and URL state caller-owned.
-- Preserve all three modes of the composed controls. Table still owns row height, column width and wrapping; this block owns only the frame height, one transform per surviving row, the arriving row's opacity and the owned readouts.
+- Preserve the composed controls' own recipes. Table still owns row height, column width and wrapping; this block owns only the frame height, one transform per surviving row, the arriving row's opacity and the owned readouts.
 - Related: [Table](/components/table), [Checkbox](/components/checkbox),
   [Dropdown Menu](/components/dropdown-menu), [Pagination](/components/pagination).
 

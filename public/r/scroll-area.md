@@ -103,27 +103,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -209,13 +188,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -223,8 +202,8 @@ Copy the component and the shared Cadence files the CLI lists into the same
 `cadence/` tree so the relative imports resolve. Preserve the component's `"use client"` directive.
 Complete the base theme setup linked above and ensure Tailwind scans the copied
 files. The shared motion runtime, provider and text/number helpers are part of the
-item's installation graph; `CadenceProvider` is optional because the runtime falls
-back to the system preference.
+item's installation graph. Standalone components use the document clock;
+the optional `CadenceProvider` scopes a subtree's tokens.
 
 Usage, Vertical scrolling, Horizontal scrolling, Both axes and Without overflow
 use serializable props and children and can be composed in a Server Component.
@@ -272,8 +251,8 @@ scrolling and viewport resize; content-only growth can leave the thumb stale unt
 one of those occurs because this wrapper has no Content part. The caller owns
 entries, dimensions, scrolling to new data, pagination and virtualization.
 
-Scroll Area keeps native scrolling in full, reduced and none. Native thumb positioning stays
-functional and no smoothing, automatic scrolling or resize interpolation is added. Authored motion is
+Scroll Area keeps native scrolling. Native thumb positioning stays functional
+and no smoothing, automatic scrolling or resize interpolation is added. Authored motion is
 limited to the track the primitive inserts when overflow appears, scoped thumb/focus colour and bounded
 direct display content. Native wheel, touch momentum and keyboard scrolling follow the
 browser/platform policy. Application-added smooth scrolling or animation remains caller-owned; the
@@ -534,7 +513,7 @@ export function ChangingContentExample() {
 ## Nested areas and direct display content
 
 A ScrollArea nests inside another ScrollArea's content: each keeps its own native
-viewport, tracks and mode, and pointer or wheel input resolves against the area the
+viewport and tracks, and pointer or wheel input resolves against the area the
 pointer is over. The nested lanes also pass one direct number child and one direct
 string child of their viewport, so `scroll-area-number` and `scroll-area-text` update
 that display in place while the surrounding board stays untouched. Rich children keep
@@ -615,17 +594,16 @@ ref API is invented; query its slot from the root for application-owned imperati
 
 Authored intensity is **subtle**: Track opacity, scoped thumb and focus colour, changed text and compact quantity reels stay local while native scrolling, thumb geometry and content layout remain the direct owner.
 
-| Recipe | Owner and full behaviour | reduced | none |
-| --- | --- | --- | --- |
-| `data.transition/one-shot` | The track the primitive inserts when overflow appears fades in from its current paint. Removal is the primitive's own unmount, not a retained exit. | Short opacity. | Immediate visibility. |
-| `state.color/css-transition` | The thumb's declared background and the viewport's declared foreground/focus paint, `duration.fast`/`ease.out`; focus within the viewport settles the whole paint immediately. | Short colour; focus-gated paint immediate. | Zero duration and delay. |
-| `text.change/changed-runs` | Changed runs of a direct plain string child only; unchanged graphemes keep their identity and rich children keep their tree. | Changed-text opacity only. | Exact text immediately. |
-| `number.roll/reels` | Changed places of a direct numeric child, compact reels; scroll offsets, extents and identifiers are never counters. | Exact value immediately. | Exact value immediately. |
+| Recipe | Action |
+| --- | --- |
+| `data.transition/one-shot` | The track the primitive inserts when overflow appears fades in from its current paint. Removal is the primitive's own unmount, not a retained exit. |
+| `state.color/css-transition` | The thumb's declared background and the viewport's declared foreground/focus paint, `duration.fast`/`ease.out`; focus within the viewport settles the whole paint immediately. |
+| `text.change/changed-runs` | Changed runs of a direct plain string child only; unchanged graphemes keep their identity and rich children keep their tree. |
+| `number.roll/reels` | Changed places of a direct numeric child, compact reels; scroll offsets, extents and identifiers are never counters. |
 
-Thumb translation, scroll extent, corner geometry and content layout stay native in every mode: the
+Thumb translation, scroll extent, corner geometry and content layout stay native: the
 primitive positions the thumb from actual scroll geometry and the browser owns momentum and snapping.
-A live downgrade cancels the reel clock and keeps only short opacity and colour; none or a zero recipe
-clock settles every authored writer without disabling direct scrolling.
+A zero duration settles every authored writer without disabling direct scrolling.
 
 Upstream focus-ring and colour feedback are now issued through the shared colour owner. Native wheel,
 touch momentum and keyboard scrolling follow browser/platform preferences. Caller-added smooth

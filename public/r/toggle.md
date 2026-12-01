@@ -104,27 +104,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -210,13 +189,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -226,11 +205,11 @@ The geometry and text registry dependencies are required imports even without a 
 
 Complete the base theme setup linked above and ensure Tailwind scans the copied
 files. Toggle needs no additional item-specific CSS or external asset. The
-default renderer uses `feedback.press` for its primitive label press scale in full; reduced and
-none keep the inner scale at rest. Pressed colours still communicate
-state in every mode. Standalone toggles follow the system motion preference;
-the optional `CadenceProvider` controls a subtree's mode and timing. A nested
-full scope still respects system reduced motion.
+default renderer uses `feedback.press` for its primitive label press scale.
+Pressed colours still communicate
+state. Standalone toggles use the document clock;
+the optional `CadenceProvider` scopes a subtree's tokens, and a nested
+provider inherits whatever its CSS does not override.
 
 Usage, the top specimen, With a label, Controlled and Inside a form use icons.
 They need this example-only dependency; Toggle itself does not:
@@ -247,12 +226,12 @@ npx shadcn@latest add @cadence/button
 
 For manual installation, follow Button's Manual tab and copy its complete recursive
 payload, including its numeric presentation dependency; Toggle alone does not install
-Button's full source closure. Variants, Sizes, Disabled and Explicit motion scopes need only Toggle
+Button's full source closure. Variants, Sizes and Disabled need only Toggle
 and the included helpers. The site's preview shell is not consumer setup.
 
 In Next.js App Router, Changing label, Controlled and Inside a form need a client module for
 `useState`, change handlers and click or submit handlers. Usage, Variants,
-Sizes, With a label, Disabled and Explicit motion scopes can be composed in a
+Sizes, With a label and Disabled can be composed in a
 synchronous Server Component with the shown JSX and serializable props. A
 caller ref, event handler, function-valued `render`, `className(state)` or
 `style(state)`, or a client-side hook such as `useState` or `useRef` needs a
@@ -460,36 +439,6 @@ export function ToggleForm() {
 }
 ```
 
-## Explicit motion scopes
-
-The first toggle is inside a fixed none provider from its first DOM appearance. The second explicitly overrides that outer scope with full; the system reduced-motion preference still wins. Ordinary examples inherit the site header.
-
-<ComponentExample name="without-motion" />
-
-```tsx
-import { CadenceProvider } from "@/components/cadence/lib/provider";
-import { Toggle } from "@/components/cadence/toggle";
-
-export function StaticToggle() {
-  return (
-    <CadenceProvider mode="none">
-      <div className="flex flex-wrap gap-4">
-        <div data-testid="initial-none">
-          <Toggle aria-label="Static toggle On" defaultPressed>
-            On
-          </Toggle>
-        </div>
-        <CadenceProvider mode="full">
-          <div data-testid="explicit-full">
-            <Toggle aria-label="Explicit full toggle Press">Press</Toggle>
-          </div>
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
-  );
-}
-```
-
 ## Changing label
 
 <ComponentExample name="changing-label" />
@@ -565,9 +514,9 @@ Authored intensity is **subtle**: Independent opacity, content sizing and change
 | Label/size revision | measured width/height on unconstrained safe axes | `geometry.resize/measured` | yes |
 | Primitive label revision | retained graphemes, changed-run opacity | `text.change/changed-runs` | yes |
 
-Full plays applicable effects. Reduced keeps short opacity/colour and makes geometry
-immediate, without press scale. None settles every property and label immediately.
-Live downgrades cancel current clocks; zero timeScale retains the native held state.
+Every part performs its authored recipe at the authored timing. An action that cannot
+prove its target commits its semantic result immediately at zero duration and retains
+the native held state, without playing a quieter variant.
 Selected state follows Base UI immediately and survives release and timing changes.
 
 Direct string and number children are option labels, including numeric-looking text:

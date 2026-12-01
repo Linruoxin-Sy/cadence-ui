@@ -101,27 +101,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -207,13 +186,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -231,14 +210,14 @@ CSS fallback; do not replace the real input with one input per slot. Its
 `nonce` prop supports the injected runtime style tag when your CSP requires
 one; review `noScriptCSSFallback` separately for your application's CSP.
 
-Full mode fades a later-inserted slot group once, replaces only the character whose
-position changed, and transitions each slot's own border, background and character
-colour; reduced keeps opacity-only feedback, and none shows characters and colours
-immediately. Invalid state or real DOM focus inside a slot settles that slot's paint at
-its target. The mirrored active slot is not DOM focus, so its colour stays an eligible
-transition, and the caret never blinks. Standalone inputs follow the system motion
-preference. The optional `CadenceProvider` controls mode and timing; an explicit
-nested full scope still respects system reduced motion.
+A later-inserted slot group fades once, replaces only the character whose position
+changed, and transitions each slot's own border, background and character colour.
+Invalid state or real DOM focus inside a slot settles that slot's paint at its
+target, and a palette that cannot be proved commits the same way. The mirrored
+active slot is not DOM focus, so its colour stays an eligible transition, and the
+caret never blinks. Standalone inputs use the document clock; the optional
+`CadenceProvider` scopes a subtree's tokens. The same authored timing applies
+everywhere the field is composed.
 
 Controlled needs [Button](/components/button) and [Label](/components/label).
 Invalid, Disabled and read-only, and the top specimen also use Label:
@@ -261,9 +240,9 @@ The site's preview shell is not consumer setup.
 
 In Next.js App Router, Controlled needs a caller client module for its state,
 change/completion handlers and clear button. Grouped numeric codes and paste
-needs one for its function-valued `pasteTransformer`. Usage, Without a
-separator and Explicit motion scopes can use synchronous Server Components
-with the shown serializable props. Invalid, Disabled and read-only, and the
+needs one for its function-valued `pasteTransformer`. Usage and Without a
+separator can use synchronous Server Components with the shown serializable
+props. Invalid, Disabled and read-only, and the
 top specimen use synchronous `useId` only; that hook alone does not require a
 client boundary. Keep their shown client directives when copying the examples.
 Caller refs, event handlers, function-valued `render`, `useState` or `useRef`
@@ -514,42 +493,6 @@ export function PasteCode() {
 }
 ```
 
-## Explicit motion scopes
-
-The filled first code is fixed to none from the moment its DOM appears. The second input explicitly requests full inside that none provider, subject to the system reduced-motion preference. Ordinary inputs inherit the header; the caret never blinks.
-
-<ComponentExample name="without-motion" />
-
-```tsx
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/cadence/input-otp";
-import { CadenceProvider } from "@/components/cadence/lib/provider";
-
-export function StaticCode() {
-  return (
-    <CadenceProvider mode="none">
-      <div className="grid gap-4">
-        <div data-testid="initial-none">
-          <InputOTP maxLength={1} value="1" aria-label="Static code">
-            <InputOTPGroup>
-              <InputOTPSlot index={0} />
-            </InputOTPGroup>
-          </InputOTP>
-        </div>
-        <CadenceProvider mode="full">
-          <div data-testid="explicit-full">
-            <InputOTP maxLength={1} aria-label="Explicit full input-otp">
-              <InputOTPGroup>
-                <InputOTPSlot index={0} />
-              </InputOTPGroup>
-            </InputOTP>
-          </div>
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
-  );
-}
-```
-
 ## When to use
 
 - A short code the user reads from another surface: a login code, an email
@@ -601,15 +544,15 @@ The real input stays the only editor node. Cadence never mirrors, copies or re-m
 the code, so typing, selection, composition, autofill and completion are always the
 browser's own.
 
-| Recipe / form | Owner and full behaviour | reduced | none |
-| ------------- | ------------------------ | ------- | ---- |
-| `data.transition/one-shot` | One opacity entrance on a slot group inserted into an already-presented page. A hidden, inert or unusable group keeps native paint, and a group that is already on screen is never faded in. | Short opacity. | Immediate. |
-| `text.change/changed-runs` | Only the slot whose character changed replaces that character inside its fixed box, opacity only, with no per-slot stagger. Unchanged slots and caret moves do not replay, clearing a position is immediate, and an unprovable glyph copy keeps the exact native character. | Opacity only where the lane is safe. | Final character immediately. |
-| `state.color/css-transition` | Each slot's owned border, background and character foreground, all on one scoped colour clock. Invalid state or real DOM focus-within settles every declared property at its target; a palette we cannot prove does the same. The active ring is shadow geometry and stays immediate. | Short eligible colour. | Zero duration and delay. |
+| Recipe / form | Action |
+| --- | --- |
+| `data.transition/one-shot` | One opacity entrance on a slot group inserted into an already-presented page. A hidden, inert or unusable group keeps native paint, and a group that is already on screen is never faded in. |
+| `text.change/changed-runs` | Only the slot whose character changed replaces that character inside its fixed box, opacity only, with no per-slot stagger. Unchanged slots and caret moves do not replay, clearing a position is immediate, and an unprovable glyph copy keeps the exact native character. |
+| `state.color/css-transition` | Each slot's owned border, background and character foreground, all on one scoped colour clock. Invalid state or real DOM focus-within settles every declared property at its target; a palette we cannot prove does the same. The active ring is shadow geometry and stays immediate. |
 
-The native input owns caret, selection, paste and completion throughout. Live reduction
-finishes an eligible colour or character replacement, and `none` or a zero clock cancels
-them without touching the accepted code. Unmounting a slot clears its writer, and parent
+The native input owns caret, selection, paste and completion throughout. A live clock change
+cancels an eligible colour or character replacement, and a zero duration cancels it without
+touching the accepted code. Unmounting a slot clears its writer, and parent
 removal never holds the field in a retained fade.
 
 ## Keyboard interactions

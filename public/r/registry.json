@@ -2485,7 +2485,7 @@
               {
                 "relationship": "default",
                 "owner": "data-table",
-                "reason": "The bounded frame around the native table owns one measured block-size transition for a committed shrink; growth, a focused or pointer-held row and reduced/none resolve to native layout immediately."
+                "reason": "The bounded frame around the native table owns one measured block-size transition for a committed shrink; growth, and a focused or pointer-held row resolve to native layout immediately."
               },
               {
                 "relationship": "inherited",
@@ -4331,7 +4331,7 @@
               {
                 "relationship": "default",
                 "owner": "progress",
-                "reason": "The indicator owns one theme-clock opacity pulse only while the primitive reports indeterminate and the host is visible; reduced and none release it and keep the static fill."
+                "reason": "The indicator owns one theme-clock opacity pulse only while the primitive reports indeterminate and the host is visible; a hidden or print host releases it and keeps the static fill."
               }
             ],
             "state.color/css-transition": [
@@ -5191,7 +5191,7 @@
               {
                 "relationship": "default",
                 "owner": "sidebar",
-                "reason": "A plain numeric MenuBadge rolls only its changed digit places; reduced and none settle the count immediately and a hidden lane never starts a reel."
+                "reason": "A plain numeric MenuBadge rolls only its changed digit places; a hidden lane never starts a reel and an unprovable count settles immediately."
               },
               {
                 "relationship": "inherited",
@@ -5259,7 +5259,7 @@
               {
                 "relationship": "default",
                 "owner": "skeleton",
-                "reason": "A visible busy placeholder owns the theme-clock opacity pulse on its own host; idle and downgraded modes carry no loop."
+                "reason": "A visible busy placeholder owns the theme-clock opacity pulse on its own host; an idle or hidden host carries no loop."
               }
             ],
             "geometry.resize/measured": [
@@ -5336,7 +5336,7 @@
               {
                 "relationship": "default",
                 "owner": "slider",
-                "reason": "The track, the range, the thumb ring and the thumb face each own one scoped paint set; real DOM focus or invalid state settles that owner's declared paint immediately in every mode."
+                "reason": "The track, the range, the thumb ring and the thumb face each own one scoped paint set; real DOM focus or invalid state settles that owner's declared paint immediately."
               }
             ]
           }
@@ -5404,7 +5404,7 @@
               {
                 "relationship": "default",
                 "owner": "spinner",
-                "reason": "The visible glyph owns the theme-clock rotation; hidden, offscreen, retained and downgraded states release it instead of pinning a static animation."
+                "reason": "The visible glyph owns the theme-clock rotation; hidden, offscreen and retained states release it instead of pinning a static animation."
               }
             ],
             "geometry.resize/measured": [

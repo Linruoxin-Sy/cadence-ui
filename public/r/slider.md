@@ -87,27 +87,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -193,13 +172,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -215,17 +194,16 @@ provider. The provider files and `motion` package remain required imports.
 Complete the base theme setup linked above and ensure Tailwind scans the copied
 files. Slider needs no additional item-specific CSS, icon package or external
 asset. A later-inserted slider fades in once on its root; the decorative thumb
-face owns the press scale in full, while reduced and none keep that scale at one
-with a zero clock. Pointer and keyboard values still update immediately in every
-mode, and the fill is never animated: it follows Base UI's accepted geometry.
+face owns the press scale. Pointer and keyboard values still update immediately,
+and the fill is never animated: it follows Base UI's accepted geometry.
 The track, the range, the thumb ring and the thumb face each own one scoped
 colour clock, and real DOM focus settles that owner's paint immediately.
-Standalone sliders follow the system motion preference. The optional
-`CadenceProvider` controls a subtree's mode and timing; nested full still
-respects system reduced motion.
+Standalone sliders use the document clock. The optional
+`CadenceProvider` scopes a subtree's tokens, and a nested provider inherits
+whatever its CSS does not override.
 
 Usage, the top specimen, Range, Vertical, Disabled, Thumb collisions, Thumb
-alignment and Explicit motion scopes use only Slider and its included helpers.
+alignment use only Slider and its included helpers.
 Controlled also needs [Button](/components/button):
 
 ```install
@@ -245,8 +223,8 @@ not consumer setup.
 
 In Next.js App Router, Usage, Controlled and Range need a client module for
 their `useState` and value-change handlers; Controlled also handles an external
-button click. Vertical, Disabled, Thumb collisions, Thumb alignment and Explicit
-motion scopes can be composed in a synchronous Server Component with the shown
+button click. Vertical, Disabled, Thumb collisions and Thumb alignment
+can be composed in a synchronous Server Component with the shown
 JSX and serializable props; their existing client directives may also be kept.
 An event handler, a function-valued `render`, `className(state)` or `style(state)`,
 or a client-side hook such as `useState` or `useRef` needs a caller client
@@ -466,34 +444,6 @@ export function SliderAlignment() {
 }
 ```
 
-## Explicit motion scopes
-
-The first slider is explicitly `none` from its first render. Its value still follows pointer and keyboard input immediately, with no press scale. The second explicitly restores `full` inside that scope, subject to the system reduced-motion preference. Ordinary examples inherit the site header.
-
-<ComponentExample name="without-motion" />
-
-```tsx
-"use client";
-
-import { CadenceProvider } from "@/components/cadence/lib/provider";
-import { Slider } from "@/components/cadence/slider";
-
-export function StaticSlider() {
-  return (
-    <CadenceProvider mode="none">
-      <div className="grid w-full max-w-72 gap-6">
-        <div data-testid="initial-none">
-          <Slider defaultValue={50} aria-label="Static slider" />
-        </div>
-        <CadenceProvider mode="full">
-          <Slider defaultValue={50} aria-label="Explicit full slider" />
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
-  );
-}
-```
-
 ## When to use
 
 - A value where the rough position matters more than the exact number: volume,
@@ -542,23 +492,23 @@ springs back on release, the same press language as `button` and `toggle`. The n
 positional layer keeps the coordinate box, the hit target and the focus ring, so the press
 never moves what the pointer is aiming at or clips the ring.
 
-| Recipe / form | Owner and full behaviour | reduced | none |
-| ------------- | ------------------------ | ------- | ---- |
-| `data.transition/one-shot` | One opacity entrance on a slider inserted into an already-presented page, with already-correct value geometry. A presenting parent, a hidden host and an already-visible control keep native paint. | Short opacity. | Immediate. |
-| `feedback.press/one-shot` | The decorative thumb face scales to 0.97 while the drag is accepted and springs back on release; the native thumb never moves. | No scale; the ring and the fill carry the interaction. | No tween. |
-| `state.color/css-transition` | The track, the range, the thumb ring and the thumb face each own one scoped paint set on one clock. Real DOM focus settles that owner's declared paint at its target, and a palette we cannot prove does the same. | Short eligible colour. | Zero duration and delay. |
+| Recipe / form | Action |
+| --- | --- |
+| `data.transition/one-shot` | One opacity entrance on a slider inserted into an already-presented page, with already-correct value geometry. A presenting parent, a hidden host and an already-visible control keep native paint. |
+| `feedback.press/one-shot` | The decorative thumb face scales to 0.97 while the drag is accepted and springs back on release; the native thumb never moves. |
+| `state.color/css-transition` | The track, the range, the thumb ring and the thumb face each own one scoped paint set on one clock. Real DOM focus settles that owner's declared paint at its target, and a palette we cannot prove does the same. |
 
 Value input is never animated: the fill and the thumb follow Base UI's accepted geometry
 immediately, so a transition would make the fill trail the pointer by one frame per move.
 The range extent, thumb placement and indicator measurement therefore stay with the
-primitive in every mode. A programmatic value is also placed immediately: there is no
+primitive. A programmatic value is also placed immediately: there is no
 verified single-owner adapter for an authored retarget, so Slider does not claim a second
 position writer. A composed numeric readout belongs to its own display owner; it may roll
 on a discrete committed change and must stay immediate during direct manipulation.
 
-Live reduction removes the press scale and settles the entrance and colour clocks, while
+An unprovable target settles the entrance and colour clocks immediately, and
 the accepted value, native capture and an active pointer or keyboard operation keep their
-current position. `none` and a zero clock cancel every writer and delay. A native form reset
+current position. A native form reset
 stays Base UI's own path: Cadence adds no callback, revision or replay for it.
 
 ## Keyboard interactions

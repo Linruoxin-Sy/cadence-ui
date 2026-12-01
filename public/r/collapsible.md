@@ -110,27 +110,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 
 @layer base {
-  [data-motion='full'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 1 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='reduced'] {
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) * 0.6 * var(--cadence-time-scale, 1) + 0s * 1));
-  }
-  [data-motion='none'] {
-    --motion-duration-instant: calc(0s + 0s * 1);
-    --motion-duration-fast: calc(0s + 0s * 1);
-    --motion-duration-base: calc(0s + 0s * 1);
-    --motion-duration-slow: calc(0s + 0s * 1);
-    --motion-duration-page: calc(0s + 0s * 1);
-  }
   :root {
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
@@ -216,13 +195,13 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
 }
 ```
 
-The provider files above are required imports. Wrapping your application is optional; standalone components respect the system motion preference. To control a subtree, wrap it once:
+The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
 
 ```tsx
 import { CadenceProvider } from "@/components/cadence/lib/provider";
 
 export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider mode="full">{children}</CadenceProvider>;
+  return <CadenceProvider>{children}</CadenceProvider>;
 }
 ```
 
@@ -241,8 +220,8 @@ open the shared measured owner follows a direct plain-string content revision.
 Initially open server-rendered content retains its natural height.
 Outer padding and borders remain part of the closing box minimum; put
 decoration on a child when the closing endpoint must reach zero.
-Standalone components follow the system preference; use `CadenceProvider`
-to choose a product mode or override an inherited scope.
+Standalone components use the document clock; `CadenceProvider` scopes a
+subtree's tokens.
 
 The Usage, Controlled and Changing content examples need a client caller for
 their local state and event handlers. Use a client caller for refs or
@@ -472,7 +451,7 @@ export function ChangingContentExample() {
         {details && (
           <p className="mt-4">
             The disclosure measures its natural body and clamps the open shell to it. A plain-string body revision
-            animates; reduced and none modes update immediately.
+            animates at the authored timing; a target that cannot be measured commits immediately.
           </p>
         )}
       </CollapsibleContent>
@@ -508,38 +487,6 @@ export function CustomRenderExample() {
         <a href="/docs/installation">Read the installation guide</a> before adding your first component.
       </CollapsibleContent>
     </Collapsible>
-  );
-}
-```
-
-## Without motion
-
-This named example explicitly sets `none` for the first disclosure. The nested `full` provider restores its recipe, while the system reduced-motion preference still wins. Other examples inherit the site header mode and speed.
-
-<ComponentExample name="without-motion" />
-
-```tsx
-"use client";
-
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/cadence/collapsible";
-import { CadenceProvider } from "@/components/cadence/lib/provider";
-
-export function WithoutMotionExample() {
-  return (
-    <CadenceProvider mode="none">
-      <div className="grid gap-4">
-        <Collapsible defaultOpen>
-          <CollapsibleTrigger>Instant disclosure</CollapsibleTrigger>
-          <CollapsibleContent>No height transition runs here.</CollapsibleContent>
-        </Collapsible>
-        <CadenceProvider mode="full">
-          <Collapsible defaultOpen>
-            <CollapsibleTrigger>Nested full disclosure</CollapsibleTrigger>
-            <CollapsibleContent>The operating system can still reduce this transition.</CollapsibleContent>
-          </Collapsible>
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
   );
 }
 ```
@@ -605,12 +552,12 @@ Authored intensity is **medium**: Each disclosure shell owns one measured block 
 | Trigger focus/hover/disabled paint | Scoped surface and text colour; focus and an unprovable palette are immediate | `state.color/css-transition` | Yes, latest committed colour |
 | Plain trigger/body text | Changed graphemes only, no stagger | `text.change/changed-runs` | Yes, the newest diff replaces the old target |
 | Direct numeric trigger/body quantity | Changed place values only | `number.roll/reels` | Yes, retargets the current reel |
-| Initially open / reduced / none | Natural height and final paint, no entrance | `data.transition/one-shot` | Yes |
+| Initially open | Natural height and final paint, no entrance | `data.transition/one-shot` | Yes |
 
 Base UI owns panel mounting, hidden state, the native disclosure endpoint pair, and find-in-page behavior. The
 panel keeps one block-size owner: its native phase runs while the primitive opens or closes, and the shared
-measured owner follows a direct plain-string content revision only while the panel is open and idle. Reduced and
-none resolve the primitive's clock to zero, so a closing body commits immediately instead of holding empty space.
+measured owner follows a direct plain-string content revision only while the panel is open and idle. A closing body whose
+target cannot be measured commits at zero duration instead of holding empty space.
 The inner body is the only content paint owner; a plain trigger or body string keeps its own changed-run host, and
 a direct numeric quantity keeps its own reel host. Rich caller children keep their native text identity.
 
@@ -640,7 +587,7 @@ One ResizeObserver per mounted content panel, disconnected on unmount. Closed co
 
 - Use boolean `open`, not Accordion's array value API.
 - Keep content lifecycle props on Content and preserve the content-inner child slot.
-- Preserve all three exports and the full/reduced/none branch.
+- Preserve all three exports and the measured block-size path.
 - A plain string/number child gets its own display host; arbitrary rich children are not rewritten.
 - Related: Accordion for grouped sections; Tabs for alternate views.
 
