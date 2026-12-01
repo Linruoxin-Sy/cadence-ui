@@ -4,7 +4,6 @@ import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { useId, useRef, useState } from "react";
 import { Button } from "@/registry/cadence/button";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/registry/cadence/hover-card";
-import { CadenceProvider } from "@/registry/cadence/lib/provider";
 
 function ReviewerCard() {
   return (
@@ -140,20 +139,16 @@ function ControlledReviewer() {
 
 function HoverCardMotionScopes() {
   return (
-    <CadenceProvider mode="none">
-      <div className="flex flex-wrap gap-3">
-        <HoverCard>
-          <HoverCardTrigger render={<Button variant="outline" />}>Open without motion</HoverCardTrigger>
-          <HoverCardContent data-testid="initial-none">Immediate preview</HoverCardContent>
-        </HoverCard>
-        <CadenceProvider mode="full">
-          <HoverCard>
-            <HoverCardTrigger render={<Button variant="outline" />}>Open nested full</HoverCardTrigger>
-            <HoverCardContent data-testid="nested-full">The OS preference still wins</HoverCardContent>
-          </HoverCard>
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
+    <div className="flex flex-wrap gap-3">
+      <HoverCard>
+        <HoverCardTrigger render={<Button variant="outline" />}>Open without motion</HoverCardTrigger>
+        <HoverCardContent data-testid="initial-none">Immediate preview</HoverCardContent>
+      </HoverCard>
+      <HoverCard>
+        <HoverCardTrigger render={<Button variant="outline" />}>Open nested full</HoverCardTrigger>
+        <HoverCardContent data-testid="nested-full">The OS preference still wins</HoverCardContent>
+      </HoverCard>
+    </div>
   );
 }
 

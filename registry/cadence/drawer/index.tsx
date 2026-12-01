@@ -205,7 +205,6 @@ function DrawerOverlaySurface({
         ...elementProps,
         ...paint,
         "data-slot": "drawer-overlay",
-        "data-motion": cm.mode,
         "data-cadence-scope": "",
         className: cn(
           "fixed inset-0 isolate z-50 min-h-dvh bg-black/50 opacity-[calc(1_-_var(--drawer-swipe-progress,0))]",
@@ -419,7 +418,6 @@ function DrawerPopupSurface({
     geometry.current.commit(transaction.revision("content", revision, node), {
       // A snap-point drawer's shell height is the native snap transaction's, and a
       // direct swipe must recompute immediately instead of interpolating beside it.
-      reduced: cm.reduced || state.swiping,
       transition: parameters.transition,
       available: state.open && !hasSnapPoints,
     });
@@ -449,12 +447,11 @@ function DrawerPopupSurface({
         "data-slot": "drawer-popup",
         "data-swipe-axis": swipeAxis,
         "data-snap-points": hasSnapPoints ? "" : undefined,
-        "data-motion": cm.mode,
         "data-cadence-scope": "",
         className: cn(
           "pointer-events-auto fixed z-50 flex flex-col overflow-hidden border bg-background text-foreground shadow-lg outline-none",
           "data-[swipe-axis=y]:max-h-[calc(100dvh_-_3rem)] data-[swipe-axis=y]:data-snap-points:h-(--drawer-height)",
-          drawerSwipeClasses(cm),
+          drawerSwipeClasses(),
           placement,
           elementProps.className,
         ),
@@ -490,7 +487,6 @@ function DrawerTitle({ className, children, ...props }: DrawerPrimitive.Title.Pr
       {...props}
       {...paint}
       data-slot="drawer-title"
-      data-motion={cm.mode}
       className={stateClasses(cn("text-lg font-semibold"), className)}
       style={mergeStyle(paint.style, props.style)}
     >
@@ -517,7 +513,6 @@ function DrawerDescription({ className, children, ...props }: DrawerPrimitive.De
       {...props}
       {...paint}
       data-slot="drawer-description"
-      data-motion={cm.mode}
       className={stateClasses(cn("text-sm text-balance text-muted-foreground"), className)}
       style={mergeStyle(paint.style, props.style)}
     >
@@ -537,7 +532,7 @@ function DrawerTitleText({ value, entity }: { value: string; entity: object }) {
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false });
   return (
-    <span ref={ref} data-slot="drawer-title-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="drawer-title-text">
       {text}
     </span>
   );
@@ -548,7 +543,7 @@ function DrawerTitleValue({ value, entity }: { value: number; entity: object }) 
   const cm = useCadenceMotion(node);
   const text = useNumberPresentation(node, value, cm, entity, { compact: true });
   return (
-    <span ref={ref} data-slot="drawer-title-number" data-motion={cm.mode}>
+    <span ref={ref} data-slot="drawer-title-number">
       {text}
     </span>
   );
@@ -559,7 +554,7 @@ function DrawerDescriptionText({ value, entity }: { value: string; entity: objec
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false });
   return (
-    <span ref={ref} data-slot="drawer-description-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="drawer-description-text">
       {text}
     </span>
   );
@@ -570,7 +565,7 @@ function DrawerDescriptionValue({ value, entity }: { value: number; entity: obje
   const cm = useCadenceMotion(node);
   const text = useNumberPresentation(node, value, cm, entity, { compact: true });
   return (
-    <span ref={ref} data-slot="drawer-description-number" data-motion={cm.mode}>
+    <span ref={ref} data-slot="drawer-description-number">
       {text}
     </span>
   );

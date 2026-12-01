@@ -383,7 +383,7 @@ function ChartContainer({
 }) {
   const { cm, ref: scopeRef, element } = useCadenceMotionScope(props.ref);
   const clock = chartClock(cm);
-  const current = React.useRef({ reduced: cm.reduced, duration: clock.duration, easing: clock.easing });
+  const current = React.useRef({ duration: clock.duration, easing: clock.easing });
   const running = React.useRef(new Set<() => void>());
   const [transaction] = React.useState(createMotionTransaction);
   const series = React.useRef(new Map<string, SeriesRegistration>());
@@ -413,7 +413,6 @@ function ChartContainer({
   // they cannot turn restoration of already-present data into another data action.
   const instant =
     prior === null ||
-    cm.reduced ||
     clock.duration === 0 ||
     environment.unavailable ||
     (React.isValidElement(source) &&
@@ -435,9 +434,9 @@ function ChartContainer({
     cached.current = { source, instant, tree, target };
   }, [source, instant, tree, target]);
   React.useLayoutEffect(() => {
-    current.current = { reduced: cm.reduced, duration: clock.duration, easing: clock.easing };
-    if (cm.reduced || clock.duration === 0 || environment.blocked.current) settle();
-  }, [cm, clock.duration, clock.easing, environment.blocked, settle]);
+    current.current = { duration: clock.duration, easing: clock.easing };
+    if (clock.duration === 0 || environment.blocked.current) settle();
+  }, [clock.duration, clock.easing, environment.blocked, settle]);
   const controller = React.useMemo(
     () => createChartController({ transaction, committedTarget, current, running, blocked: environment.blocked }),
     [transaction, environment.blocked],
@@ -490,7 +489,6 @@ function ChartContainer({
     <ChartContext.Provider value={{ config, cm }}>
       <div
         data-slot="chart"
-        data-motion={cm.mode}
         data-chart={chartId}
         className={cn(
           "flex aspect-video justify-center text-xs [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-hidden [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_[stroke='#ccc']]:stroke-border [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-surface]:outline-hidden",
@@ -684,7 +682,6 @@ function ChartTooltipContent({
     <div
       ref={host.ref}
       data-slot="chart-tooltip"
-      data-motion={cm.mode}
       className={cn(
         "grid min-w-[8rem] items-start gap-1.5 rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl",
         className,
@@ -832,7 +829,6 @@ function ChartLegendContent({
     <div
       ref={host.ref}
       data-slot="chart-legend"
-      data-motion={cm.mode}
       className={cn("flex items-center justify-center gap-4", verticalAlign === "top" ? "pb-3" : "pt-3", className)}
       {...contentDivProps(divProps)}
     >

@@ -91,7 +91,7 @@ function Checkbox({ className, style, ...props }: CheckboxProps) {
       baseline.node?.current?.hasAttribute("data-starting-style");
     entrance.current.commit({
       present: true,
-      cm: inherited ? { ...cm, timeScale: 0 } : cm,
+      cm,
       enter: !consumed.current && !initialHydration.current && baseline.presented && !inherited,
     });
     consumed.current = true;
@@ -109,7 +109,6 @@ function Checkbox({ className, style, ...props }: CheckboxProps) {
       data-slot="checkbox"
       {...props}
       {...paint}
-      data-motion={cm.mode}
       className={
         typeof className === "function"
           ? (state) => cn(checkboxChrome, className(state))
@@ -122,7 +121,6 @@ function Checkbox({ className, style, ...props }: CheckboxProps) {
       }
     >
       <CheckboxPrimitive.Indicator
-        data-motion={cm.mode}
         keepMounted
         render={(indicatorProps, state) => {
           const { className: indicatorClassName, ...rest } = indicatorProps as React.HTMLProps<HTMLSpanElement>;
@@ -136,11 +134,10 @@ function Checkbox({ className, style, ...props }: CheckboxProps) {
             <ControlSpan
               {...(rest as HTMLMotionProps<"span">)}
               data-slot="checkbox-indicator"
-              data-motion={cm.mode}
               className={cn("grid size-full place-content-center text-current", indicatorClassName)}
               target={{
                 opacity: marked ? 1 : 0,
-                scale: marked || cm.reduced ? 1 : parameters.scale,
+                scale: marked ? 1 : parameters.scale,
               }}
               transition={{ opacity: parameters.opacity, scale: parameters.spatial }}
             >

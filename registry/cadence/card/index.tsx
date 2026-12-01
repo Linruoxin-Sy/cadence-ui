@@ -181,7 +181,6 @@ function Card({ className, size = "default", fit, children, ref: external, ...pr
       if (!host?.isConnected || parentGeometry || parameters.kind !== "geometry") return;
       const target = JSON.stringify([host.textContent, size, fit, className, props.style, content?.childElementCount]);
       group.controller.commit(group.transaction.revision("content", target, node), {
-        reduced: cm.reduced,
         transition: parameters.transition,
         available: present && scope.available(),
       });
@@ -209,7 +208,6 @@ function Card({ className, size = "default", fit, children, ref: external, ...pr
           data-slot="card"
           data-size={size}
           data-fit={fit}
-          data-motion={cm.mode}
           data-ending-style={present ? undefined : ""}
           inert={!present || props.inert || undefined}
           aria-hidden={present ? props["aria-hidden"] : true}
@@ -365,7 +363,6 @@ function CardHeader({ className, ref, ...props }: CardHeaderProps) {
       {...props}
       {...CardHeaderPaint}
       data-slot="card-header"
-      data-motion={cm.mode}
       className={cn(
         "@container/card-header group-data-[fit=content]/card:[container-type:normal] grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-(--card-spacing) has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-(--card-spacing)",
         className,
@@ -415,11 +412,11 @@ function CardDisplay({ value, entity }: { value: string | number; entity: object
     previous.current = String(value);
   });
   return textMode ? (
-    <span ref={ref} data-slot="card-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="card-text">
       {text}
     </span>
   ) : (
-    <span ref={ref} data-slot="card-number" data-motion={cm.mode}>
+    <span ref={ref} data-slot="card-number">
       {number}
     </span>
   );
@@ -446,7 +443,6 @@ function CardTitle({ className, children, ref, ...props }: CardTitleProps) {
       {...props}
       {...CardTitlePaint}
       data-slot="card-title"
-      data-motion={cm.mode}
       className={cn("leading-none font-semibold", className)}
       style={{ ...CardTitlePaint.style, ...props.style }}
     >
@@ -473,7 +469,6 @@ function CardDescription({ className, children, ref, ...props }: CardDescription
       {...props}
       {...CardDescriptionPaint}
       data-slot="card-description"
-      data-motion={cm.mode}
       className={cn("text-sm text-muted-foreground", className)}
       style={{ ...CardDescriptionPaint.style, ...props.style }}
     >
@@ -513,7 +508,6 @@ function CardContent({ className, children, ref, ...props }: CardContentProps) {
       {...props}
       {...CardContentPaint}
       data-slot="card-content"
-      data-motion={cm.mode}
       className={cn("px-(--card-spacing)", className)}
       style={{ ...CardContentPaint.style, ...props.style }}
     >
@@ -543,7 +537,6 @@ function CardFooter({ className, ref, ...props }: CardFooterProps) {
       {...props}
       {...CardFooterPaint}
       data-slot="card-footer"
-      data-motion={cm.mode}
       className={cn("flex items-center px-(--card-spacing) [.border-t]:pt-(--card-spacing)", className)}
       style={{ ...CardFooterPaint.style, ...props.style }}
     />

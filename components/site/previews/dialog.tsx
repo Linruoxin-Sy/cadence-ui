@@ -14,7 +14,6 @@ import {
 } from "@/registry/cadence/dialog";
 import { Field, FieldLabel } from "@/registry/cadence/field";
 import { Input } from "@/registry/cadence/input";
-import { CadenceProvider } from "@/registry/cadence/lib/provider";
 import { PreviewRow } from "./shell";
 
 function EditingDialog() {
@@ -172,34 +171,30 @@ function DialogModality() {
 
 function DialogMotionScopes() {
   return (
-    <CadenceProvider mode="none">
-      <div className="flex flex-wrap gap-3">
-        <Dialog>
-          <DialogTrigger render={<Button variant="outline" />}>Open without motion</DialogTrigger>
-          <DialogContent data-testid="initial-none">
-            <DialogHeader>
-              <DialogTitle>Immediate dialog</DialogTitle>
-              <DialogDescription>Both overlay and panel start with zero duration.</DialogDescription>
-            </DialogHeader>
-            <DialogFooter showCloseButton />
-          </DialogContent>
-        </Dialog>
-        <CadenceProvider mode="full">
-          <Dialog>
-            <DialogTrigger render={<Button variant="outline" />}>Open nested full</DialogTrigger>
-            <DialogContent data-testid="nested-full">
-              <DialogHeader>
-                <DialogTitle>Nested full dialog</DialogTitle>
-                <DialogDescription>
-                  This explicit scope restores timing; the system reduced preference still wins.
-                </DialogDescription>
-              </DialogHeader>
-              <DialogFooter showCloseButton />
-            </DialogContent>
-          </Dialog>
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
+    <div className="flex flex-wrap gap-3">
+      <Dialog>
+        <DialogTrigger render={<Button variant="outline" />}>Open without motion</DialogTrigger>
+        <DialogContent data-testid="initial-none">
+          <DialogHeader>
+            <DialogTitle>Immediate dialog</DialogTitle>
+            <DialogDescription>Both overlay and panel start with zero duration.</DialogDescription>
+          </DialogHeader>
+          <DialogFooter showCloseButton />
+        </DialogContent>
+      </Dialog>
+      <Dialog>
+        <DialogTrigger render={<Button variant="outline" />}>Open nested full</DialogTrigger>
+        <DialogContent data-testid="nested-full">
+          <DialogHeader>
+            <DialogTitle>Nested full dialog</DialogTitle>
+            <DialogDescription>
+              This explicit scope restores timing; the system reduced preference still wins.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter showCloseButton />
+        </DialogContent>
+      </Dialog>
+    </div>
   );
 }
 

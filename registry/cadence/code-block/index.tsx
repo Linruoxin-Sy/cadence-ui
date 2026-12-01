@@ -361,7 +361,6 @@ function CodeBlock({
             data-size={size}
             {...props}
             {...rootPaint}
-            data-motion={cm.mode}
             className={cn(codeBlockVariants({ variant, size }), className)}
             style={{ ...rootPaint.style, ...style }}
             onPointerEnter={(event) => {
@@ -416,7 +415,6 @@ function CodeBlockHeader({ ref: callerRef, className, style, ...props }: CodeBlo
         data-slot="code-block-header"
         {...props}
         {...headerPaint}
-        data-motion={cm.mode}
         className={cn(
           "flex min-w-0 shrink-0 items-center gap-2 border-b border-border px-4 py-3 text-muted-foreground group-data-[variant=destructive]/code-block:border-destructive/20 group-data-[variant=destructive]/code-block:text-destructive group-data-[size=sm]/code-block:px-3 group-data-[size=sm]/code-block:py-2",
           className,
@@ -464,7 +462,7 @@ function CodeBlockTitle({ className, children, ...props }: CodeBlockTitleProps) 
       {plain ? (
         // One native text node on a retained host: the changed runs are replaced
         // in place, so an unchanged filename keeps its exact grapheme identity.
-        <span ref={ref} data-slot="code-block-title-text" data-motion={cm.mode}>
+        <span ref={ref} data-slot="code-block-title-text">
           {text}
         </span>
       ) : (
@@ -546,7 +544,7 @@ function CodeBlockTabs({ ref, className, label = "Language", children, onKeyDown
       : null;
     const parameters = cm.parameters(bindMotionParameters(layoutSelection, "layout.shared/selection"));
     const transition = parameters.kind === "layout" ? parameters.transition : { duration: 0 };
-    projection.commit(revision, destination, transition, cm.reduced || cm.timeScale === 0 || !destination);
+    projection.commit(revision, destination, transition, !destination);
   });
 
   const move = (step: number | "first" | "last") => {
@@ -590,7 +588,6 @@ function CodeBlockTabs({ ref, className, label = "Language", children, onKeyDown
         ref={marker}
         aria-hidden="true"
         data-slot="code-block-tab-indicator"
-        data-motion={cm.mode}
         className="pointer-events-none absolute start-0 top-0 rounded-sm bg-muted"
         hidden
       />
@@ -650,7 +647,6 @@ function CodeBlockTab({ value, className, children, style, onClick, ...props }: 
       data-slot="code-block-tab"
       data-value={value}
       data-active={active || undefined}
-      data-motion={cm.mode}
       className={cn(
         "relative inline-flex h-6 shrink-0 cursor-pointer items-center rounded-sm px-2 text-xs font-medium leading-6 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[active]:text-foreground",
         className,
@@ -662,11 +658,11 @@ function CodeBlockTab({ value, className, children, style, onClick, ...props }: 
       }}
     >
       {plain ? (
-        <span ref={labelHost} data-slot="code-block-tab-label" data-motion={labelMotion.mode} className="relative z-10">
+        <span ref={labelHost} data-slot="code-block-tab-label" className="relative z-10">
           {text}
         </span>
       ) : (
-        <span data-slot="code-block-tab-content" data-motion={cm.mode} className="relative z-10">
+        <span data-slot="code-block-tab-content" className="relative z-10">
           {children}
         </span>
       )}
@@ -729,7 +725,6 @@ function CodeBlockActions({ className, children, style, ...props }: CodeBlockAct
     <div
       ref={ref}
       data-slot="code-block-actions"
-      data-motion={cm.mode}
       data-revealed={!inHeader && revealed ? true : undefined}
       className={cn(
         inHeader
@@ -803,14 +798,13 @@ function CodeBlockCopyButton({
   const morph = cm.parameters(bindMotionParameters(stateIndicator, "state.morph/indicator"));
   // The scale is decoration: only a full clock may pose it. Under reduced motion
   // and `none` the glyphs cross-fade at their natural size.
-  const pose = morph.kind === "indicator" && cm.mode === "full" ? morph.scale : 1;
+  const pose = morph.kind === "indicator" ? morph.scale : 1;
 
   return (
     <>
       <Button
         data-slot="code-block-copy-button"
         data-copied={copied || undefined}
-        data-motion={cm.mode}
         variant={variant}
         size={size}
         aria-label={copied ? "Copied" : "Copy"}
@@ -834,7 +828,6 @@ function CodeBlockCopyButton({
           <span aria-hidden="true" className="grid place-items-center">
             <ControlSpan
               data-slot="code-block-copy-icon"
-              data-motion={cm.mode}
               className="col-start-1 row-start-1 flex"
               target={{ opacity: copied ? 0 : 1, scale: copied ? pose : 1 }}
               transition={{
@@ -846,7 +839,6 @@ function CodeBlockCopyButton({
             </ControlSpan>
             <ControlSpan
               data-slot="code-block-copy-icon"
-              data-motion={cm.mode}
               className="col-start-1 row-start-1 flex"
               target={{ opacity: copied ? 1 : 0, scale: copied ? 1 : pose }}
               transition={{
@@ -996,7 +988,6 @@ function CodeBlockContent({
     const parameters = cm.parameters(bindMotionParameters(geometryContent, "geometry.resize/measured"));
     if (parameters.kind !== "geometry") return;
     geometry.current?.commit(transaction.revision("content", semantic.current.target, preRef.current), {
-      reduced: cm.reduced,
       transition: parameters.transition,
       available: presentation?.available(),
     });
@@ -1006,7 +997,6 @@ function CodeBlockContent({
     <div
       ref={viewportCallback}
       data-slot="code-block-viewport"
-      data-motion={cm.mode}
       style={!measured && folded ? ({ "--code-block-max-lines": maxLines } as React.CSSProperties) : undefined}
       className={cn(
         "min-h-0 overflow-hidden",
@@ -1184,7 +1174,6 @@ function CodeBlockFooter({ ref: callerRef, className, style, children, ...props 
       data-slot="code-block-footer"
       {...props}
       {...footerPaint}
-      data-motion={cm.mode}
       className={cn(
         "flex min-w-0 shrink-0 items-center gap-2 border-t border-border px-4 py-3 text-muted-foreground group-data-[variant=destructive]/code-block:border-destructive/20 group-data-[size=sm]/code-block:px-3 group-data-[size=sm]/code-block:py-2",
         className,
@@ -1212,7 +1201,7 @@ function CodeBlockFooterNumber({ value }: { value: number }) {
     undefined,
   );
   return (
-    <span ref={ref} data-slot="code-block-footer-number" data-motion={cm.mode}>
+    <span ref={ref} data-slot="code-block-footer-number">
       {text}
     </span>
   );
@@ -1226,7 +1215,7 @@ function CodeBlockFooterText({ value }: { value: string }) {
     visible: true,
   });
   return (
-    <span ref={ref} data-slot="code-block-footer-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="code-block-footer-text">
       {text}
     </span>
   );
@@ -1259,7 +1248,6 @@ function CodeBlockExpandButton({ className, children, onClick, ...props }: CodeB
     <Button
       type="button"
       data-slot="code-block-expand-button"
-      data-motion={cm.mode}
       variant="ghost"
       size="xs"
       aria-expanded={expanded}
@@ -1280,7 +1268,6 @@ function CodeBlockExpandButton({ className, children, onClick, ...props }: CodeB
       )}
       <ControlSpan
         data-slot="code-block-expand-icon"
-        data-motion={cm.mode}
         aria-hidden="true"
         className="flex"
         target={{ rotate: expanded && morph.kind === "indicator" ? morph.rotation : 0 }}
@@ -1302,7 +1289,7 @@ function CodeBlockExpandText({ value }: { value: string }) {
     visible: true,
   });
   return (
-    <span ref={ref} data-slot="code-block-expand-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="code-block-expand-text">
       {text}
     </span>
   );

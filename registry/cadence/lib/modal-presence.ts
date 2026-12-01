@@ -91,7 +91,7 @@ export function createModalPresence(
     node.addEventListener(type, settleEntry, true);
   const unsubscribe = subscribeMotionEnvironment(node.ownerDocument, (environment) => {
     blocked = environment.hidden || environment.immediate;
-    if (blocked || (environment.reduced && current?.cm.mode === "full")) cancel();
+    if (blocked) cancel();
   });
 
   /** An explicit caller clock/animation keeps its own family; the panel never doubles it.
@@ -127,8 +127,7 @@ export function createModalPresence(
     if (parameters.kind !== "visual") return null;
     return {
       opacity: parameters.opacity,
-      // One parameter resolution owns both properties; reduced/none resolve the
-      // spatial half to a zero clock instead of inventing a second recipe.
+      // One parameter resolution owns both properties.
       spatial: parameters.spatial,
       scale: parameters.scale,
     };
@@ -140,7 +139,7 @@ export function createModalPresence(
     const clock = clocks(input.open, input.cm);
     const css = node.ownerDocument.defaultView?.getComputedStyle(node);
     if (!clock || !css || css.display === "none" || css.visibility === "hidden") return;
-    const immediate = blocked || input.cm.disabled || input.cm.timeScale === 0 || clock.opacity.duration === 0;
+    const immediate = blocked || clock.opacity.duration === 0;
     if (typeof node.animate !== "function") return;
     if (callerOwnsPaint(css)) return;
     // Never delay or fade an actual focus target; a real entrance may settle while
@@ -172,7 +171,7 @@ export function createModalPresence(
         fill: "both",
       }),
     ];
-    if (side && ownsTransform && !immediate && !input.cm.reduced && (clock.spatial.duration ?? 0) > 0) {
+    if (side && ownsTransform && !immediate && (clock.spatial.duration ?? 0) > 0) {
       const offset = edgeOffset(side);
       // A reversal continues from the paint that is actually on screen; a settled
       // panel starts from its resting placement, never from a cached distance.
@@ -190,7 +189,6 @@ export function createModalPresence(
       spatial &&
       input.open &&
       !immediate &&
-      !input.cm.reduced &&
       (compose || css.transform === "none") &&
       css.scale === "none"
     )
@@ -222,9 +220,7 @@ export function createModalPresence(
       clocks(false, input.cm);
       if (!alive) return;
       const changed = previous ? previous.open !== input.open : input.open && input.enter === true;
-      const downgraded = previous?.cm.mode === "full" && input.cm.reduced;
-      const halted = input.cm.disabled || input.cm.timeScale === 0;
-      if (!changed && !downgraded && !(halted && handles.length)) return;
+      if (!changed) return;
       const css = handles.length ? node.ownerDocument.defaultView?.getComputedStyle(node) : undefined;
       const from = css ? Number.parseFloat(css.opacity) : undefined;
       // Captured before the cancel: a reversal starts from the visible paint.

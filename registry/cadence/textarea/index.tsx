@@ -84,7 +84,7 @@ function Textarea({ className, style, rows, ...props }: TextareaProps) {
       baseline.node?.current?.hasAttribute("data-starting-style");
     entrance.current.commit({
       present: true,
-      cm: inherited ? { ...cm, timeScale: 0 } : cm,
+      cm,
       enter: !consumed.current && !initialHydration.current && baseline.presented && !inherited,
     });
     consumed.current = true;
@@ -116,7 +116,6 @@ function Textarea({ className, style, rows, ...props }: TextareaProps) {
     const parameters = cm.parameters(bindMotionParameters(geometryContent, "geometry.resize/measured"));
     if (parameters.kind === "geometry")
       geometry.current?.commit(transaction.revision("content", target, host), {
-        reduced: cm.reduced,
         transition: parameters.transition,
         available: baseline.available(),
       });
@@ -139,7 +138,6 @@ function Textarea({ className, style, rows, ...props }: TextareaProps) {
       {...props}
       {...paint}
       rows={rows}
-      data-motion={cm.mode}
       className={cn(textareaChrome, className)}
       style={{ ...paint.style, ...style }}
     />

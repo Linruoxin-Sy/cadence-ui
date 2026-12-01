@@ -1,7 +1,7 @@
 "use client";
 
 import { animateSingleValue, motionValue, type Transition } from "motion/react";
-import { type CadenceMode, motionLimits } from "./motion";
+import { motionLimits } from "./motion";
 import { subscribeMotionEnvironment } from "./motion-environment";
 import type { MotionHostRef } from "./motion-ref";
 import {
@@ -39,7 +39,6 @@ export function createTabsItem(host: MotionHostRef<HTMLElement>, transaction = c
   let revision: MotionRevision | null = null,
     immediate = true;
   let clock = "";
-  let mode: CadenceMode = "none";
   let effect: Animation | null = null,
     lease: MotionLease | null = null;
   const cancel = () => {
@@ -50,10 +49,9 @@ export function createTabsItem(host: MotionHostRef<HTMLElement>, transaction = c
     old?.cancel();
   };
   return {
-    commit(next: MotionRevision, transition: Transition, instant: boolean, policy: CadenceMode) {
+    commit(next: MotionRevision, transition: Transition, instant: boolean) {
       if (revision !== next) cancel();
       revision = next;
-      mode = policy;
       clock = JSON.stringify(transition);
       immediate = instant || transition.duration === 0;
       if (immediate) cancel();
@@ -68,7 +66,7 @@ export function createTabsItem(host: MotionHostRef<HTMLElement>, transaction = c
       lease = owner.begin(revision, ["transform"], { collectionVisuals: visuals }, cancel);
       if (!lease) return false;
       effect = node.animate({}, { duration: 0, fill: "both" });
-      registerTextGeometry(effect, lease, mode);
+      registerTextGeometry(effect, lease);
       return true;
     },
     write(x: number, y: number) {
@@ -253,7 +251,7 @@ export function createTabsLayout(
   const offSelection = selectionPhase.on("change", write);
   const unsubscribe = host.current
     ? subscribeMotionEnvironment(host.current.ownerDocument, (environment) => {
-        restricted = environment.hidden || environment.reduced || environment.immediate;
+        restricted = environment.hidden || environment.immediate;
         if (restricted) {
           cancel();
           baseline = null;
@@ -278,7 +276,6 @@ export function createTabsLayout(
       immediate: boolean,
       origin: TabsStripSnapshot | null = baseline,
       selection?: { from: SelectionBox; transition: Transition },
-      mode: CadenceMode = "none",
     ) {
       const clock = JSON.stringify([transition, positionTransition, selection?.transition]);
       const same = revision === previous;
@@ -385,7 +382,7 @@ export function createTabsLayout(
         leases.push(lease);
         const effect = node.animate({}, { duration: 0, fill: "both" });
         effects.set(node, effect);
-        if (node !== marker.current) registerTextGeometry(effect, lease, mode);
+        if (node !== marker.current) registerTextGeometry(effect, lease);
         return true;
       };
       if (

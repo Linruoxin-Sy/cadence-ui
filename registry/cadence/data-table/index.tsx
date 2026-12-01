@@ -120,7 +120,7 @@ function PaymentStatus({ value, id }: { value: string; id: string }) {
     motion?.transaction,
   );
   return (
-    <div ref={ref} data-slot="data-table-status" data-motion={cm.mode} className="capitalize">
+    <div ref={ref} data-slot="data-table-status" className="capitalize">
       {text}
     </div>
   );
@@ -139,7 +139,7 @@ function PaymentEmail({ value, id }: { value: string; id: string }) {
     motion?.transaction,
   );
   return (
-    <div ref={ref} data-slot="data-table-email" data-motion={cm.mode} className="lowercase">
+    <div ref={ref} data-slot="data-table-email" className="lowercase">
       {text}
     </div>
   );
@@ -159,7 +159,7 @@ function PaymentAmount({ value, id }: { value: number; id: string }) {
     motion?.transaction,
   );
   return (
-    <div ref={ref} data-slot="data-table-amount" data-motion={cm.mode} className="text-right font-medium">
+    <div ref={ref} data-slot="data-table-amount" className="text-right font-medium">
       {text}
     </div>
   );
@@ -180,7 +180,7 @@ function PaymentSelectedCount({ value, cause }: { value: number; cause: "selecti
     motion?.transaction,
   );
   return (
-    <span ref={ref} data-slot="data-table-selected" data-motion={cm.mode}>
+    <span ref={ref} data-slot="data-table-selected">
       {text}
     </span>
   );
@@ -200,7 +200,7 @@ function PaymentTotalCount({ value }: { value: number }) {
     motion?.transaction,
   );
   return (
-    <span ref={ref} data-slot="data-table-total" data-motion={cm.mode}>
+    <span ref={ref} data-slot="data-table-total">
       {text}
     </span>
   );
@@ -449,7 +449,6 @@ export function DataTableDemo({
     for (const { id, element } of visible) {
       if (seen.current.has(id)) continue;
       seen.current.add(id);
-      if (cm.reduced) continue;
       const controller = createInlineEntrance(element);
       presence.current.set(id, controller);
       controller.commit({ present: true, enter: true, cm });
@@ -507,7 +506,6 @@ export function DataTableDemo({
     const parameters = cm.parameters(bindMotionParameters(geometryCompact, "geometry.resize/measured"));
     if (parameters.kind === "geometry")
       geometry.commit(transaction.revision("content", height, content), {
-        reduced: cm.reduced,
         transition: parameters.transition,
         // Growth would clip newly committed required rows inside this region's
         // existing overflow, so it resolves to native layout immediately.
@@ -532,13 +530,7 @@ export function DataTableDemo({
   const filterDerived = ["filter", "page", "visibility", "data"].includes(committedChange.current);
 
   return (
-    <div
-      {...props}
-      ref={root.ref}
-      data-slot="data-table"
-      data-motion={cm.mode}
-      className={cn("w-full min-w-0", className)}
-    >
+    <div {...props} ref={root.ref} data-slot="data-table" className={cn("w-full min-w-0", className)}>
       <div className="flex items-center gap-2 py-4">
         <Input
           aria-label="Filter emails"
@@ -573,12 +565,7 @@ export function DataTableDemo({
         </DropdownMenu>
       </div>
       <TableMotionContext value={scope}>
-        <div
-          ref={region.ref}
-          data-slot="data-table-region"
-          data-motion={cm.mode}
-          className="overflow-hidden rounded-md border"
-        >
+        <div ref={region.ref} data-slot="data-table-region" className="overflow-hidden rounded-md border">
           <Table aria-label="Payments" tabIndex={0} className="focus-visible:outline-2 focus-visible:outline-ring">
             <TableHeader>
               {table.getHeaderGroups().map((headerGroup) => (

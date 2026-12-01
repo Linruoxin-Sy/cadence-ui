@@ -228,7 +228,6 @@ function PopoverContentSurface({
     const parameters = cm.parameters(bindMotionParameters(geometryCompact, "geometry.resize/measured"));
     if (parameters.kind !== "geometry") return;
     geometry.current.commit(transaction.revision("content", revision, node), {
-      reduced: cm.reduced,
       transition: parameters.transition,
       available: state.open,
     });
@@ -254,7 +253,6 @@ function PopoverContentSurface({
           ...elementProps,
           ...paint,
           "data-slot": "popover-content",
-          "data-motion": cm.mode,
           className: cn(
             "z-50 w-72 rounded-md border bg-popover p-4 text-popover-foreground shadow-md outline-none",
             elementProps.className,
@@ -283,7 +281,6 @@ function PopoverTitle({ className, children, style, ...props }: PopoverPrimitive
       {...props}
       {...paint}
       data-slot="popover-title"
-      data-motion={cm.mode}
       className={stateClasses(cn("font-medium"), className)}
       style={mergeStyle(paint.style, style)}
     >
@@ -310,7 +307,6 @@ function PopoverDescription({ className, children, style, ...props }: PopoverPri
       {...props}
       {...paint}
       data-slot="popover-description"
-      data-motion={cm.mode}
       className={stateClasses(cn("text-muted-foreground"), className)}
       style={mergeStyle(paint.style, style)}
     >
@@ -330,7 +326,7 @@ function PopoverTitleText({ value, entity }: { value: string; entity: object }) 
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false });
   return (
-    <span ref={ref} data-slot="popover-title-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="popover-title-text">
       {text}
     </span>
   );
@@ -341,7 +337,7 @@ function PopoverTitleValue({ value, entity }: { value: number; entity: object })
   const cm = useCadenceMotion(node);
   const text = useNumberPresentation(node, value, cm, entity, { compact: true });
   return (
-    <span ref={ref} data-slot="popover-title-number" data-motion={cm.mode}>
+    <span ref={ref} data-slot="popover-title-number">
       {text}
     </span>
   );
@@ -352,7 +348,7 @@ function PopoverDescriptionText({ value, entity }: { value: string; entity: obje
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false });
   return (
-    <span ref={ref} data-slot="popover-description-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="popover-description-text">
       {text}
     </span>
   );
@@ -363,7 +359,7 @@ function PopoverDescriptionValue({ value, entity }: { value: number; entity: obj
   const cm = useCadenceMotion(node);
   const text = useNumberPresentation(node, value, cm, entity, { compact: true });
   return (
-    <span ref={ref} data-slot="popover-description-number" data-motion={cm.mode}>
+    <span ref={ref} data-slot="popover-description-number">
       {text}
     </span>
   );

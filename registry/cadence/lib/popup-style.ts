@@ -7,19 +7,18 @@ import type { CadenceMotion } from "./provider";
 /** CSS variables stay local override surfaces; transport uses private fallbacks. */
 export function popupClockStyle(cm: CadenceMotion): CSSProperties {
   const scope = cm.inheritedScope ?? cm.scope ?? defaultMotionScope;
-  const transport = motionScopeStyle(
-    { ...scope, effectiveDurations: cm.scope?.effectiveDurations ?? scope.effectiveDurations },
-    cm.timeScale,
-  );
-  const clock = cm.disabled || cm.timeScale === 0 ? { ...transport, transition: "none" } : transport;
-  if (scope.supported || !scope.ready) return clock;
+  const transport = motionScopeStyle({
+    ...scope,
+    effectiveDurations: cm.scope?.effectiveDurations ?? scope.effectiveDurations,
+  });
+  if (scope.supported || !scope.ready) return transport;
   // Existing source-only consumers without the updated generated theme keep their defaults.
   return {
-    ...clock,
+    ...transport,
     ...Object.fromEntries(
       Object.keys(duration).map((key) => [
         `--motion-duration-${key}`,
-        `${cssDurationFor(key as keyof typeof duration, cm.mode, cm.timeScale, cm.scope)}s`,
+        `${cssDurationFor(key as keyof typeof duration, cm.scope)}s`,
       ]),
     ),
   } as CSSProperties;
@@ -30,7 +29,7 @@ export function stateClasses<S>(base: string, value: string | ((state: S) => str
   return typeof value === "function" ? (state: S) => cn(base, value(state)) : cn(base, value);
 }
 
-/** Each portal owns its effective clock, including full inside a none scope. */
+/** Each portal owns its effective clock. */
 export function popupStyle(cm: CadenceMotion, value: CSSProperties | undefined, callerFamily?: boolean): CSSProperties;
 export function popupStyle<S>(
   cm: CadenceMotion,
@@ -52,20 +51,7 @@ export function popupStyle<S>(
   // policy. An inline shorthand would outrank arbitrary caller CSS families.
   const clock =
     callerFamily === undefined ? { ...transport, ...(transition === undefined ? {} : { transition }) } : transport;
-  const merge = (caller: CSSProperties | undefined): CSSProperties => {
-    const merged = { ...clock, ...caller };
-    if (callerFamily === undefined && (cm.disabled || cm.timeScale === 0)) {
-      // Base UI temporarily writes the transition shorthand during popup mounting.
-      // Keep that family in one shorthand instead of conflicting longhand writers.
-      delete merged.transitionDuration;
-      delete merged.transitionDelay;
-      delete merged.transitionProperty;
-      delete merged.transitionTimingFunction;
-      delete merged.transitionBehavior;
-      merged.transition = "none";
-    }
-    return merged;
-  };
+  const merge = (caller: CSSProperties | undefined): CSSProperties => ({ ...clock, ...caller });
   return typeof value === "function" ? (state: S) => merge(value(state)) : merge(value);
 }
 
@@ -74,16 +60,13 @@ export function popupStyle<S>(
  * native CSS clock. The measured block-size owner never writes the base height, so
  * this token-backed family is the primitive's own disclosure lifecycle signal
  * rather than a second geometry writer: the authored open/close phase is the native
- * CSS form documented for `geometry.resize`, and reduced/none resolve the clock to
- * zero so the closed body commits immediately without holding empty space.
+ * CSS form documented for `geometry.resize`.
  */
-export function disclosurePanelClasses(cm: CadenceMotion, base = "h-(--accordion-panel-height)") {
+export function disclosurePanelClasses(base = "h-(--accordion-panel-height)") {
   return cn(
     base,
     "overflow-hidden data-[starting-style]:h-0 data-[ending-style]:h-0",
-    cm.reduced
-      ? "transition-none duration-0"
-      : "transition-[height] duration-(--motion-duration-slow) ease-cadence-out",
+    "transition-[height] duration-(--motion-duration-slow) ease-cadence-out",
   );
 }
 
@@ -94,16 +77,12 @@ export function disclosurePanelClasses(cm: CadenceMotion, base = "h-(--accordion
  * so the popup carries that placement on `translate` and leaves `transform` to the
  * gesture and to the authored entrance. Only the release glide is a clock, and it
  * is the primitive's own: it retargets the same two properties from their current
- * paint, so a reversal or a new drag continues instead of restarting. Reduced and
- * none remove the family entirely, so the accepted snap target is reached
- * immediately while direct manipulation keeps working.
+ * paint, so a reversal or a new drag continues instead of restarting.
  */
-export function drawerSwipeClasses(cm: CadenceMotion) {
+export function drawerSwipeClasses() {
   return cn(
     "[translate:0px_var(--drawer-snap-point-offset,0px)]",
-    cm.reduced || cm.disabled || cm.timeScale === 0
-      ? "transition-none"
-      : "transition-[transform,translate] duration-(--motion-duration-slow) ease-cadence-out",
+    "transition-[transform,translate] duration-(--motion-duration-slow) ease-cadence-out",
   );
 }
 
@@ -113,15 +92,12 @@ export function drawerSwipeClasses(cm: CadenceMotion) {
  * neither the gesture nor the stack: this helper only supplies the primitive's own
  * release/cancel channel — the displacement as a resting transform plus one
  * token-backed family, so a cancelled swipe glides back instead of snapping while
- * a real dismissal keeps the direction it was released in. Reduced and none remove
- * the family entirely; direct manipulation still works.
+ * a real dismissal keeps the direction it was released in.
  */
-export function toastSwipeClasses(cm: CadenceMotion) {
+export function toastSwipeClasses() {
   return cn(
     "[transform:translate(var(--toast-swipe-movement-x,0px),var(--toast-swipe-movement-y,0px))]",
-    cm.reduced || cm.disabled || cm.timeScale === 0
-      ? "transition-none"
-      : "transition-transform duration-(--motion-duration-base) ease-cadence-out",
+    "transition-transform duration-(--motion-duration-base) ease-cadence-out",
   );
 }
 
@@ -134,7 +110,7 @@ export function popupClasses<S>(
 ) {
   const token = base.match(/duration-\(--motion-duration-(\w+)\)/)?.[1] as keyof typeof duration | undefined;
   const localClock = token ? (cm.scope.effectiveDurations[token] ?? cm.scope.tokens.duration[token]) : undefined;
-  const immediate = cm.disabled || cm.timeScale === 0 || localClock === 0;
+  const immediate = localClock === 0;
   const baseClasses = callerFamily
     ? base
         .split(" ")
@@ -160,8 +136,5 @@ export function popupClasses<S>(
         )
         .join(" ")
     : baseClasses;
-  return stateClasses(
-    cn(classes, !callerFamily && (immediate ? "transition-none" : cm.reduced ? "transition-opacity" : undefined)),
-    value,
-  );
+  return stateClasses(cn(classes, !callerFamily && immediate ? "transition-none" : undefined), value);
 }

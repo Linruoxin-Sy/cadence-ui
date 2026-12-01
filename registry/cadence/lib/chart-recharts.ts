@@ -25,7 +25,7 @@ export type ChartController = (
 ) => ReturnType<RechartsPrimitive.AnimationController>;
 
 /** The one authored data clock. The engine owns the geometry writer; Cadence owns
- * the effective duration, curve and mode ceiling that the same controller observes. */
+ * the effective duration and curve that the same controller observes. */
 export function chartClock(cm: CadenceMotion) {
   const clock = cm.transition("data.transition");
   const curve = cm.scope.tokens.ease.out;
@@ -35,7 +35,7 @@ export function chartClock(cm: CadenceMotion) {
 type ChartRuntime = Readonly<{
   transaction: ReturnType<typeof createMotionTransaction>;
   committedTarget: RefObject<{ target: object; revision: MotionRevision } | null>;
-  current: RefObject<{ reduced: boolean; duration: number; easing: (progress: number) => number }>;
+  current: RefObject<{ duration: number; easing: (progress: number) => number }>;
   running: RefObject<Set<() => void>>;
   blocked: RefObject<boolean>;
 }>;
@@ -111,7 +111,6 @@ export function createChartController({ transaction, committedTarget, current, r
     if (
       overflow ||
       immediateNative ||
-      current.current.reduced ||
       current.current.duration === 0 ||
       blocked.current ||
       playback.progress === 1 ||

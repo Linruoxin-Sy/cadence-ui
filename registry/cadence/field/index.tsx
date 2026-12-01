@@ -78,7 +78,7 @@ function useStructureEntrance(node: MotionHostRef<HTMLElement>, cm: CadenceMotio
     const inheritedEntry = inherited(host, baseline);
     entrance.current.commit({
       present: true,
-      cm: inheritedEntry ? { ...cm, timeScale: 0 } : cm,
+      cm,
       enter: !consumed.current && !firstHydration.current && baseline.presented && !inheritedEntry,
     });
     consumed.current = true;
@@ -124,7 +124,7 @@ function useMessageRow(node: MotionHostRef<HTMLElement>, cm: CadenceMotion) {
     const inheritedEntry = !present || inherited(host, baseline);
     lifecycle.current.commit({
       present,
-      cm: inheritedEntry ? { ...cm, timeScale: 0 } : cm,
+      cm,
       enter: !consumed.current && !firstHydration.current && baseline.presented && !inheritedEntry,
       complete: () => {
         const entry = delivery.current;
@@ -171,7 +171,6 @@ function FieldSet({ className, children, ...props }: FieldSetProps) {
         data-slot="field-set"
         {...props}
         ref={ref}
-        data-motion={cm.mode}
         className={cn(
           "flex flex-col gap-6 has-[>[data-slot=checkbox-group]]:gap-3 has-[>[data-slot=radio-group]]:gap-3",
           className,
@@ -203,7 +202,6 @@ function FieldLegend({ className, style, variant = "legend", children, ...props 
       data-variant={variant}
       {...props}
       {...paint}
-      data-motion={cm.mode}
       className={cn("mb-3 font-medium data-[variant=legend]:text-base data-[variant=label]:text-sm", className)}
       style={{ ...paint.style, ...style }}
     >
@@ -226,7 +224,6 @@ function FieldGroup({ className, children, ...props }: FieldGroupProps) {
         data-slot="field-group"
         {...props}
         ref={ref}
-        data-motion={cm.mode}
         className={cn(
           "group/field-group @container/field-group flex w-full flex-col gap-7 data-[slot=checkbox-group]:gap-3 [&>[data-slot=field-group]]:gap-4",
           className,
@@ -279,7 +276,6 @@ function Field({ className, orientation = "vertical", children, ...props }: Fiel
         data-orientation={orientation}
         {...props}
         ref={ref}
-        data-motion={cm.mode}
         className={cn(fieldVariants({ orientation }), className)}
       >
         {children}
@@ -335,7 +331,6 @@ function FieldContent({ className, children, ...props }: FieldContentProps) {
     if (parameters.kind !== "geometry") return;
     const available = present && scope.available() && host.childElementCount + 1 <= motionLimits.collectionVisuals;
     geometry.commit(scope.transaction.revision("content", next, host), {
-      reduced: cm.reduced,
       transition: parameters.transition,
       available,
     });
@@ -354,7 +349,6 @@ function FieldContent({ className, children, ...props }: FieldContentProps) {
       data-slot="field-content"
       {...props}
       ref={ref}
-      data-motion={cm.mode}
       className={cn("group/field-content flex flex-1 flex-col gap-1.5 leading-snug", className)}
     >
       {rows(children)}
@@ -410,7 +404,6 @@ function FieldLabel({ className, style, children, ...props }: FieldLabelProps) {
       data-slot="field-label"
       {...props}
       {...paint}
-      data-motion={cm.mode}
       className={cn(
         "group/field-label peer/field-label flex w-fit items-center gap-2 text-sm leading-snug font-medium select-none",
         "group-data-[disabled=true]/field:pointer-events-none group-data-[disabled=true]/field:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
@@ -442,7 +435,6 @@ function FieldTitle({ className, style, children, ...props }: FieldTitleProps) {
       data-slot="field-label"
       {...props}
       {...paint}
-      data-motion={cm.mode}
       className={cn(
         "flex w-fit items-center gap-2 text-sm leading-snug font-medium group-data-[disabled=true]/field:opacity-50",
         className,
@@ -471,7 +463,6 @@ function FieldDescription({ className, style, children, ...props }: FieldDescrip
       data-slot="field-description"
       {...props}
       {...paint}
-      data-motion={cm.mode}
       data-ending-style={present ? undefined : ""}
       inert={!present || props.inert || undefined}
       aria-hidden={present ? props["aria-hidden"] : true}
@@ -584,7 +575,6 @@ function FieldError({ className, style, children, errors, ...props }: FieldError
       data-slot="field-error"
       {...props}
       {...paint}
-      data-motion={cm.mode}
       data-ending-style={present ? undefined : ""}
       inert={!present || props.inert || undefined}
       aria-hidden={present ? props["aria-hidden"] : true}
@@ -639,11 +629,11 @@ function FieldDisplay({ value, entity }: { value: string | number; entity: objec
     previous.current = String(value);
   });
   return text ? (
-    <span ref={ref} data-slot="field-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="field-text">
       {label}
     </span>
   ) : (
-    <span ref={ref} data-slot="field-number" data-motion={cm.mode}>
+    <span ref={ref} data-slot="field-number">
       {number}
     </span>
   );

@@ -77,7 +77,7 @@ function useInlineLayer(external?: React.Ref<HTMLElement>) {
     presence.current.commit({
       present,
       enter: enter && !nativeTextContext(host),
-      cm: nativeTextContext(host) ? { ...cm, timeScale: 0 } : cm,
+      cm,
       complete: () => {
         const current = removal.current;
         if (current.present) return;
@@ -110,13 +110,7 @@ function BubbleGroup({ className, children, ref, ...props }: React.ComponentProp
   });
   return (
     <MotionPresentation scope={layer.scope}>
-      <div
-        {...props}
-        data-motion={layer.cm.mode}
-        data-slot="bubble-group"
-        className={cn("flex min-w-0 flex-col gap-2", className)}
-        ref={layer.ref}
-      >
+      <div {...props} data-slot="bubble-group" className={cn("flex min-w-0 flex-col gap-2", className)} ref={layer.ref}>
         {children}
       </div>
     </MotionPresentation>
@@ -197,7 +191,6 @@ function Bubble({
     <MotionPresentation scope={layer.scope}>
       <div
         {...props}
-        data-motion={layer.cm.mode}
         data-slot="bubble"
         data-variant={variant}
         data-align={align}
@@ -258,7 +251,6 @@ function BubbleContent({
     geometry.controller.commit(
       geometry.transaction.revision("content", JSON.stringify([host.childElementCount, host.textContent]), node),
       {
-        reduced: cm.reduced,
         transition: parameters.transition,
         available: scope?.available() !== false && !nativeTextContext(host),
       },
@@ -287,7 +279,6 @@ function BubbleContent({
       ...surface,
       ref: surface.ref,
       "data-slot": "bubble-content",
-      "data-motion": cm.mode,
       style: { ...surface.style, ...style },
       children: isDisplay(children) ? (
         <BubbleContentText value={children} tint={className} tintStyle={style} />
@@ -394,7 +385,7 @@ function BubbleReactions({
         JSON.stringify([side, align, host.childElementCount, host.textContent]),
         layer.node,
       ),
-      { reduced: layer.cm.reduced, transition: parameters.transition, available },
+      { transition: parameters.transition, available },
     );
   });
   committed(
@@ -487,18 +478,13 @@ function BubbleContentText({
     previous.current = String(value);
   });
   return (
-    <span
-      {...paint}
-      data-slot="bubble-text"
-      data-motion={cm.mode}
-      style={{ ...paint.style, ...callerColour(tintStyle) }}
-    >
+    <span {...paint} data-slot="bubble-text" style={{ ...paint.style, ...callerColour(tintStyle) }}>
       {textMode ? (
-        <span ref={ref} data-slot="bubble-text-runs" data-motion={cm.mode}>
+        <span ref={ref} data-slot="bubble-text-runs">
           {text}
         </span>
       ) : (
-        <span ref={ref} data-slot="bubble-text-runs" data-motion={cm.mode}>
+        <span ref={ref} data-slot="bubble-text-runs">
           {number}
         </span>
       )}
@@ -561,18 +547,13 @@ function BubbleReactionText({
     previous.current = String(value);
   });
   return (
-    <span
-      {...paint}
-      data-slot="bubble-reactions-text"
-      data-motion={cm.mode}
-      style={{ ...paint.style, ...callerColour(tintStyle) }}
-    >
+    <span {...paint} data-slot="bubble-reactions-text" style={{ ...paint.style, ...callerColour(tintStyle) }}>
       {textMode ? (
-        <span ref={ref} data-slot="bubble-reactions-text-runs" data-motion={cm.mode}>
+        <span ref={ref} data-slot="bubble-reactions-text-runs">
           {text}
         </span>
       ) : (
-        <span ref={ref} data-slot="bubble-reactions-text-runs" data-motion={cm.mode}>
+        <span ref={ref} data-slot="bubble-reactions-text-runs">
           {number}
         </span>
       )}

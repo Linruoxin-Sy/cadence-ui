@@ -43,13 +43,11 @@ Ownership and semantics are not optional, even while visual polish is.
   `registry/cadence/lib/motion.ts`. Motion parts use `cm.transition()`, `cm.distance`, `cm.spring`;
   CSS-only popups use token-backed `duration-*` and `ease-cadence-*`; continuous loops use the
   framework's `animate-*` utilities.
-- **Three modes, explicit branches.** Every animated part has `data-motion={cm.mode}` and reads
-  `useCadenceMotion()`. `reduced` drops travel, scale, layout, rolling, stagger and continuous motion
-  while keeping short opacity/colour feedback; `none` reaches the semantic target with zero duration
-  and delay for every property, including colour. Mapping `none` onto the reduced branch is a failure.
-  A live downgrade cancels the running writer, not just the next target.
-- **Design each component individually.** Its contract records six-capability applicability, actions in
-  all three modes, interruption, bindings and geometry/work bounds. Global style guides visual choices;
+- **One clock, no mode.** There is no motion mode and no playback speed: every animated part reads
+  `useCadenceMotion()` and resolves its recipe at the authored timing. Do not add a per-instance mode,
+  a `data-motion` attribute or a scale factor back in.
+- **Design each component individually.** Its contract records six-capability applicability, the action,
+  interruption, bindings and geometry/work bounds. Global style guides visual choices;
   shared execution rules stay mandatory. Parameters live in `docs/motion/presets.md` and the shared
   runtime source, never duplicated per component.
 - **Declared = implemented = documented.** The recipes in `registry.json` (`meta.motion`), the `motion:`
@@ -132,11 +130,11 @@ Rendering is not the finish line, but a passing smoke run is not a measurement e
 component done:
 
 1. Check that its contract in `docs/motion/components/<id>.md` still describes what the source does:
-   parts, six capabilities, actions in full/reduced/none, interruption, geometry and bounds.
+   parts, six capabilities, the action, interruption, geometry and bounds.
 2. Check tokens: no literal durations or easings outside `lib/motion.ts`, and no second writer on one
    property.
-3. Render the component in all three modes and exercise its primary interaction, a rapid revision and a
-   live mode change. Describe what you saw in the pull request, including anything you could not check.
+3. Render the component and exercise its primary interaction and a rapid revision. Describe what you saw
+   in the pull request, including anything you could not check.
 4. If the scheme itself needs to change, edit [docs/animation-system.md](docs/animation-system.md) first
    and explain it in the pull request.
 
@@ -178,7 +176,7 @@ them.
    `app/(site)/components/<id>/page.tsx` with its single preview import. Keep that entry in sync with
    `scripts/component-routes.mjs`.
 6. Add one line to `tests/smoke/interactions.test.tsx` only if the component is a new primitive.
-7. Run `pnpm check` once and describe the full/reduced/none behaviour you observed.
+7. Run `pnpm check` once and describe the action you observed in the browser.
 
 ## shadcn tooling boundary
 

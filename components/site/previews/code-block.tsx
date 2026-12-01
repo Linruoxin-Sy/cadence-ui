@@ -17,7 +17,6 @@ import {
   CodeBlockTabs,
   CodeBlockTitle,
 } from "@/registry/cadence/code-block";
-import { CadenceProvider } from "@/registry/cadence/lib/provider";
 import { PreviewStack } from "./shell";
 
 const SOURCE = `export async function stream({ prompt, signal }: StreamOptions) {
@@ -325,19 +324,6 @@ export function UpdatingTextExample() {
   );
 }
 
-export function WithoutMotionExample() {
-  return (
-    <CadenceProvider mode="none">
-      <div className="grid gap-4">
-        <SourceExample />
-        <CadenceProvider mode="full">
-          <ContentTabsExample />
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
-  );
-}
-
 const examples = {
   "line-numbers": LineNumbersExample,
   diff: DiffExample,
@@ -351,7 +337,6 @@ const examples = {
   "controlled-fold": ControlledFoldExample,
   "controlled-tabs": ControlledTabsExample,
   "updating-text": UpdatingTextExample,
-  "without-motion": WithoutMotionExample,
 };
 
 export function CodeBlockPreview({ example }: { example?: string }) {

@@ -3,7 +3,6 @@ import { AlignCenterIcon, AlignLeftIcon, AlignRightIcon, BoldIcon, ItalicIcon, U
 import { useState } from "react";
 import { AnimatedNumber } from "@/registry/cadence/animated-number";
 import { Button } from "@/registry/cadence/button";
-import { CadenceProvider } from "@/registry/cadence/lib/provider";
 import { ToggleGroup, ToggleGroupItem } from "@/registry/cadence/toggle-group";
 import { PreviewStack } from "./shell";
 
@@ -134,27 +133,6 @@ export function DisabledGroups() {
     </div>
   );
 }
-export function StaticGroup() {
-  return (
-    <CadenceProvider mode="none">
-      <div className="flex flex-wrap gap-4">
-        <div data-testid="initial-none">
-          <ToggleGroup value={["static"]} aria-label="Static group">
-            <ToggleGroupItem value="static">On</ToggleGroupItem>
-          </ToggleGroup>
-        </div>
-        <CadenceProvider mode="full">
-          <div data-testid="explicit-full">
-            <ToggleGroup defaultValue={["first"]} aria-label="Explicit full toggle-group">
-              <ToggleGroupItem value="first">First</ToggleGroupItem>
-              <ToggleGroupItem value="second">Second</ToggleGroupItem>
-            </ToggleGroup>
-          </div>
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
-  );
-}
 export function ChangingGroup() {
   const [value, setValue] = useState(["week"]);
   const [long, setLong] = useState(false);
@@ -271,8 +249,6 @@ export function ToggleGroupPreview({ example }: { example?: string }) {
         <ControlledGroup />
       ) : example === "disabled" ? (
         <DisabledGroups />
-      ) : example === "without-motion" ? (
-        <StaticGroup />
       ) : example === "changing-content" ? (
         <ChangingGroup />
       ) : (

@@ -180,12 +180,12 @@ function Alert({ className, variant = "default", children, ref: external, ...pro
         : child,
     ),
   ]);
-  const prepared = useRef({ semantic, policy: JSON.stringify([cm.mode, cm.timeScale, cm.scope.signature]) });
+  const prepared = useRef({ semantic, policy: JSON.stringify([cm.scope.signature]) });
   useInsertionEffect(() => {
-    const policy = JSON.stringify([cm.mode, cm.timeScale, cm.scope.signature]);
+    const policy = JSON.stringify([cm.scope.signature]);
     if (prepared.current.semantic !== semantic || prepared.current.policy !== policy) group.controller.prepare();
     prepared.current = { semantic, policy };
-  }, [semantic, cm.mode, cm.timeScale, cm.scope.signature, group]);
+  }, [semantic, cm.scope.signature, group]);
   const connection = useRef<{ content: HTMLElement; release(): void } | null>(null);
   committed(() => {
     const host = node.current;
@@ -221,7 +221,6 @@ function Alert({ className, variant = "default", children, ref: external, ...pro
       if (!host?.isConnected || parameters.kind !== "geometry") return;
       const target = JSON.stringify([host.textContent, variant, className, props.style, content?.childElementCount]);
       group.controller.commit(group.transaction.revision("content", target, node), {
-        reduced: cm.reduced,
         transition: parameters.transition,
         available: present && scope.available(),
       });
@@ -271,7 +270,6 @@ function Alert({ className, variant = "default", children, ref: external, ...pro
           {...props}
           {...AlertPaint}
           role={present ? (Object.hasOwn(props, "role") ? props.role : "alert") : undefined}
-          data-motion={cm.mode}
           data-ending-style={present ? undefined : ""}
           inert={!present || props.inert || undefined}
           aria-hidden={present ? props["aria-hidden"] : true}
@@ -293,7 +291,6 @@ function Alert({ className, variant = "default", children, ref: external, ...pro
           <span
             ref={iconLayer}
             data-slot="alert-icon-visual"
-            data-motion={cm.mode}
             aria-hidden="true"
             inert
             className="pointer-events-none absolute select-none"
@@ -478,11 +475,11 @@ function AlertDisplay({ value, entity }: { value: string | number; entity: objec
     previous.current = String(value);
   });
   return textMode ? (
-    <span ref={ref} data-slot="alert-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="alert-text">
       {text}
     </span>
   ) : (
-    <span ref={ref} data-slot="alert-number" data-motion={cm.mode}>
+    <span ref={ref} data-slot="alert-number">
       {number}
     </span>
   );
@@ -510,7 +507,6 @@ function AlertTitle({ className, children, ref, ...props }: AlertTitleProps) {
       data-slot="alert-title"
       {...props}
       {...AlertTitlePaint}
-      data-motion={cm.mode}
       className={cn("col-start-2 line-clamp-1 min-h-4 font-medium tracking-tight", className)}
       style={{ ...AlertTitlePaint.style, ...props.style }}
     >
@@ -537,7 +533,6 @@ function AlertDescription({ className, children, ref, ...props }: AlertDescripti
       data-slot="alert-description"
       {...props}
       {...AlertDescriptionPaint}
-      data-motion={cm.mode}
       className={cn(
         "col-start-2 grid justify-items-start gap-1 text-sm text-muted-foreground [&_p]:leading-relaxed",
         className,

@@ -90,7 +90,7 @@ function ItemGroup({ className, children, ref: external, ...props }: ItemGroupPr
     presence.current.commit({
       present,
       enter: enter && !nativeTextContext(host),
-      cm: nativeTextContext(host) ? { ...cm, timeScale: 0 } : cm,
+      cm,
       complete: () => {
         const delivery = removal.current;
         if (delivery.present) return;
@@ -118,7 +118,6 @@ function ItemGroup({ className, children, ref: external, ...props }: ItemGroupPr
         className={cn("group/item-group flex w-full flex-col", className)}
         {...props}
         ref={ref}
-        data-motion={cm.mode}
         data-ending-style={present ? undefined : ""}
         inert={!present || props.inert || undefined}
         aria-hidden={present ? props["aria-hidden"] : true}
@@ -169,7 +168,7 @@ function ItemSeparator({ className, orientation = "horizontal", ref: external, .
     presence.current.commit({
       present,
       enter: enter && !nativeTextContext(host),
-      cm: nativeTextContext(host) ? { ...cm, timeScale: 0 } : cm,
+      cm,
       complete: () => {
         const batch = removal.current;
         if (batch.present) return;
@@ -193,7 +192,6 @@ function ItemSeparator({ className, orientation = "horizontal", ref: external, .
       orientation={orientation}
       {...props}
       {...paint}
-      data-motion={cm.mode}
       data-ending-style={present ? undefined : ""}
       inert={!present || props.inert || undefined}
       aria-hidden={present ? props["aria-hidden"] : true}
@@ -317,7 +315,7 @@ function Item({
     presence.current.commit({
       present,
       enter: enter && !nativeTextContext(host),
-      cm: nativeTextContext(host) ? { ...cm, timeScale: 0 } : cm,
+      cm,
       complete: () => {
         const current = removal.current;
         if (current.present) return;
@@ -357,7 +355,6 @@ function Item({
           node,
         ),
         {
-          reduced: cm.reduced,
           transition: parameters.transition,
           available: present && scope.available() && baseline.available() && !nativeTextContext(host),
         },
@@ -382,7 +379,6 @@ function Item({
         {...props}
         {...paint}
         data-slot="item"
-        data-motion={cm.mode}
         data-ending-style={present ? undefined : ""}
         inert={!present || props.inert || undefined}
         aria-hidden={present ? props["aria-hidden"] : true}
@@ -491,7 +487,7 @@ function ItemMedia({ className, variant = "default", children, ref: external, ..
       present,
       enter: enter && !nativeTextContext(host),
       revision: previous.current.revision,
-      cm: nativeTextContext(host) ? { ...cm, timeScale: 0 } : cm,
+      cm,
       complete: () => {
         const delivery = removal.current;
         if (delivery.present) return;
@@ -514,7 +510,6 @@ function ItemMedia({ className, variant = "default", children, ref: external, ..
       data-variant={variant}
       {...props}
       {...paint}
-      data-motion={cm.mode}
       data-ending-style={present ? undefined : ""}
       inert={!present || props.inert || undefined}
       aria-hidden={present ? props["aria-hidden"] : true}
@@ -530,14 +525,13 @@ export interface ItemContentProps extends React.ComponentProps<"div"> {}
 
 function ItemContent({ className, children, ref: external, ...props }: ItemContentProps) {
   const { node, ref } = useMotionHostRef<HTMLDivElement>(external as React.Ref<HTMLDivElement>);
-  const cm = useCadenceMotion(node);
+  const _cm = useCadenceMotion(node);
   const [entity] = useState(() => ({}));
   return (
     <div
       data-slot="item-content"
       {...props}
       ref={ref}
-      data-motion={cm.mode}
       className={cn("flex flex-1 flex-col gap-1 [&+[data-slot=item-content]]:flex-none", className)}
     >
       {typeof children === "string" || typeof children === "number" ? (
@@ -567,7 +561,6 @@ function ItemTitle({ className, children, ref: external, ...props }: ItemTitlePr
       data-slot="item-title"
       {...props}
       {...paint}
-      data-motion={cm.mode}
       className={cn("flex w-fit items-center gap-2 text-sm leading-snug font-medium", className)}
       style={{ ...paint.style, ...props.style }}
     >
@@ -594,7 +587,6 @@ function ItemDescription({ className, children, ref: external, ...props }: ItemD
       data-slot="item-description"
       {...props}
       {...paint}
-      data-motion={cm.mode}
       className={cn(
         "line-clamp-2 text-sm leading-normal font-normal text-balance text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
         className,
@@ -644,7 +636,7 @@ function ItemActions({ className, children, ref: external, ...props }: ItemActio
     presence.current.commit({
       present,
       enter: enter && !nativeTextContext(host),
-      cm: nativeTextContext(host) ? { ...cm, timeScale: 0 } : cm,
+      cm,
       complete: () => {
         const delivery = removal.current;
         if (delivery.present) return;
@@ -666,7 +658,6 @@ function ItemActions({ className, children, ref: external, ...props }: ItemActio
       data-slot="item-actions"
       {...props}
       ref={ref}
-      data-motion={cm.mode}
       data-ending-style={present ? undefined : ""}
       inert={!present || props.inert || undefined}
       aria-hidden={present ? props["aria-hidden"] : true}
@@ -681,14 +672,13 @@ export interface ItemHeaderProps extends React.ComponentProps<"div"> {}
 
 function ItemHeader({ className, children, ref: external, ...props }: ItemHeaderProps) {
   const { node, ref } = useMotionHostRef<HTMLDivElement>(external as React.Ref<HTMLDivElement>);
-  const cm = useCadenceMotion(node);
+  const _cm = useCadenceMotion(node);
   const [entity] = useState(() => ({}));
   return (
     <div
       data-slot="item-header"
       {...props}
       ref={ref}
-      data-motion={cm.mode}
       className={cn("flex basis-full items-center justify-between gap-2", className)}
     >
       {typeof children === "string" || typeof children === "number" ? (
@@ -704,14 +694,13 @@ export interface ItemFooterProps extends React.ComponentProps<"div"> {}
 
 function ItemFooter({ className, children, ref: external, ...props }: ItemFooterProps) {
   const { node, ref } = useMotionHostRef<HTMLDivElement>(external as React.Ref<HTMLDivElement>);
-  const cm = useCadenceMotion(node);
+  const _cm = useCadenceMotion(node);
   const [entity] = useState(() => ({}));
   return (
     <div
       data-slot="item-footer"
       {...props}
       ref={ref}
-      data-motion={cm.mode}
       className={cn("flex basis-full items-center justify-between gap-2", className)}
     >
       {typeof children === "string" || typeof children === "number" ? (
@@ -766,11 +755,11 @@ function ItemDisplay({ value, entity }: { value: string | number; entity: object
     previous.current = String(value);
   });
   return textMode ? (
-    <span ref={ref} data-slot="item-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="item-text">
       {text}
     </span>
   ) : (
-    <span ref={ref} data-slot="item-number" data-motion={cm.mode}>
+    <span ref={ref} data-slot="item-number">
       {number}
     </span>
   );

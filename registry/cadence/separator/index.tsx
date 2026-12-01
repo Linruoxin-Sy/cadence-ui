@@ -93,7 +93,7 @@ function Separator({ className, orientation = "horizontal", decorative = false, 
             present: latest.current.present,
             enter: false,
             revision: latest.current.orientation,
-            cm: { ...latest.current.cm, timeScale: 0 },
+            cm: latest.current.cm,
             complete: () => {
               if (!latest.current.present) latest.current.remove?.();
             },
@@ -131,7 +131,6 @@ function Separator({ className, orientation = "horizontal", decorative = false, 
           if (group) group.request?.();
           else if (parameters.kind === "geometry")
             geometry.commit(transaction.revision("content", [input.orientation, nextLength].join("/")), {
-              reduced: input.cm.reduced,
               transition: parameters.transition,
               available: owned,
             });
@@ -147,10 +146,7 @@ function Separator({ className, orientation = "horizontal", decorative = false, 
               owned &&
               !baseline.node?.current?.hasAttribute("data-starting-style"),
             revision: input.orientation,
-            cm:
-              visible && !baseline.node?.current?.hasAttribute("data-starting-style")
-                ? input.cm
-                : { ...input.cm, timeScale: 0 },
+            cm: visible && !baseline.node?.current?.hasAttribute("data-starting-style") ? input.cm : input.cm,
             complete: () => {
               if (!latest.current.present) latest.current.remove?.();
             },
@@ -198,7 +194,6 @@ function Separator({ className, orientation = "horizontal", decorative = false, 
       {...a11y}
       {...props}
       {...paint}
-      data-motion={cm.mode}
       data-ending-style={present ? undefined : ""}
       aria-hidden={!present ? true : (props["aria-hidden"] ?? (decorative ? true : undefined))}
       inert={!present || props.inert || undefined}

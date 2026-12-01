@@ -75,7 +75,7 @@ export function createSizeLinkedGeometry(
   };
   const off = size.on("change", write);
   const unsubscribe = subscribeMotionEnvironment(panel.ownerDocument, (environment) => {
-    restricted = environment.hidden || environment.reduced || environment.immediate;
+    restricted = environment.hidden || environment.immediate;
     if (restricted) {
       release();
       baseline = null;

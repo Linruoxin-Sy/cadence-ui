@@ -149,13 +149,13 @@ function Avatar({ className, size = "default", children, ref: external, ...props
   });
   const connection = useRef<{ host: HTMLElement; release(): void } | null>(null);
   const delivery = useRef<(() => void) | null>(null);
-  const prepared = useRef(`${size}/${cm.mode}/${cm.timeScale}/${cm.scope.signature}`);
+  const prepared = useRef(`${size}/${cm.scope.signature}`);
   useInsertionEffect(() => {
     // Capture the pre-change box before React writes the new size class.
-    const policy = `${size}/${cm.mode}/${cm.timeScale}/${cm.scope.signature}`;
+    const policy = `${size}/${cm.scope.signature}`;
     if (prepared.current !== policy) geometry.controller.prepare();
     prepared.current = policy;
-  }, [size, cm.mode, cm.timeScale, cm.scope.signature, geometry]);
+  }, [size, cm.scope.signature, geometry]);
   useInlinePresence(node, cm, present, removal, scope.transaction);
   committed(() => {
     const host = node.current;
@@ -186,7 +186,6 @@ function Avatar({ className, size = "default", children, ref: external, ...props
     delivery.current = () => {
       if (!host.isConnected || parameters.kind !== "geometry") return;
       geometry.controller.commit(geometry.transaction.revision("content", `${size}/${host.dataset.size ?? ""}`, node), {
-        reduced: cm.reduced,
         transition: parameters.transition,
         available: present && scope.available() && baseline.available(),
       });
@@ -210,7 +209,6 @@ function Avatar({ className, size = "default", children, ref: external, ...props
         data-size={size}
         {...props}
         ref={ref}
-        data-motion={cm.mode}
         data-ending-style={present ? undefined : ""}
         inert={!present || props.inert || undefined}
         aria-hidden={present ? props["aria-hidden"] : true}
@@ -244,7 +242,6 @@ function AvatarImage({ className, src, ref: external, ...props }: AvatarImagePro
     media.current.commit({
       present: parent?.available() !== false,
       key: identity.current.revision,
-      reduced: cm.reduced,
       cm,
     });
   });
@@ -262,7 +259,6 @@ function AvatarImage({ className, src, ref: external, ...props }: AvatarImagePro
       {...props}
       ref={ref}
       src={src}
-      data-motion={cm.mode}
       className={(state) => cn(imageClass, typeof className === "function" ? className(state) : className)}
     />
   );
@@ -318,7 +314,6 @@ function AvatarFallback({ className, children, ref: external, style: callerStyle
       // @ts-expect-error the spread below intentionally re-supplies the chained ref.
       ref={ref}
       {...paint}
-      data-motion={cm.mode}
       className={(state) => cn(fallbackClass, typeof className === "function" ? className(state) : className)}
       style={
         typeof callerStyle === "function"
@@ -354,7 +349,6 @@ function AvatarBadge({ className, children, ref: external, ...props }: AvatarBad
       data-slot="avatar-badge"
       {...props}
       {...paint}
-      data-motion={cm.mode}
       data-ending-style={present ? undefined : ""}
       inert={!present || props.inert || undefined}
       aria-hidden={present ? props["aria-hidden"] : true}
@@ -424,7 +418,6 @@ function AvatarGroup({ className, children, ref: external, ...props }: AvatarGro
     delivery.current = () => {
       if (!host.isConnected || parameters.kind !== "geometry") return;
       geometry.controller.commit(geometry.transaction.revision("content", membership, node), {
-        reduced: cm.reduced,
         transition: parameters.transition,
         available: present && scope.available() && baseline.available(),
       });
@@ -447,7 +440,6 @@ function AvatarGroup({ className, children, ref: external, ...props }: AvatarGro
         data-slot="avatar-group"
         ref={ref}
         {...props}
-        data-motion={cm.mode}
         data-ending-style={present ? undefined : ""}
         inert={!present || props.inert || undefined}
         aria-hidden={present ? props["aria-hidden"] : true}
@@ -481,7 +473,6 @@ function AvatarGroupCount({ className, children, ref: external, ...props }: Avat
       data-slot="avatar-group-count"
       {...props}
       {...paint}
-      data-motion={cm.mode}
       data-ending-style={present ? undefined : ""}
       inert={!present || props.inert || undefined}
       aria-hidden={present ? props["aria-hidden"] : true}
@@ -519,7 +510,7 @@ function BadgeText({ value }: { value: string }) {
     previous.current = value;
   });
   return (
-    <span ref={ref} data-slot="avatar-badge-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="avatar-badge-text">
       {text}
     </span>
   );
@@ -569,11 +560,11 @@ function CountDisplay({ value }: { value: string | number }) {
     previous.current = String(value);
   });
   return textMode ? (
-    <span ref={ref} data-slot="avatar-group-count-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="avatar-group-count-text">
       {text}
     </span>
   ) : (
-    <span ref={ref} data-slot="avatar-group-count-number" data-motion={cm.mode}>
+    <span ref={ref} data-slot="avatar-group-count-number">
       {number}
     </span>
   );

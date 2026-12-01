@@ -89,7 +89,7 @@ export function useTextPresentation(
       value,
       entity,
       cm,
-      characterStagger: cm.reduced ? false : options.characterStagger,
+      characterStagger: options.characterStagger,
       revision: transaction.revision("content", value, connection.source),
     });
   });

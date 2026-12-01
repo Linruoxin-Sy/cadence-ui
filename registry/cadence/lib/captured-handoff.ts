@@ -130,7 +130,7 @@ export function captureHandoffOrigin(
   viewport?.addEventListener("scroll", invalidate);
   doc.fonts?.addEventListener("loadingdone", invalidate);
   const unsubscribe = subscribeMotionEnvironment(doc, (environment) => {
-    if (environment.hidden || environment.immediate || environment.reduced) invalidate();
+    if (environment.hidden || environment.immediate) invalidate();
   });
   const observer = new ResizeObserver(() => {
     if (!capture.current(retired)) invalidate();
@@ -238,7 +238,6 @@ export function createCapturedHandoff(transaction = createMotionTransaction()) {
       capture: Capture;
       destination: HTMLElement;
       transition: Transition;
-      immediate: boolean;
       sourceRetired: boolean;
       current(): boolean;
       fallback(): void;
@@ -251,7 +250,7 @@ export function createCapturedHandoff(transaction = createMotionTransaction()) {
       const { revision, capture, destination, transition } = options;
       if (consumed.has(revision)) {
         if (active?.revision === revision) {
-          if (options.immediate || transition.duration === 0 || !options.current()) active.stop();
+          if (transition.duration === 0 || !options.current()) active.stop();
           else active.retime(transition);
         }
         return;
@@ -266,7 +265,6 @@ export function createCapturedHandoff(transaction = createMotionTransaction()) {
         alive &&
         revision.current() &&
         options.current() &&
-        !options.immediate &&
         transition.duration !== 0 &&
         capture?.take(options.sourceRetired) &&
         transaction.preflightVisuals(new Set([shellIdentity, paintIdentity]));
@@ -290,7 +288,7 @@ export function createCapturedHandoff(transaction = createMotionTransaction()) {
       if (doc !== capture.source.ownerDocument) return fallback();
       let restricted = false;
       subscribeMotionEnvironment(doc, (environment) => {
-        restricted = environment.hidden || environment.immediate || environment.reduced;
+        restricted = environment.hidden || environment.immediate;
       })();
       if (restricted) return fallback();
       const chain = [destination, ...ancestors(destination)];
@@ -483,7 +481,7 @@ export function createCapturedHandoff(transaction = createMotionTransaction()) {
         });
       }
       const unsubscribe = subscribeMotionEnvironment(doc, (environment) => {
-        if (environment.hidden || environment.immediate || environment.reduced) stop();
+        if (environment.hidden || environment.immediate) stop();
       });
       if (done) {
         unsubscribe();

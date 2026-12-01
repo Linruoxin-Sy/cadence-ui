@@ -187,14 +187,13 @@ function NavigationMenuTriggerChevron({ open, cm }: { open: boolean; cm: Cadence
   return (
     <ControlSpan
       data-slot="navigation-menu-trigger-chevron"
-      data-motion={cm.mode}
       data-state={open ? "open" : "closed"}
       aria-hidden="true"
-      className={cn("ml-1 size-3 shrink-0 transition-none", !cm.reduced && "will-change-transform")}
-      target={{ rotate: !cm.reduced && open ? parameters.rotation : 0 }}
+      className="ml-1 size-3 shrink-0 will-change-transform"
+      target={{ rotate: open ? parameters.rotation : 0 }}
       transition={parameters.spatial}
     >
-      <ChevronDownIcon className={cn("size-3", cm.reduced && open && "rotate-180")} aria-hidden="true" />
+      <ChevronDownIcon className="size-3" aria-hidden="true" />
     </ControlSpan>
   );
 }
@@ -216,7 +215,6 @@ function NavigationMenuTrigger({ className, children, style, ...props }: Navigat
       {...props}
       {...paint}
       data-slot="navigation-menu-trigger"
-      data-motion={cm.mode}
       className={stateClasses(navigationMenuTriggerStyle(), className)}
       style={{ ...paint.style, ...style }}
     >
@@ -236,7 +234,7 @@ function NavigationMenuTriggerText({ value, entity }: { value: string; entity: o
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false });
   return (
-    <span ref={ref} data-slot="navigation-menu-trigger-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="navigation-menu-trigger-text">
       {text}
     </span>
   );
@@ -415,7 +413,6 @@ function NavigationMenuContent({
       keepMounted={keepMounted}
       ref={host.ref}
       data-slot="navigation-menu-content"
-      data-motion={cm.mode}
       className={stateClasses("h-full w-auto p-2", className)}
       style={popupStyle(cm, style, false)}
     >
@@ -437,7 +434,7 @@ function NavigationMenuContentText({ value, entity }: { value: string; entity: o
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false });
   return (
-    <span ref={ref} data-slot="navigation-menu-content-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="navigation-menu-content-text">
       {text}
     </span>
   );
@@ -448,7 +445,7 @@ function NavigationMenuContentValue({ value, entity }: { value: number; entity: 
   const cm = useCadenceMotion(node);
   const text = useNumberPresentation(node, value, cm, entity, { compact: true });
   return (
-    <span ref={ref} data-slot="navigation-menu-content-number" data-motion={cm.mode}>
+    <span ref={ref} data-slot="navigation-menu-content-number">
       {text}
     </span>
   );
@@ -613,7 +610,6 @@ function NavigationMenuPositioner({
     const parameters = cm.parameters(bindMotionParameters(geometryPanel, "geometry.resize/measured"));
     if (parameters.kind !== "geometry") return;
     geometry.current.commit(transaction.revision("content", `${state.width}x${state.height}|${contentKey}`, node), {
-      reduced: cm.reduced,
       transition: parameters.transition,
       // The first open is the presence cause; a supplied destination while the
       // surface is already settled is the content cause this owner may animate.
@@ -639,7 +635,6 @@ function NavigationMenuPositioner({
         <NavigationMenuPrimitive.Positioner
           ref={scopeRef}
           data-slot="navigation-menu-positioner"
-          data-motion={cm.mode}
           data-cadence-scope=""
           style={popupStyle(cm, style)}
           side={side}
@@ -656,7 +651,6 @@ function NavigationMenuPositioner({
             <NavigationMenuPrimitive.Popup
               {...colour}
               data-slot="navigation-menu-popup"
-              data-motion={cm.mode}
               style={{ ...colour.style, ...clockVariables(cm) }}
               className={cn(
                 "relative h-(--popup-height) w-(--popup-width) min-h-0 min-w-0 max-h-(--available-height) max-w-(--available-width) origin-(--transform-origin) rounded-md border bg-popover text-popover-foreground shadow-md",
@@ -665,7 +659,6 @@ function NavigationMenuPositioner({
               <NavigationMenuPrimitive.Viewport
                 ref={viewport.ref}
                 data-slot="navigation-menu-viewport"
-                data-motion={cm.mode}
                 className="relative size-full overflow-auto"
               />
             </NavigationMenuPrimitive.Popup>,
@@ -692,7 +685,6 @@ function NavigationMenuLink({ className, children, style, ...props }: Navigation
       {...props}
       {...paint}
       data-slot="navigation-menu-link"
-      data-motion={cm.mode}
       style={{ ...paint.style, ...style }}
       className={stateClasses(
         "flex flex-col gap-1 rounded-sm p-2 text-sm outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 data-active:bg-accent/50",
@@ -713,7 +705,7 @@ function NavigationMenuLinkText({ value, entity }: { value: string; entity: obje
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false });
   return (
-    <span ref={ref} data-slot="navigation-menu-link-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="navigation-menu-link-text">
       {text}
     </span>
   );

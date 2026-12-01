@@ -3,7 +3,6 @@
 import { useId, useState } from "react";
 import { Button } from "@/registry/cadence/button";
 import { Label } from "@/registry/cadence/label";
-import { CadenceProvider } from "@/registry/cadence/lib/provider";
 import { Switch } from "@/registry/cadence/switch";
 import { PreviewStack } from "./shell";
 
@@ -85,21 +84,6 @@ export function DisabledSwitches() {
   );
 }
 
-export function StaticSwitch() {
-  return (
-    <CadenceProvider mode="none">
-      <div className="flex items-center gap-6">
-        <div data-testid="initial-none">
-          <Switch aria-label="Static switch" defaultChecked />
-        </div>
-        <CadenceProvider mode="full">
-          <Switch aria-label="Explicit full switch" />
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
-  );
-}
-
 function Specimen() {
   const id = useId();
   return (
@@ -124,8 +108,6 @@ export function SwitchPreview({ example }: { example?: string }) {
         <SwitchSettings />
       ) : example === "disabled" ? (
         <DisabledSwitches />
-      ) : example === "without-motion" ? (
-        <StaticSwitch />
       ) : (
         <Specimen />
       )}

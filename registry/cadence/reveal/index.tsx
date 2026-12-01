@@ -9,7 +9,7 @@ import { createRevealEntrance, RevealEntranceContext, RevealScopeContext } from 
 import { useViewportReveal } from "../lib/use-viewport-reveal";
 import { createViewportReveal } from "../lib/viewport-reveal";
 
-export type RevealProps = useRender.ComponentProps<"div", { slot: string; motion: string }>;
+export type RevealProps = useRender.ComponentProps<"div", { slot: string }>;
 
 /** One native host; nested entrances are consumed by the containing Reveal. */
 function Reveal({ render, className, ref: external, ...props }: RevealProps) {
@@ -19,13 +19,13 @@ function Reveal({ render, className, ref: external, ...props }: RevealProps) {
   const [local] = useState(() => createViewportReveal());
   const { node, ref } = useMotionHostRef<HTMLElement>(external);
   const cm = useCadenceMotion(node);
-  useViewportReveal(node, cm, inherited ?? local, cm.reduced, { parent: nested, own: entrance });
+  useViewportReveal(node, cm, inherited ?? local, { parent: nested, own: entrance });
   const element = useRender({
     defaultTagName: "div",
     render,
     ref,
-    props: { ...props, className: cn(className), "data-slot": "reveal", "data-motion": cm.mode },
-    state: { slot: "reveal", motion: cm.mode },
+    props: { ...props, className: cn(className), "data-slot": "reveal" },
+    state: { slot: "reveal" },
   });
   return <RevealEntranceContext value={entrance}>{element}</RevealEntranceContext>;
 }

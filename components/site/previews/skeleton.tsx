@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Button } from "@/registry/cadence/button";
-import { CadenceProvider } from "@/registry/cadence/lib/provider";
 import { Skeleton } from "@/registry/cadence/skeleton";
 import { PreviewStack } from "./shell";
 
@@ -76,16 +75,6 @@ export function SwappingContent() {
   );
 }
 
-export function StaticSkeleton() {
-  return (
-    <CadenceProvider mode="none">
-      <div className="w-full max-w-sm" role="status" aria-busy="true" aria-label="Loading without motion">
-        <Skeleton className="h-4 w-full" />
-      </div>
-    </CadenceProvider>
-  );
-}
-
 export function SkeletonPreview({ example }: { example?: string }) {
   const content =
     example === "text-lines" ? (
@@ -94,8 +83,6 @@ export function SkeletonPreview({ example }: { example?: string }) {
       <AvatarAndName />
     ) : example === "swap-content" ? (
       <SwappingContent />
-    ) : example === "without-motion" ? (
-      <StaticSkeleton />
     ) : (
       <SkeletonSpecimen />
     );

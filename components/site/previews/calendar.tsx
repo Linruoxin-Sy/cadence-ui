@@ -5,7 +5,6 @@ import { useState } from "react";
 import { type DateRange, type DayButtonProps, formatDay, labelDayButton, labelGridcell } from "react-day-picker";
 import { Button } from "@/registry/cadence/button";
 import { Calendar, CalendarDayButton } from "@/registry/cadence/calendar";
-import { CadenceProvider } from "@/registry/cadence/lib/provider";
 import { PreviewStack } from "./shell";
 
 const november = new Date(2026, 10, 1);
@@ -312,19 +311,6 @@ export function BrowseOnlyExample() {
   );
 }
 
-export function WithoutMotionExample() {
-  return (
-    <CadenceProvider mode="none">
-      <Calendar
-        {...stable}
-        aria-label="Instant month navigation"
-        labels={{ ...stable.labels, labelNav: () => "Instant calendar navigation" }}
-        mode="single"
-      />
-    </CadenceProvider>
-  );
-}
-
 export function WeekRowHeightExample() {
   const [month, setMonth] = useState<Date>(november);
   return (
@@ -354,7 +340,6 @@ const examples = {
   "grid-layout": GridLayoutExample,
   "custom-day": CustomDayExample,
   "browse-only": BrowseOnlyExample,
-  "without-motion": WithoutMotionExample,
 };
 function PreviewAppointment() {
   return <SingleSelectionExample navigationLabel="Preview appointment navigation" />;

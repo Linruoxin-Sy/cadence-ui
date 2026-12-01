@@ -147,7 +147,7 @@ function useLaterInsertion(host: React.RefObject<HTMLElement | null>, cm: Cadenc
       baseline.node?.current?.hasAttribute("data-starting-style");
     entrance.current.commit({
       present: true,
-      cm: inherited ? { ...cm, timeScale: 0 } : cm,
+      cm,
       enter: !consumed.current && !firstHydration.current && baseline.presented && !inherited,
     });
     consumed.current = true;
@@ -240,7 +240,6 @@ function OwnedTrigger({ className, children, ...props }: ComboboxPrimitive.Trigg
       aria-label="Show options"
       {...props}
       {...paint}
-      data-motion={cm.mode}
       style={{ ...paint.style, ...props.style }}
       className={stateClasses(cn(triggerClasses, typeof className === "string" ? className : undefined), className)}
     >
@@ -449,7 +448,6 @@ function ComboboxSurface({
         ...paint,
         style: { ...paint.style, ...elementProps.style },
         "data-slot": "combobox-content",
-        "data-motion": cm.mode,
         "data-cadence-scope": "",
         className: stateClasses(
           cn(
@@ -491,7 +489,6 @@ function ComboboxItem({ className, children, style, ...props }: ComboboxPrimitiv
       data-slot="combobox-item"
       {...props}
       {...paint}
-      data-motion={cm.mode}
       style={{ ...paint.style, ...style }}
       className={stateClasses(
         cn(
@@ -517,14 +514,13 @@ function ComboboxItem({ className, children, style, ...props }: ComboboxPrimitiv
             <ControlSpan
               {...(rest as HTMLMotionProps<"span">)}
               data-slot="combobox-item-indicator"
-              data-motion={cm.mode}
               className={cn(
                 "pointer-events-none absolute right-2 flex size-4 items-center justify-center",
                 indicatorClassName,
               )}
               target={{
                 opacity: state.selected ? 1 : 0,
-                scale: state.selected || cm.reduced ? 1 : parameters.scale,
+                scale: state.selected ? 1 : parameters.scale,
               }}
               transition={{ opacity: parameters.opacity, scale: parameters.spatial }}
             >
@@ -582,7 +578,6 @@ function ComboboxSeparator({ className, ...props }: ComboboxPrimitive.Separator.
       data-slot="combobox-separator"
       {...props}
       {...paint}
-      data-motion={cm.mode}
       style={{ ...paint.style, ...props.style }}
       className={stateClasses(cn("-mx-1 my-1 h-px bg-border"), className)}
     />
@@ -625,7 +620,6 @@ function ComboboxChips({ className, children, ...props }: React.ComponentPropsWi
         data-slot="combobox-chips"
         {...props}
         {...paint}
-        data-motion={cm.mode}
         style={{ ...paint.style, ...props.style }}
         className={stateClasses(
           cn(
@@ -671,7 +665,7 @@ function ComboboxChip({
       visible && !host.closest('[hidden],[inert],[aria-hidden="true"]') && (frame?.presented.current ?? false);
     entrance.current.commit({
       present: true,
-      cm: usable ? cm : { ...cm, timeScale: 0 },
+      cm,
       enter: !consumed.current && usable,
     });
     consumed.current = true;
@@ -688,7 +682,6 @@ function ComboboxChip({
       data-slot="combobox-chip"
       {...props}
       {...paint}
-      data-motion={cm.mode}
       style={{ ...paint.style, ...props.style }}
       className={stateClasses(
         cn(

@@ -75,7 +75,7 @@ function RadioGroup({ className, ...props }: RadioGroupProps) {
       baseline.node?.current?.hasAttribute("data-starting-style");
     entrance.current.commit({
       present: true,
-      cm: inherited ? { ...cm, timeScale: 0 } : cm,
+      cm,
       enter: !consumed.current && !initialHydration.current && baseline.presented && !inherited,
     });
     consumed.current = true;
@@ -93,7 +93,6 @@ function RadioGroup({ className, ...props }: RadioGroupProps) {
       className={(state) => cn("grid gap-3", typeof className === "function" ? className(state) : className)}
       {...props}
       ref={ref}
-      data-motion={cm.mode}
     />
   );
 }
@@ -124,7 +123,6 @@ function RadioGroupItem({ className, style, ...props }: RadioGroupItemProps) {
       data-slot="radio-group-item"
       {...props}
       {...paint}
-      data-motion={cm.mode}
       className={
         typeof className === "function" ? (state) => cn(itemChrome, className(state)) : cn(itemChrome, className)
       }
@@ -147,11 +145,10 @@ function RadioGroupItem({ className, style, ...props }: RadioGroupItemProps) {
             <ControlSpan
               {...(rest as HTMLMotionProps<"span">)}
               data-slot="radio-group-indicator"
-              data-motion={cm.mode}
               className={cn("flex size-full items-center justify-center", indicatorClassName)}
               target={{
                 opacity: state.checked ? 1 : 0,
-                scale: state.checked || cm.reduced ? 1 : parameters.scale,
+                scale: state.checked ? 1 : parameters.scale,
               }}
               transition={{ opacity: parameters.opacity, scale: parameters.spatial }}
             >

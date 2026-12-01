@@ -79,7 +79,6 @@ function CollapsibleTrigger({ className, children, style, ...props }: Collapsibl
       {...props}
       {...paint}
       data-slot="collapsible-trigger"
-      data-motion={cm.mode}
       className={(state) => cn(typeof className === "function" ? className(state) : className)}
       style={mergeStyle(paint.style, style)}
     >
@@ -107,10 +106,9 @@ function CollapsibleContent({
   return (
     <CollapsiblePrimitive.Panel
       data-slot="collapsible-content"
-      data-motion={cm.mode}
       className={(state) =>
         cn(
-          disclosurePanelClasses(cm, "h-(--collapsible-panel-height)"),
+          disclosurePanelClasses("h-(--collapsible-panel-height)"),
           typeof className === "function" ? className(state) : className,
         )
       }
@@ -186,7 +184,7 @@ function CollapsibleDisclosure({
       // A clipped closed body has no visible exit paint to retain.
       present: open,
       enter,
-      cm: open || !cm.reduced ? cm : { ...cm, timeScale: 0 },
+      cm,
     });
     if (host !== registered.current) {
       release.current?.();
@@ -222,7 +220,6 @@ function CollapsibleDisclosure({
         host,
       ),
       {
-        reduced: cm.reduced,
         transition: parameters.transition,
         available: open && idle,
       },
@@ -240,7 +237,7 @@ function CollapsibleDisclosure({
   );
   return withCadenceScope(
     cm,
-    <div ref={body} data-slot="collapsible-content-inner" data-motion={cm.mode} className="flow-root">
+    <div ref={body} data-slot="collapsible-content-inner" className="flow-root">
       {typeof children === "string" ? (
         <CollapsibleContentLabel value={children} entity={entity} />
       ) : typeof children === "number" ? (
@@ -257,7 +254,7 @@ function CollapsibleTriggerLabel({ value, entity }: { value: string; entity: obj
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false });
   return (
-    <span ref={ref} data-slot="collapsible-trigger-label" data-motion={cm.mode}>
+    <span ref={ref} data-slot="collapsible-trigger-label">
       {text}
     </span>
   );
@@ -268,7 +265,7 @@ function CollapsibleTriggerValue({ value, entity }: { value: number; entity: obj
   const cm = useCadenceMotion(node);
   const text = useNumberPresentation(node, value, cm, entity, { compact: true });
   return (
-    <span ref={ref} data-slot="collapsible-trigger-value" data-motion={cm.mode}>
+    <span ref={ref} data-slot="collapsible-trigger-value">
       {text}
     </span>
   );
@@ -279,7 +276,7 @@ function CollapsibleContentLabel({ value, entity }: { value: string; entity: obj
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false });
   return (
-    <span ref={ref} data-slot="collapsible-content-label" data-motion={cm.mode}>
+    <span ref={ref} data-slot="collapsible-content-label">
       {text}
     </span>
   );
@@ -290,7 +287,7 @@ function CollapsibleContentValue({ value, entity }: { value: number; entity: obj
   const cm = useCadenceMotion(node);
   const text = useNumberPresentation(node, value, cm, entity, { compact: true });
   return (
-    <span ref={ref} data-slot="collapsible-content-value" data-motion={cm.mode}>
+    <span ref={ref} data-slot="collapsible-content-value">
       {text}
     </span>
   );

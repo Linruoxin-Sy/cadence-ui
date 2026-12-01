@@ -69,7 +69,7 @@ export function DatePickerDemo(props: DatePickerDemoProps) {
   } = props;
   const [internal, setInternal] = React.useState<Date | DateRange | undefined>(defaultValue);
   const selected = Object.hasOwn(props, "value") ? value : internal;
-  const cm = useCadenceMotion();
+  const _cm = useCadenceMotion();
   const locale = { ...enUS, ...calendarProps?.locale };
   const triggerClass = triggerProps?.className;
   const contentClass = contentProps?.className;
@@ -85,12 +85,7 @@ export function DatePickerDemo(props: DatePickerDemoProps) {
     else props.onValueChange?.(next as Date | undefined);
   }
   return (
-    <div
-      data-slot="date-picker"
-      data-motion={cm.mode}
-      className={cn("inline-flex max-w-full", className)}
-      {...rootProps}
-    >
+    <div data-slot="date-picker" className={cn("inline-flex max-w-full", className)} {...rootProps}>
       <Popover open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
         <PopoverTrigger
           render={

@@ -15,7 +15,6 @@ import {
   AlertDialogTrigger,
 } from "@/registry/cadence/alert-dialog";
 import { Button } from "@/registry/cadence/button";
-import { CadenceProvider } from "@/registry/cadence/lib/provider";
 import { PreviewRow } from "./shell";
 
 function Confirmation({ size = "default", withIcon = false }: { size?: "default" | "sm"; withIcon?: boolean }) {
@@ -167,40 +166,36 @@ function PendingConfirmation() {
 
 function AlertMotionScopes() {
   return (
-    <CadenceProvider mode="none">
-      <div className="flex flex-wrap gap-3">
-        <AlertDialog>
-          <AlertDialogTrigger render={<Button variant="outline" />}>Open without motion</AlertDialogTrigger>
-          <AlertDialogContent data-testid="initial-none">
-            <AlertDialogHeader>
-              <AlertDialogTitle>Immediate confirmation</AlertDialogTitle>
-              <AlertDialogDescription>No transition runs on this panel or its overlay.</AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Keep project</AlertDialogCancel>
-              <AlertDialogAction>Request deletion</AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-        <CadenceProvider mode="full">
-          <AlertDialog>
-            <AlertDialogTrigger render={<Button variant="outline" />}>Open nested full</AlertDialogTrigger>
-            <AlertDialogContent data-testid="nested-full">
-              <AlertDialogHeader>
-                <AlertDialogTitle>Nested full confirmation</AlertDialogTitle>
-                <AlertDialogDescription>
-                  The OS preference can still reduce this explicit full scope.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Keep project</AlertDialogCancel>
-                <AlertDialogAction>Request deletion</AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
+    <div className="flex flex-wrap gap-3">
+      <AlertDialog>
+        <AlertDialogTrigger render={<Button variant="outline" />}>Open without motion</AlertDialogTrigger>
+        <AlertDialogContent data-testid="initial-none">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Immediate confirmation</AlertDialogTitle>
+            <AlertDialogDescription>No transition runs on this panel or its overlay.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep project</AlertDialogCancel>
+            <AlertDialogAction>Request deletion</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      <AlertDialog>
+        <AlertDialogTrigger render={<Button variant="outline" />}>Open nested full</AlertDialogTrigger>
+        <AlertDialogContent data-testid="nested-full">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Nested full confirmation</AlertDialogTitle>
+            <AlertDialogDescription>
+              The OS preference can still reduce this explicit full scope.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep project</AlertDialogCancel>
+            <AlertDialogAction>Request deletion</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
   );
 }
 

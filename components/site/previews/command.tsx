@@ -15,7 +15,6 @@ import {
   CommandShortcut,
 } from "@/registry/cadence/command";
 import { InputGroupInput } from "@/registry/cadence/input-group";
-import { CadenceProvider } from "@/registry/cadence/lib/provider";
 
 function SearchableList({
   children,
@@ -308,14 +307,10 @@ function CustomInput() {
 
 function WithoutMotion() {
   return (
-    <CadenceProvider mode="none">
-      <div className="flex w-full flex-wrap gap-4">
-        <Palette label="Open instant palette" />
-        <CadenceProvider mode="full">
-          <Palette label="Open nested full palette" />
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
+    <div className="flex w-full flex-wrap gap-4">
+      <Palette label="Open instant palette" />
+      <Palette label="Open nested full palette" />
+    </div>
   );
 }
 

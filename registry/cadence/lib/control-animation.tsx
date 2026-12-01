@@ -11,7 +11,6 @@ import {
 } from "motion/react";
 import { type ComponentProps, useEffect, useLayoutEffect, useRef, useState } from "react";
 
-import type { CadenceMode } from "./motion";
 import { type MotionEnvironment, subscribeMotionEnvironment } from "./motion-environment";
 import { usePresentationScope } from "./motion-presence";
 import { type MotionHostRef, useMotionHostRef } from "./motion-ref";
@@ -33,7 +32,6 @@ const physicalProperties = (target: Target) => [
 export function useControlAnimation(
   target: Target,
   transition: Transition,
-  mode?: CadenceMode,
   onEnvironmentSettle?: () => void,
   host?: MotionHostRef,
   onComplete?: (target: Target) => void,
@@ -41,7 +39,6 @@ export function useControlAnimation(
   const controls = useAnimationControls();
   const current = useRef<{
     target: string;
-    mode?: CadenceMode;
     instant: boolean;
     active: boolean;
     clock?: string;
@@ -87,7 +84,7 @@ export function useControlAnimation(
       owner.current?.registration.dispose();
       // Actual host/scope replacement establishes the committed target baseline.
       // A caller-ref handoff alone keeps this physical identity and its action.
-      current.current = presented ? { target: JSON.stringify(target), mode, instant: true, active: false } : null;
+      current.current = presented ? { target: JSON.stringify(target), instant: true, active: false } : null;
       const record = { host: node, identity: host?.identity, transaction, registration: transaction.register(node) };
       owner.current = record;
       if (host)
@@ -105,12 +102,11 @@ export function useControlAnimation(
     const clocks = Object.keys(target).map((property) => getValueTransition(transition, property));
     const physics = clocks.some((clock) => clock.stiffness !== undefined);
     const instant =
-      mode === "none" ||
       clocks.every((clock) => clock.duration === 0 && (clock.delay ?? 0) === 0) ||
       presentation?.available() === false ||
       Boolean(environment.current?.hidden || environment.current?.immediate);
     const previous = current.current;
-    current.current = { target: key, mode, instant, active: previous?.active ?? false, clock };
+    current.current = { target: key, instant, active: previous?.active ?? false, clock };
     // Finite tweens and duration-defined springs capture their action clock.
     // Physics owners explicitly retime; restrictions always cancel, even when
     // the target is unchanged. Restoring full does not replay a settled action.
@@ -119,7 +115,6 @@ export function useControlAnimation(
       owner.current?.lease?.current() &&
       !instant &&
       !previous.instant &&
-      previous.mode === mode &&
       (!physics || !previous.active || previous.clock === clock)
     )
       return;
@@ -152,11 +147,7 @@ export function useControlAnimation(
         controls.set(target);
     };
     queued.current = settle;
-    if (
-      instant ||
-      (previous?.target === key &&
-        (previous.instant || !previous.active || (previous.mode !== mode && mode === "full")))
-    ) {
+    if (instant || (previous?.target === key && (previous.instant || !previous.active))) {
       settle();
       // Motion queues same-target writes in its update phase. Reassert this
       // committed zero-clock target after older queued writes, before paint.
@@ -195,7 +186,7 @@ export function useControlAnimation(
         record.lease = lease;
         if (!lease?.current()) return;
         controls.set(target);
-        current.current = { target: JSON.stringify(target), mode: current.current?.mode, instant: true, active: false };
+        current.current = { target: JSON.stringify(target), instant: true, active: false };
       }),
     [controls, host, transaction],
   );
@@ -258,38 +249,22 @@ export function useControlAnimation(
 }
 
 type ControlSpanProps = Omit<HTMLMotionProps<"span">, "animate" | "initial" | "transition"> & {
-  "data-motion"?: CadenceMode;
   target: Target;
   transition: Transition;
 };
 type ControlDivProps = Omit<HTMLMotionProps<"div">, "animate" | "initial" | "transition"> & {
-  "data-motion"?: CadenceMode;
   target: Target;
   transition: Transition;
 };
 
 export function ControlSpan({ target, transition, onAnimationComplete, ...props }: ControlSpanProps) {
   const { node, ref } = useMotionHostRef(props.ref);
-  const controls = useControlAnimation(
-    target,
-    transition,
-    props["data-motion"] as CadenceMode,
-    undefined,
-    node,
-    onAnimationComplete,
-  );
+  const controls = useControlAnimation(target, transition, undefined, node, onAnimationComplete);
   return <motion.span {...props} ref={ref} initial={target} animate={controls} />;
 }
 export function ControlDiv({ target, transition, onAnimationComplete, ...props }: ControlDivProps) {
   const { node, ref } = useMotionHostRef(props.ref);
-  const controls = useControlAnimation(
-    target,
-    transition,
-    props["data-motion"] as CadenceMode,
-    undefined,
-    node,
-    onAnimationComplete,
-  );
+  const controls = useControlAnimation(target, transition, undefined, node, onAnimationComplete);
   return <motion.div {...props} ref={ref} initial={target} animate={controls} />;
 }
 
@@ -303,13 +278,6 @@ export function NativeControlDiv({
   transition: Transition;
 }) {
   const { node, ref } = useMotionHostRef(props.ref);
-  const controls = useControlAnimation(
-    target,
-    transition,
-    (props as { "data-motion"?: CadenceMode })["data-motion"],
-    undefined,
-    node,
-    onAnimationComplete,
-  );
+  const controls = useControlAnimation(target, transition, undefined, node, onAnimationComplete);
   return <NativeMotionDiv {...props} ref={ref} initial={target} animate={controls} />;
 }

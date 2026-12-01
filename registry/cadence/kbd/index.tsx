@@ -71,7 +71,7 @@ function Kbd({ className, children, ...props }: KbdProps) {
   const single = useRef<{ value: unknown; policy: string } | null>(null);
   const lifecycle = useRef<ReturnType<typeof createInlinePresence> | null>(null);
   useParentCancellation(node, scope, parent, () =>
-    lifecycle.current?.commit({ present, enter: false, cm: { ...cm, timeScale: 0 }, complete: () => remove?.() }),
+    lifecycle.current?.commit({ present, enter: false, cm: cm, complete: () => remove?.() }),
   );
   const removal = useRef({ present, remove, ready: false, pending: false });
   useInsertionEffect(() => {
@@ -107,7 +107,7 @@ function Kbd({ className, children, ...props }: KbdProps) {
     const baseline = parent ?? documentPresentation(host.ownerDocument);
     lifecycle.current.commit({
       present,
-      cm: group && (!groupPresent || !group.scope.available() || (!present && !exitBox)) ? { ...cm, timeScale: 0 } : cm,
+      cm,
       enter:
         !consumed.current &&
         !initialHydration.current &&
@@ -139,8 +139,6 @@ function Kbd({ className, children, ...props }: KbdProps) {
     } else {
       const policy = JSON.stringify([
         present,
-        cm.mode,
-        cm.timeScale,
         cm.scope.signature,
         className,
         Object.entries(props.style ?? {}).filter(([key]) => !/color|background|shadow|opacity/i.test(key)),
@@ -156,7 +154,6 @@ function Kbd({ className, children, ...props }: KbdProps) {
         origin,
         available:
           present &&
-          !cm.reduced &&
           plain &&
           !interactiveParent(host) &&
           baseline.available() &&
@@ -187,7 +184,6 @@ function Kbd({ className, children, ...props }: KbdProps) {
         {...paint}
         ref={paint.ref}
         data-slot="kbd"
-        data-motion={cm.mode}
         data-ending-style={present && groupPresent ? undefined : ""}
         aria-hidden={present && groupPresent ? props["aria-hidden"] : true}
         inert={!present || !groupPresent || props.inert || undefined}
@@ -237,7 +233,7 @@ function KeyText({ value, scope, visible }: { value: string; scope: Scope; visib
     scope.transaction,
   );
   return (
-    <span ref={ref} data-slot="kbd-text" data-motion={cm.mode} className="inline-block shrink-0">
+    <span ref={ref} data-slot="kbd-text" className="inline-block shrink-0">
       {text}
     </span>
   );
@@ -262,9 +258,7 @@ function KbdGroup({ className, children, ...props }: KbdGroupProps) {
   const initialHydration = useRef(hydrated),
     consumed = useRef(false);
   const presence = useRef<ReturnType<typeof createInlineEntrance> | null>(null);
-  useParentCancellation(node, scope, parent, () =>
-    presence.current?.commit({ present: false, enter: false, cm: { ...cm, timeScale: 0 } }),
-  );
+  useParentCancellation(node, scope, parent, () => presence.current?.commit({ present: false, enter: false, cm: cm }));
   const connection = useRef<{ flush(passive?: boolean): void; dispose(): void } | null>(null);
   const latest = useRef({ cm, present, children });
   useInsertionEffect(() => {
@@ -331,12 +325,7 @@ function KbdGroup({ className, children, ...props }: KbdGroupProps) {
           }),
         );
         const current = latest.current;
-        const clock = JSON.stringify([
-          current.cm.mode,
-          current.cm.timeScale,
-          current.cm.scope.signature,
-          ...keys.map(([, key]) => [key.cm.mode, key.cm.timeScale, key.cm.scope.signature]),
-        ]);
+        const clock = JSON.stringify([current.cm.scope.signature, ...keys.map(([, key]) => [key.cm.scope.signature])]);
         if (!passive && next === signature && clock === policy) return;
         const semantic = signature !== "" && next !== signature;
         signature = next;
@@ -471,14 +460,12 @@ function KbdGroup({ className, children, ...props }: KbdGroupProps) {
             aria-hidden={present ? props["aria-hidden"] : true}
             inert={!present || props.inert || undefined}
             data-slot="kbd-group"
-            data-motion={cm.mode}
             data-ending-style={present ? undefined : ""}
             className={cn("inline-flex items-center gap-1", className)}
           >
             <span
               ref={strip}
               data-slot="kbd-strip"
-              data-motion={cm.mode}
               className="relative inline-flex shrink-0 items-center gap-[inherit] [flex-flow:inherit] [justify-content:inherit]"
             >
               {Children.toArray(children).every(isValidElement) ? (

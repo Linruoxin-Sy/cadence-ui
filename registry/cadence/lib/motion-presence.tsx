@@ -112,26 +112,20 @@ export function usePresenceEntrance(
     consumed.current = true;
     let alive = true;
     let current = cm;
-    let animation: Animation | null = null;
+    let _animation: Animation | null = null;
     let lease: MotionLease | null = null;
-    let mode = cm.mode;
     const registration = scope.transaction.register(node);
     const revision = scope.transaction.revision("presence", node, node);
     const finish = () => {
       if (alive) lease?.cancel();
     };
-    const play = (from?: string, reduced = current.reduced) => {
+    const play = (from?: string) => {
       if (!alive || !scope.available() || node.contains(node.ownerDocument.activeElement)) return;
-      const clock = transitionFor(
-        recipe,
-        reduced ? "reduced" : current.mode,
-        { timeScale: current.timeScale },
-        current.scope,
-      );
+      const clock = transitionFor(recipe, {}, current.scope);
       if (clock.duration === 0 || typeof node.animate !== "function") return;
       const css = node.ownerDocument.defaultView?.getComputedStyle(node);
       if (!css) return;
-      const travel = spatial && !reduced && css.transform === "none";
+      const travel = spatial && css.transform === "none";
       const properties = ["opacity", ...(travel ? ["transform"] : [])];
       const end: Keyframe = { opacity: css.opacity };
       const start: Keyframe = { opacity: from ?? 0 };
@@ -147,7 +141,7 @@ export function usePresenceEntrance(
         duration: motionMilliseconds(Number(clock.duration)),
         easing: `cubic-bezier(${current.scope.tokens.ease.out.join(",")})`,
       });
-      animation = handle;
+      _animation = handle;
       void handle.finished.then(
         () => {
           if (!alive || !next.current()) return;
@@ -157,17 +151,8 @@ export function usePresenceEntrance(
         () => {},
       );
     };
-    const reduce = () => {
-      if (!alive || !lease?.current() || !animation) return;
-      const opacity = node.ownerDocument.defaultView?.getComputedStyle(node).opacity;
-      finish();
-      if (alive && opacity !== undefined) play(opacity, true);
-    };
     const restrict = (next: CadenceMotion) => {
       current = next;
-      if (next.disabled || next.timeScale === 0) finish();
-      else if (mode === "full" && next.reduced) reduce();
-      mode = next.mode;
     };
     for (const type of ["focusin", "pointerdown", "click", "keydown", "beforematch"])
       node.addEventListener(type, finish, true);
@@ -188,7 +173,6 @@ export function usePresenceEntrance(
       if (!alive) return;
       blocked = environment.hidden || environment.immediate;
       if (blocked) finish();
-      else if (environment.reduced) reduce();
     });
     connection.current = {
       node,

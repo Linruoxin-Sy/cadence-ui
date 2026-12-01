@@ -69,7 +69,7 @@ export function createTooltipPresence(node: HTMLElement) {
   node.addEventListener("beforematch", reveal);
   const unsubscribe = subscribeMotionEnvironment(node.ownerDocument, (environment) => {
     blocked = environment.hidden || environment.immediate;
-    if (blocked || (environment.reduced && current?.cm.mode === "full")) cancel();
+    if (blocked) cancel();
   });
 
   return {
@@ -86,16 +86,14 @@ export function createTooltipPresence(node: HTMLElement) {
       );
       if (!alive || clock.kind !== "visual") return;
       const changed = previous ? previous.open !== input.open : input.enter === true;
-      const downgraded = previous?.cm.mode === "full" && input.cm.reduced;
-      const halted = input.cm.disabled || input.cm.timeScale === 0;
       // A live downgrade or halt settles an in-flight envelope without replaying it.
-      if (!changed && !downgraded && !(halted && handles.length)) return;
+      if (!changed) return;
       const css = node.ownerDocument.defaultView?.getComputedStyle(node);
       if (!css) return;
       const from = handles.length ? Number.parseFloat(css.opacity) : undefined;
       cancel();
       if (typeof node.animate !== "function" || css.visibility === "hidden" || css.display === "none") return;
-      const immediate = blocked || halted || clock.opacity.duration === 0;
+      const immediate = blocked || clock.opacity.duration === 0;
       if (callerOwnsPaint(node, css, handles)) return;
       const revision = transaction.revision("presence", input.open, node);
       const generation = ++epoch;

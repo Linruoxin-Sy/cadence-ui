@@ -50,13 +50,12 @@ const subscribe = () => () => {};
  * decides whether the code is correct.
  */
 function InputOTP({ className, containerClassName, ...props }: InputOTPProps) {
-  const cm = useCadenceMotion();
+  const _cm = useCadenceMotion();
 
   return (
     <OTPInput
       spellCheck={false}
       data-slot="input-otp"
-      data-motion={cm.mode}
       containerClassName={cn("flex items-center gap-2 has-disabled:opacity-50", containerClassName)}
       className={cn("disabled:cursor-not-allowed", className)}
       {...props}
@@ -93,7 +92,7 @@ function InputOTPGroup({ className, ref: callerRef, ...props }: InputOTPGroupPro
       !visible || Boolean(host.closest('[hidden],[inert],[aria-hidden="true"]')) || !baseline.available();
     entrance.current.commit({
       present: true,
-      cm: inherited ? { ...cm, timeScale: 0 } : cm,
+      cm,
       enter: !consumed.current && !initialHydration.current && baseline.presented && !inherited,
     });
     consumed.current = true;
@@ -105,15 +104,7 @@ function InputOTPGroup({ className, ref: callerRef, ...props }: InputOTPGroupPro
     },
     [],
   );
-  return (
-    <div
-      ref={ref}
-      data-slot="input-otp-group"
-      data-motion={cm.mode}
-      className={cn("flex items-center", className)}
-      {...props}
-    />
-  );
+  return <div ref={ref} data-slot="input-otp-group" className={cn("flex items-center", className)} {...props} />;
 }
 
 function InputOTPSlot({ index, className, style, ref: callerRef, ...props }: InputOTPSlotProps) {
@@ -175,7 +166,7 @@ function SlotText({ value, entity }: { value: string; entity: object }) {
   });
 
   return (
-    <span ref={ref} data-slot="input-otp-slot-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="input-otp-slot-text">
       {text}
     </span>
   );

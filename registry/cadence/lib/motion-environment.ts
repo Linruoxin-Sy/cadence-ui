@@ -2,7 +2,6 @@
 export interface MotionEnvironment {
   hidden: boolean;
   immediate: boolean;
-  reduced: boolean;
   themeOwned: boolean;
 }
 
@@ -22,9 +21,7 @@ function environment(doc: Document) {
   const existing = documents.get(doc);
   if (existing) return existing;
   const view = doc.defaultView;
-  const queries = ["(prefers-reduced-motion: reduce)", "(forced-colors: active)", "print"].map((q) =>
-    view?.matchMedia(q),
-  );
+  const queries = ["(forced-colors: active)", "print"].map((q) => view?.matchMedia(q));
   let suspended = false;
   let printing = false;
   const state = {
@@ -32,8 +29,7 @@ function environment(doc: Document) {
     themeDepth: 0,
     read: (): MotionEnvironment => ({
       hidden: suspended || doc.visibilityState === "hidden",
-      immediate: printing || Boolean(queries[1]?.matches || queries[2]?.matches),
-      reduced: Boolean(queries[0]?.matches),
+      immediate: printing || Boolean(queries[0]?.matches || queries[1]?.matches),
       themeOwned: state.themeDepth > 0,
     }),
     notify: () => {

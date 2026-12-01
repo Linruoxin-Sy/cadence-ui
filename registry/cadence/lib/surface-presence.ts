@@ -148,7 +148,7 @@ export function createSurfacePresence(node: PresenceHost) {
   observer.observe(node, { attributes: true, attributeFilter: ["class", "style", "disabled", "aria-disabled"] });
   const unsubscribe = subscribeMotionEnvironment(node.ownerDocument, (environment) => {
     blocked = environment.hidden || environment.immediate;
-    if (blocked || (environment.reduced && animation && current?.cm.mode === "full")) {
+    if (blocked) {
       if (current?.present === false) {
         cancel();
         play(undefined, true);
@@ -166,16 +166,6 @@ export function createSurfacePresence(node: PresenceHost) {
       const change = previous ? previous.present !== input.present : input.enter || !input.present;
       if (change) {
         const from = animation ? node.ownerDocument.defaultView?.getComputedStyle(node).opacity : undefined;
-        cancel();
-        play(from);
-      } else if (input.cm.disabled || input.cm.timeScale === 0) {
-        if (input.present) settle();
-        else if (animation?.effect?.getTiming().duration !== 0) {
-          cancel();
-          play();
-        }
-      } else if (previous?.cm.mode === "full" && input.cm.reduced && animation) {
-        const from = node.ownerDocument.defaultView?.getComputedStyle(node).opacity;
         cancel();
         play(from);
       }

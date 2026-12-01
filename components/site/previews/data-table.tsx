@@ -10,7 +10,6 @@ import type {
 import { useId, useRef, useState } from "react";
 import { Button } from "@/registry/cadence/button";
 import { DataTableDemo, type Payment } from "@/registry/cadence/data-table";
-import { CadenceProvider } from "@/registry/cadence/lib/provider";
 import { PreviewStack } from "./shell";
 
 const payments: Payment[] = Array.from({ length: 23 }, (_, i) => ({
@@ -209,11 +208,7 @@ function NativeContainer() {
 }
 
 function WithoutMotion() {
-  return (
-    <CadenceProvider mode="none">
-      <DataTableDemo data={applicationPayments} />
-    </CadenceProvider>
-  );
+  return <DataTableDemo data={applicationPayments} />;
 }
 
 export function DataTablePreview({ example }: { example?: string }) {

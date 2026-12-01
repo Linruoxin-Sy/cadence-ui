@@ -158,15 +158,14 @@ function ButtonGroup({ className, orientation = "horizontal", children, ...props
           : null,
     ),
   ]);
-  const prepared = useRef({ semantic, policy: JSON.stringify([cm.mode, cm.timeScale, cm.scope.signature]) });
+  const prepared = useRef({ semantic, policy: JSON.stringify([cm.scope.signature]) });
   useInsertionEffect(() => {
-    const policy = JSON.stringify([cm.mode, cm.timeScale, cm.scope.signature]);
+    const policy = JSON.stringify([cm.scope.signature]);
     if (prepared.current.semantic !== semantic || prepared.current.policy !== policy) {
-      if (cm.reduced || cm.timeScale === 0) positions.settle();
       geometry.controller.prepare();
     }
     prepared.current = { semantic, policy };
-  }, [semantic, cm.mode, cm.reduced, cm.timeScale, cm.scope.signature, geometry, positions]);
+  }, [semantic, cm.scope.signature, geometry]);
   const latest = useRef({ cm, present, children, orientation, allowed, keyed });
   const connection = useRef<{ host: HTMLElement; dispose(): void } | null>(null);
   useEffect(() => {
@@ -180,7 +179,7 @@ function ButtonGroup({ className, orientation = "horizontal", children, ...props
     if (!entrance.current) entrance.current = createInlineEntrance(host);
     entrance.current.commit({
       present,
-      cm: nativeTextContext(host) ? { ...cm, timeScale: 0 } : cm,
+      cm,
       enter: !consumed.current && !firstHydration.current && baseline.presented && baseline.available(),
     });
     consumed.current = true;
@@ -303,8 +302,6 @@ function ButtonGroup({ className, orientation = "horizontal", children, ...props
         const next = JSON.stringify([
           input.orientation,
           input.allowed,
-          input.cm.mode,
-          input.cm.timeScale,
           input.cm.scope.signature,
           [...host.children]
             .filter((child) => !child.hasAttribute("data-ending-style"))
@@ -361,7 +358,6 @@ function ButtonGroup({ className, orientation = "horizontal", children, ...props
         constraints.prepare(semantic);
         const revision = scope.transaction.revision("content", next);
         geometry.controller.commit(revision, {
-          reduced: input.cm.reduced,
           transition: parameters.transition,
           available: can,
         });
@@ -460,7 +456,6 @@ function ButtonGroup({ className, orientation = "horizontal", children, ...props
             className={cn(buttonGroupVariants({ orientation }), className)}
             {...props}
             ref={ref}
-            data-motion={cm.mode}
             data-ending-style={present ? undefined : ""}
             inert={!present || props.inert || undefined}
             aria-hidden={!present ? true : props["aria-hidden"]}
@@ -616,10 +611,7 @@ function GroupSegment({
     lifecycle.current.commit({
       present: shown,
       enter: !consumed.current && !!group?.scope.presented && group.present,
-      cm:
-        group?.allowed && group.present && !nativeTextContext(host) && (shown || paint.current)
-          ? cm
-          : { ...cm, timeScale: 0 },
+      cm: group?.allowed && group.present && !nativeTextContext(host) && (shown || paint.current) ? cm : cm,
       complete: () => {
         const d = delivery.current;
         if (d.present) return;
@@ -638,7 +630,7 @@ function GroupSegment({
       lifecycle.current?.commit({
         present: false,
         enter: false,
-        cm: { ...policy.current.cm, timeScale: 0 },
+        cm: policy.current.cm,
         complete: () => {
           const d = delivery.current;
           if (!d.present) {
@@ -752,7 +744,6 @@ function GroupSegment({
         <span
           ref={ref}
           data-slot="button-group-segment"
-          data-motion={cm.mode}
           data-group-key={identity}
           data-group-first={first ? "" : undefined}
           data-group-last={last ? "" : undefined}
@@ -838,7 +829,6 @@ function ButtonGroupText({ className, render, children, ...props }: ButtonGroupT
       ...paint,
       ref: paint.ref,
       "data-slot": "button-group-text",
-      "data-motion": cm.mode,
       style: { ...paint.style, ...props.style },
       children:
         plain &&
@@ -875,7 +865,7 @@ function GroupText({ value }: { value: string }) {
     group?.scope.transaction,
   );
   return (
-    <span ref={ref} data-slot="button-group-label" data-motion={cm.mode}>
+    <span ref={ref} data-slot="button-group-label">
       {text}
     </span>
   );
@@ -894,7 +884,7 @@ function GroupNumber({ value }: { value: number }) {
     group?.scope.transaction,
   );
   return (
-    <span ref={ref} data-slot="button-group-number" data-motion={cm.mode}>
+    <span ref={ref} data-slot="button-group-number">
       {text}
     </span>
   );

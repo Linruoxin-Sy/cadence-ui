@@ -110,7 +110,7 @@ export function usePopupPresence(
       const curves = cssTransitionList(css.transitionTimingFunction);
       // Detached CSSOM serialization matches computed timing precision without
       // changing live styles or interrupting a native transition.
-      canonical.transitionDuration = `${cssDurationFor(clock, timing.current.mode, timing.current.timeScale, timing.current.scope)}s`;
+      canonical.transitionDuration = `${cssDurationFor(clock, timing.current.scope)}s`;
       const expected = canonical.transitionDuration;
       canonical.transitionTimingFunction = `cubic-bezier(${timing.current.scope.tokens.ease.out.join(",")})`;
       const expectedCurve = canonical.transitionTimingFunction;

@@ -90,12 +90,11 @@ function ContextMenuPortal({ ...props }: ContextMenuPrimitive.Portal.Props) {
 }
 
 function ContextMenuTrigger({ className, ...props }: ContextMenuPrimitive.Trigger.Props) {
-  const cm = useCadenceMotion();
+  const _cm = useCadenceMotion();
 
   return (
     <ContextMenuPrimitive.Trigger
       data-slot="context-menu-trigger"
-      data-motion={cm.mode}
       className={stateClasses(cn("select-none"), className)}
       {...props}
     />
@@ -252,7 +251,6 @@ function ContextMenuContentSurface({
     const parameters = cm.parameters(bindMotionParameters(geometryCompact, "geometry.resize/measured"));
     if (parameters.kind !== "geometry") return;
     geometry.current.commit(transaction.revision("content", revision, node), {
-      reduced: cm.reduced,
       transition: parameters.transition,
       available: state.open,
     });
@@ -285,7 +283,6 @@ function ContextMenuContentSurface({
           "data-slot": "context-menu-content",
           ...elementProps,
           ...paint,
-          "data-motion": cm.mode,
           "data-cadence-scope": "",
           className: cn(
             "z-50 max-h-(--available-height) min-w-[8rem] origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md outline-hidden",
@@ -340,7 +337,6 @@ function ContextMenuLabel({
       data-inset={inset}
       {...props}
       {...paint}
-      data-motion={cm.mode}
       className={cn("px-2 py-1.5 text-sm font-medium data-[inset]:pl-8", className)}
       style={mergeStyle(paint.style as CSSProperties, style)}
     >
@@ -385,7 +381,6 @@ function ContextMenuItem({
       data-variant={variant}
       {...props}
       {...paint}
-      data-motion={cm.mode}
       className={stateClasses(
         cn(
           itemChrome,
@@ -431,7 +426,6 @@ function ContextMenuSubTrigger({
       data-inset={inset}
       {...props}
       {...paint}
-      data-motion={cm.mode}
       className={stateClasses(
         cn(
           itemChrome,
@@ -499,7 +493,6 @@ function ContextMenuCheckboxItem({
       data-inset={inset}
       {...props}
       {...paint}
-      data-motion={cm.mode}
       className={stateClasses(
         cn(
           "relative flex cursor-default items-center gap-2 rounded-sm py-1.5 pr-2 pl-8 text-sm outline-hidden select-none",
@@ -527,11 +520,10 @@ function ContextMenuCheckboxItem({
               <ControlSpan
                 {...(rest as HTMLMotionProps<"span">)}
                 data-slot="context-menu-checkbox-item-mark"
-                data-motion={cm.mode}
                 className={cn("flex items-center justify-center", indicatorClassName)}
                 target={{
                   opacity: state.checked ? 1 : 0,
-                  scale: state.checked || cm.reduced ? 1 : parameters.scale,
+                  scale: state.checked ? 1 : parameters.scale,
                 }}
                 transition={{ opacity: parameters.opacity, scale: parameters.spatial }}
               >
@@ -572,7 +564,6 @@ function ContextMenuRadioItem({
       data-inset={inset}
       {...props}
       {...paint}
-      data-motion={cm.mode}
       className={stateClasses(
         cn(
           "relative flex cursor-default items-center gap-2 rounded-sm py-1.5 pr-2 pl-8 text-sm outline-hidden select-none",
@@ -599,11 +590,10 @@ function ContextMenuRadioItem({
               <ControlSpan
                 {...(rest as HTMLMotionProps<"span">)}
                 data-slot="context-menu-radio-item-mark"
-                data-motion={cm.mode}
                 className={cn("flex items-center justify-center", indicatorClassName)}
                 target={{
                   opacity: state.checked ? 1 : 0,
-                  scale: state.checked || cm.reduced ? 1 : parameters.scale,
+                  scale: state.checked ? 1 : parameters.scale,
                 }}
                 transition={{ opacity: parameters.opacity, scale: parameters.spatial }}
               >
@@ -630,7 +620,6 @@ function ContextMenuSeparator({ className, style, ...props }: ContextMenuPrimiti
       data-slot="context-menu-separator"
       {...props}
       {...paint}
-      data-motion={cm.mode}
       className={stateClasses("-mx-1 my-1 h-px bg-border", className)}
       style={mergeStyle(paint.style as CSSProperties, style)}
     />
@@ -650,7 +639,6 @@ function ContextMenuShortcut({ className, children, style, ...props }: React.Com
       data-slot="context-menu-shortcut"
       {...props}
       {...paint}
-      data-motion={cm.mode}
       className={cn("ml-auto text-xs tracking-widest text-muted-foreground", className)}
       style={{ ...paint.style, ...style }}
     >
@@ -669,7 +657,7 @@ function ContextMenuItemText({ value, entity }: { value: string; entity: object 
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false });
   return (
-    <span ref={ref} data-slot="context-menu-item-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="context-menu-item-text">
       {text}
     </span>
   );
@@ -680,7 +668,7 @@ function ContextMenuCheckboxItemText({ value, entity }: { value: string; entity:
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false });
   return (
-    <span ref={ref} data-slot="context-menu-checkbox-item-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="context-menu-checkbox-item-text">
       {text}
     </span>
   );
@@ -691,7 +679,7 @@ function ContextMenuRadioItemText({ value, entity }: { value: string; entity: ob
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false });
   return (
-    <span ref={ref} data-slot="context-menu-radio-item-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="context-menu-radio-item-text">
       {text}
     </span>
   );
@@ -702,7 +690,7 @@ function ContextMenuSubTriggerText({ value, entity }: { value: string; entity: o
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false });
   return (
-    <span ref={ref} data-slot="context-menu-sub-trigger-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="context-menu-sub-trigger-text">
       {text}
     </span>
   );
@@ -713,7 +701,7 @@ function ContextMenuLabelText({ value, entity }: { value: string; entity: object
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false });
   return (
-    <span ref={ref} data-slot="context-menu-label-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="context-menu-label-text">
       {text}
     </span>
   );
@@ -724,7 +712,7 @@ function ContextMenuShortcutText({ value, entity }: { value: string; entity: obj
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false });
   return (
-    <span ref={ref} data-slot="context-menu-shortcut-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="context-menu-shortcut-text">
       {text}
     </span>
   );

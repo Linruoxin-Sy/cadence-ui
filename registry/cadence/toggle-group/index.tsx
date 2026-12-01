@@ -209,7 +209,6 @@ function ItemSurface({
       "data-slot": "toggle-group-item",
       style: { ...ItemPaint.style, ...elementProps.style },
       ref: ItemPaint.ref,
-      "data-motion": cm.mode,
       onPointerDown(event: React.PointerEvent<HTMLButtonElement>) {
         elementProps.onPointerDown?.(event);
         if (!disabled && event.button === 0 && event.isPrimary && owner.current === null) {
@@ -267,7 +266,6 @@ function ItemSurface({
               <span
                 aria-hidden="true"
                 data-slot="toggle-group-fallback"
-                data-motion={cm.mode}
                 className={cn(
                   "pointer-events-none absolute inset-0 -z-10 rounded-[inherit] bg-accent group-data-[marker-ready]/toggle-group:hidden",
                   variant === "segmented" && "bg-background shadow-sm dark:bg-input",
@@ -278,9 +276,8 @@ function ItemSurface({
           {safePress && press.kind === "press" ? (
             <ControlSpan
               data-slot="toggle-group-content"
-              data-motion={cm.mode}
               className="relative z-10 inline-flex items-center justify-center gap-[inherit]"
-              target={{ scale: cm.reduced || disabled ? 1 : held ? press.scale : 1 }}
+              target={{ scale: disabled ? 1 : held ? press.scale : 1 }}
               transition={press.transition}
             >
               {children}
@@ -316,12 +313,11 @@ function LocalIndicator({
       {...LocalPaint}
       aria-hidden="true"
       data-slot="toggle-group-local-indicator"
-      data-motion={cm.mode}
       className={cn(
         "pointer-events-none absolute inset-0 -z-10 rounded-[inherit] bg-accent",
         variant === "segmented" && "bg-background shadow-sm dark:bg-input",
       )}
-      target={{ opacity: selected ? 1 : 0, scale: cm.reduced || selected ? 1 : parameters.scale }}
+      target={{ opacity: selected ? 1 : 0, scale: selected ? 1 : parameters.scale }}
       transition={{ opacity: parameters.opacity, scale: parameters.spatial }}
     />
   );
@@ -341,13 +337,13 @@ function GroupText({ value, identity }: { value: string; identity: unknown }) {
     transaction,
   );
   return (
-    <span ref={ref} data-slot="toggle-group-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="toggle-group-text">
       {text}
     </span>
   );
 }
 function ToggleGroupItem({ className, children, variant, size, render, ...props }: ToggleGroupItemProps) {
-  const cm = useCadenceMotion();
+  const _cm = useCadenceMotion();
   const context = useContext(ToggleGroupContext);
   const resolvedVariant = context.variant ?? variant;
   const resolvedSize = context.size ?? size;
@@ -360,7 +356,6 @@ function ToggleGroupItem({ className, children, variant, size, render, ...props 
       data-variant={resolvedVariant}
       data-size={resolvedSize}
       data-spacing={context.spacing}
-      data-motion={cm.mode}
       className={(state) =>
         cn(
           toggleVariants({ size: resolvedSize }),

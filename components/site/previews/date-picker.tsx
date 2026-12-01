@@ -7,7 +7,6 @@ import { Button } from "@/registry/cadence/button";
 import { DatePickerDemo } from "@/registry/cadence/date-picker";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/registry/cadence/field";
 import { Input } from "@/registry/cadence/input";
-import { CadenceProvider } from "@/registry/cadence/lib/provider";
 import { PreviewRow, PreviewStack } from "./shell";
 
 const calendar = { defaultMonth: new Date(2026, 10, 1), today: new Date(2026, 10, 1) };
@@ -225,11 +224,7 @@ function CustomParts() {
   );
 }
 function WithoutMotion() {
-  return (
-    <CadenceProvider mode="none">
-      <DatePickerDemo label="Static appointment" defaultValue={new Date(2026, 10, 12)} calendarProps={calendar} />
-    </CadenceProvider>
-  );
+  return <DatePickerDemo label="Static appointment" defaultValue={new Date(2026, 10, 12)} calendarProps={calendar} />;
 }
 export function DatePickerPreview({ example }: { example?: string }) {
   let content = <Appointment />;

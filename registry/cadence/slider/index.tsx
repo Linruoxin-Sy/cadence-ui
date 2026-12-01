@@ -115,7 +115,7 @@ function Slider<Value extends number | readonly number[] = number | readonly num
       baseline.node?.current?.hasAttribute("data-starting-style");
     entrance.current.commit({
       present: true,
-      cm: inherited ? { ...cm, timeScale: 0 } : cm,
+      cm,
       enter: !consumed.current && !initialHydration.current && baseline.presented && !inherited,
     });
     consumed.current = true;
@@ -148,7 +148,6 @@ function Slider<Value extends number | readonly number[] = number | readonly num
   return (
     <SliderPrimitive.Root
       data-slot="slider"
-      data-motion={cm.mode}
       {...props}
       ref={root.ref}
       defaultValue={defaultValue}
@@ -258,20 +257,18 @@ function SliderThumbLayer({
   // This exact preset/form pair always resolves to the press shape; a different
   // result would be an invalid binding, not a renderable state.
   if (parameters.kind !== "press") throw new RangeError("slider thumb requires feedback.press/scale");
-  const pressed = dragging && !disabled && !cm.reduced;
+  const pressed = dragging && !disabled;
   return (
     <div
       {...rest}
       {...ringPaint}
       data-slot="slider-thumb"
-      data-motion={cm.mode}
       className={cn(thumbRingChrome, className)}
       style={{ ...ringPaint.style, ...style }}
     >
       <ControlSpan
         {...facePaint}
         data-slot="slider-thumb-face"
-        data-motion={cm.mode}
         className={thumbFaceChrome}
         target={{ scale: pressed ? parameters.scale : 1 }}
         transition={parameters.transition}

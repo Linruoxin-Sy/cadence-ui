@@ -3,7 +3,6 @@
 import { Home, Inbox, MoreHorizontal, Plus, Settings, X } from "lucide-react";
 import { type CSSProperties, type ReactNode, useId, useRef, useState } from "react";
 import { Button } from "@/registry/cadence/button";
-import { CadenceProvider } from "@/registry/cadence/lib/provider";
 import {
   Sidebar,
   SidebarContent,
@@ -612,11 +611,7 @@ export function SidebarPreview({ example }: { example?: string }) {
       content = <CustomParts />;
       break;
     case "without-motion":
-      content = (
-        <CadenceProvider mode="none">
-          <Workspace label="Instant navigation" />
-        </CadenceProvider>
-      );
+      content = <Workspace label="Instant navigation" />;
       break;
     default:
       content = <Workspace label="Workspace navigation" />;

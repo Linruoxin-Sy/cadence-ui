@@ -40,24 +40,16 @@ export function authoredCssTokens(source) {
   const aliases = Object.fromEntries(
     entries.map((entry) => [entry.name, `var(${source.inheritedMotionTokenName(entry.name)}, inherit)`]),
   );
-  const clock = (factor) =>
-    Object.fromEntries(
-      Object.keys(source.duration).map((key) => [
-        `--motion-duration-${key}`,
-        factor === 0
-          ? source.generatedMotionTime("0s")
-          : `var(${source.effectiveMotionTokenName(key)}, ${source.generatedMotionTime(`var(--motion-source-duration-${key}) * ${factor} * var(--cadence-time-scale, 1)`)})`,
-      ]),
-    );
+  const clock = Object.fromEntries(
+    Object.keys(source.duration).map((key) => [
+      `--motion-duration-${key}`,
+      `var(${source.effectiveMotionTokenName(key)}, ${source.generatedMotionTime(`var(--motion-source-duration-${key})`)})`,
+    ]),
+  );
   return {
     theme,
-    root: { "--motion-source-version": String(source.motionCssVersion), ...inputs, ...clock(1) },
+    root: { "--motion-source-version": String(source.motionCssVersion), ...inputs, ...clock },
     scope: aliases,
-    full: clock(1),
-    reduced: clock(source.reducedDurationScale),
-    none: clock(0),
-    "system-reduced": clock(source.reducedDurationScale),
-    "system-reduced-full": clock(source.reducedDurationScale),
   };
 }
 
@@ -71,14 +63,7 @@ export function renderMotionCss(tokens) {
       .split("\n")
       .map((line) => (line ? `  ${line}` : line))
       .join("\n");
-  const scopes = [
-    block(":root", tokens.root),
-    block("[data-cadence-scope]", tokens.scope),
-    block('[data-motion="full"]', tokens.full),
-    block('[data-motion="reduced"]', tokens.reduced),
-    block('[data-motion="none"]', tokens.none),
-    `@media (prefers-reduced-motion: reduce) {\n${indent([block(":root", tokens["system-reduced"]), block('[data-motion="full"]', tokens["system-reduced-full"])].join("\n\n"))}\n}`,
-  ];
+  const scopes = [block(":root", tokens.root), block("[data-cadence-scope]", tokens.scope)];
   return `/* Generated from registry/cadence/lib/motion.ts; pnpm motion:tokens. */\n${block("@theme static", tokens.theme)}\n\n@layer base {\n${indent(scopes.join("\n\n"))}\n}\n`;
 }
 
@@ -96,19 +81,11 @@ export async function generateMotionTokens(root = process.cwd()) {
   const cssPath = path.join(root, "app/globals.css");
   const css = postcss.parse(await readFile(cssPath, "utf8"));
   // Own only motion declarations in the supported scopes. Leave semantic theme and loop clocks alone.
-  const selectors = new Set([
-    ":root",
-    "[data-motion]",
-    "[data-cadence-scope]",
-    '[data-motion="full"]',
-    '[data-motion="reduced"]',
-    '[data-motion="none"]',
-  ]);
+  const selectors = new Set([":root", "[data-cadence-scope]", "[data-motion]"]);
   css.walkRules((rule) => {
     if (!selectors.has(rule.selector)) return;
     for (let parent = rule.parent; parent && parent !== css; parent = parent.parent)
-      if (parent.type === "atrule" && parent.name === "media" && parent.params !== "(prefers-reduced-motion: reduce)")
-        return;
+      if (parent.type === "atrule" && parent.name === "media") return;
     for (const declaration of [...rule.nodes])
       if (declaration.type === "decl" && motionToken.test(declaration.prop)) declaration.remove();
     if (!rule.nodes.some((node) => node.type !== "comment")) rule.remove();
@@ -148,34 +125,11 @@ export async function generateMotionTokens(root = process.cwd()) {
     if (!Object.keys(base["[data-motion]"]).length) delete base["[data-motion]"];
   }
   base["[data-cadence-scope]"] = mergeMotion(base["[data-cadence-scope]"], tokens.scope);
-  base["[data-motion='full']"] = mergeMotion(base["[data-motion='full']"], tokens.full);
-  base["[data-motion='reduced']"] = mergeMotion(base["[data-motion='reduced']"], tokens.reduced);
-  base["[data-motion='none']"] = mergeMotion(base["[data-motion='none']"], tokens.none);
-  base["@media (prefers-reduced-motion: reduce)"][":root"] = mergeMotion(
-    base["@media (prefers-reduced-motion: reduce)"][":root"],
-    tokens["system-reduced"],
-  );
-
-  base["@media (prefers-reduced-motion: reduce)"]["[data-motion='full']"] = mergeMotion(
-    base["@media (prefers-reduced-motion: reduce)"]["[data-motion='full']"],
-    tokens["system-reduced-full"],
-  );
-  const owned = new Set([
-    ":root",
-    "[data-cadence-scope]",
-    "[data-motion='full']",
-    "[data-motion='reduced']",
-    "[data-motion='none']",
-    "@media (prefers-reduced-motion: reduce)",
-  ]);
+  const owned = new Set([":root", "[data-cadence-scope]", "[data-motion]", "@media (prefers-reduced-motion: reduce)"]);
   theme.css["@layer base"] = {
     ...Object.fromEntries(Object.entries(base).filter(([key]) => !owned.has(key))),
     ":root": base[":root"],
     "[data-cadence-scope]": base["[data-cadence-scope]"],
-    "[data-motion='full']": base["[data-motion='full']"],
-    "[data-motion='reduced']": base["[data-motion='reduced']"],
-    "[data-motion='none']": base["[data-motion='none']"],
-    "@media (prefers-reduced-motion: reduce)": base["@media (prefers-reduced-motion: reduce)"],
   };
 
   const docsPath = path.join(root, "docs/animation-system.md");

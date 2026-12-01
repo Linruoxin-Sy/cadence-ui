@@ -20,7 +20,6 @@ export function useSidebarLabel<T extends HTMLElement>(ref: Ref<T> | undefined, 
   const scope = useContext(SidebarLabels);
   const host = useMotionHostRef(ref);
   const cm = useCadenceMotion(host.node);
-  const reduced = cm.reduced;
   const binding = useRef<{ node: HTMLElement; clear(): void } | null>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: a different compound scope must retire the old physical registration
   useLayoutEffect(() => {
@@ -49,8 +48,7 @@ export function useSidebarLabel<T extends HTMLElement>(ref: Ref<T> | undefined, 
     const entry = host.node.current && scope?.entries.get(host.node.current);
     if (entry) entry.cm = cm;
     const parameters = cm.parameters(bindMotionParameters(presenceInline, "data.transition/opacity"));
-    if (reduced || cm.disabled || cm.timeScale === 0 || (parameters.kind === "visual" && !parameters.opacity.duration))
-      scope?.invalidate?.();
+    if (parameters.kind === "visual" && !parameters.opacity.duration) scope?.invalidate?.();
   });
   return { ref: host.ref, cm };
 }
@@ -168,7 +166,7 @@ export function prepareSidebarLabels(
         viewport?.dispose();
         fading = true;
         (effect.effect as KeyframeEffect).setKeyframes({ opacity: 0 });
-        if (!opacity.duration || entry.cm.disabled || entry.cm.reduced) {
+        if (!opacity.duration) {
           effect.cancel();
           lease.finish();
           owner.dispose();

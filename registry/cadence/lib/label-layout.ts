@@ -76,12 +76,12 @@ export function observeLabelConstraints(host: HTMLElement, content: HTMLElement,
     frame = null;
     if (!alive) return;
     const handles = [host, content].flatMap((node) => node.getAnimations?.() ?? []);
-    const owned = handles.some((animation) => knownTextGeometry(animation, "full"));
+    const owned = handles.some((animation) => knownTextGeometry(animation));
     if (!owned) return;
     const unsafe =
       handles.length > motionLimits.collectionVisuals ||
       handles.some((animation) => {
-        if (knownTextGeometry(animation, "full")) return false;
+        if (knownTextGeometry(animation)) return false;
         const keys = (animation.effect as KeyframeEffect | null)?.getKeyframes() ?? [];
         return (
           keys.length > motionLimits.collectionVisuals ||
@@ -170,7 +170,7 @@ export function labelGeometry(host: HTMLElement, content: HTMLElement, focusSafe
         .getAnimations()
         .some(
           (animation) =>
-            !knownTextGeometry(animation, "full") &&
+            !knownTextGeometry(animation) &&
             (animation.effect as KeyframeEffect | null)
               ?.getKeyframes()
               .some((frame) =>

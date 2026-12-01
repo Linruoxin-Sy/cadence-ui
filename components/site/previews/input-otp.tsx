@@ -4,7 +4,6 @@ import { useId, useState } from "react";
 import { Button } from "@/registry/cadence/button";
 import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "@/registry/cadence/input-otp";
 import { Label } from "@/registry/cadence/label";
-import { CadenceProvider } from "@/registry/cadence/lib/provider";
 import { PreviewStack } from "./shell";
 
 export function ControlledCode() {
@@ -123,30 +122,6 @@ export function PasteCode() {
     </InputOTP>
   );
 }
-export function StaticCode() {
-  return (
-    <CadenceProvider mode="none">
-      <div className="grid gap-4">
-        <div data-testid="initial-none">
-          <InputOTP maxLength={1} value="1" aria-label="Static code">
-            <InputOTPGroup>
-              <InputOTPSlot index={0} />
-            </InputOTPGroup>
-          </InputOTP>
-        </div>
-        <CadenceProvider mode="full">
-          <div data-testid="explicit-full">
-            <InputOTP maxLength={1} aria-label="Explicit full input-otp">
-              <InputOTPGroup>
-                <InputOTPSlot index={0} />
-              </InputOTPGroup>
-            </InputOTP>
-          </div>
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
-  );
-}
 function Specimen() {
   const id = useId();
   return (
@@ -181,8 +156,6 @@ export function InputOtpPreview({ example }: { example?: string }) {
         <ShortCode />
       ) : example === "paste" ? (
         <PasteCode />
-      ) : example === "without-motion" ? (
-        <StaticCode />
       ) : (
         <Specimen />
       )}

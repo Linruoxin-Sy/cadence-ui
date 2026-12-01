@@ -55,7 +55,6 @@ const ATTRIBUTES = [
   "aria-hidden",
   "dir",
   "contenteditable",
-  "data-motion",
   "data-theme",
   "data-color-scheme",
   "lang",

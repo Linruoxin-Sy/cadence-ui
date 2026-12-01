@@ -15,7 +15,6 @@ import {
 } from "@/registry/cadence/attachment";
 import { Button } from "@/registry/cadence/button";
 import { Input } from "@/registry/cadence/input";
-import { CadenceProvider } from "@/registry/cadence/lib/provider";
 import { PreviewRow, PreviewStack } from "./shell";
 
 const noteUrl = "data:text/plain;charset=utf-8,Project%20notes%0AReview%20the%20attachment%20examples.";
@@ -370,11 +369,7 @@ function CustomParts() {
 }
 
 function WithoutMotion() {
-  return (
-    <CadenceProvider mode="none">
-      <FileTile state="uploading" name="quiet-report.pdf" description="Uploading · 64%" aria-busy="true" />
-    </CadenceProvider>
-  );
+  return <FileTile state="uploading" name="quiet-report.pdf" description="Uploading · 64%" aria-busy="true" />;
 }
 
 export function AttachmentPreview({ example }: { example?: string }) {

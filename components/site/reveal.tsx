@@ -24,7 +24,7 @@ export function Reveal({ children, className }: { children: ReactNode; className
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
-  const show = cm.disabled || visible;
+  const show = visible;
   const tween = cm.transition("reveal");
   const seconds = "duration" in tween ? Number(tween.duration ?? duration.base) : duration.base;
   return (
@@ -32,19 +32,16 @@ export function Reveal({ children, className }: { children: ReactNode; className
       ref={ref}
       onFocusCapture={() => setVisible(true)}
       className={className}
-      data-motion={cm.mode}
       data-site-reveal
       style={{
         opacity: show ? 1 : 0,
-        transform: cm.reduced || show ? "none" : `translateX(${distance.md}px) scale(${scale.in})`,
-        filter: cm.reduced || show ? "none" : "blur(2px)",
-        transition:
-          cm.disabled || !show
-            ? "none"
-            : `${cm.reduced ? "opacity" : "opacity, transform, filter"}`
-                .split(", ")
-                .map((property) => `${property} ${seconds}s cubic-bezier(${ease.out.join(",")})`)
-                .join(", "),
+        transform: show ? "none" : `translateX(${distance.md}px) scale(${scale.in})`,
+        filter: show ? "none" : "blur(2px)",
+        transition: show
+          ? `${["opacity", "transform", "filter"]
+              .map((property) => `${property} ${seconds}s cubic-bezier(${ease.out.join(",")})`)
+              .join(", ")}`
+          : "none",
       }}
     >
       {children}

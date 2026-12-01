@@ -63,7 +63,7 @@ export function createKbdExtent(
   });
   observer.observe(node, { box: "border-box" });
   const unsubscribe = subscribeMotionEnvironment(node.ownerDocument, (environment) => {
-    restricted = environment.hidden || environment.reduced || environment.immediate;
+    restricted = environment.hidden || environment.immediate;
     if (restricted) {
       stop();
       baseline = null;
@@ -107,7 +107,6 @@ export function createKbdExtent(
         !start ||
         !input.available ||
         restricted ||
-        input.cm.reduced ||
         geometry.transition.duration === 0 ||
         !input.revision.current() ||
         !node.animate ||
@@ -124,7 +123,7 @@ export function createKbdExtent(
         return;
       }
       strip = content.animate({ width: `${input.allocation}px` }, { duration: 0, fill: "both" });
-      registerTextGeometry(strip, stripLease, input.cm.mode);
+      registerTextGeometry(strip, stripLease);
       if (input.delegate || target === start.width) return;
       lease = owner.begin(input.revision, ["width"], { collectionVisuals: visuals }, stop);
       if (!lease) {
@@ -134,7 +133,7 @@ export function createKbdExtent(
       bounds = [Math.min(start.width, target), Math.max(start.width, target)];
       width.jump(start.width);
       effect = node.animate({ width: `${start.width}px` }, { duration: 0, fill: "both" });
-      registerTextGeometry(effect, lease, input.cm.mode);
+      registerTextGeometry(effect, lease);
       const active = lease;
       animateSingleValue(width, target, {
         ...geometry.transition,
@@ -246,7 +245,7 @@ export function createKbdKey(host: MotionHostRef<HTMLElement>, transaction = cre
   node.ownerDocument.defaultView?.addEventListener("resize", settleNative);
   node.ownerDocument.fonts?.addEventListener("loadingdone", settleNative);
   const unsubscribe = subscribeMotionEnvironment(node.ownerDocument, (environment) => {
-    restricted = environment.hidden || environment.reduced || environment.immediate;
+    restricted = environment.hidden || environment.immediate;
     if (restricted) {
       stop();
       baseline = null;
@@ -298,7 +297,6 @@ export function createKbdKey(host: MotionHostRef<HTMLElement>, transaction = cre
       const clock = JSON.stringify([
         geometry.transition,
         layout.transition,
-        input.cm.mode,
         input.available,
         input.destination,
         input.readable,
@@ -332,7 +330,6 @@ export function createKbdKey(host: MotionHostRef<HTMLElement>, transaction = cre
         !start ||
         !input.available ||
         restricted ||
-        input.cm.reduced ||
         geometry.transition.duration === 0 ||
         !input.revision.current() ||
         !node.animate
@@ -350,7 +347,7 @@ export function createKbdKey(host: MotionHostRef<HTMLElement>, transaction = cre
           bounds = [Math.min(start.width, target.width), Math.max(start.width, target.width)];
           width.jump(start.width);
           sizeEffect = node.animate({ width: `${start.width}px` }, { duration: 0, fill: "both" });
-          registerTextGeometry(sizeEffect, sizeLease, input.cm.mode);
+          registerTextGeometry(sizeEffect, sizeLease);
           const lease = sizeLease;
           animateSingleValue(width, target.width, {
             ...geometry.transition,
@@ -374,7 +371,7 @@ export function createKbdKey(host: MotionHostRef<HTMLElement>, transaction = cre
             { transform: `translate(${x.get() - offset()}px,0px)` },
             { duration: 0, fill: "both" },
           );
-          registerTextGeometry(positionEffect, positionLease, input.cm.mode);
+          registerTextGeometry(positionEffect, positionLease);
           const lease = positionLease;
           animateSingleValue(x, 0, {
             ...layout.transition,

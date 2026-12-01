@@ -57,18 +57,15 @@ function NavLink({ href, title, active }: { href: string; title: string; active:
  * click to close"; the flip rides on `state.morph` like any other state indicator.
  */
 function DisclosureChevron({ open }: { open: boolean }) {
-  const cm = useCadenceMotion();
+  const _cm = useCadenceMotion();
 
   return (
     <span
       aria-hidden="true"
       className="inline-flex shrink-0 text-muted-foreground/70 transition-colors group-hover/row:text-foreground"
-      data-motion={cm.mode}
       style={{
         transform: open ? "rotate(180deg)" : "rotate(0deg)",
-        transition: cm.reduced
-          ? "none"
-          : `transform ${duration.base * cm.timeScale}s cubic-bezier(${ease.out.join(",")})`,
+        transition: `transform ${duration.base}s cubic-bezier(${ease.out.join(",")})`,
       }}
     >
       <ChevronDown className="size-3.5" strokeWidth={2.25} />
@@ -145,16 +142,13 @@ function Disclosure({ id, open, children }: { id: string; open: boolean; childre
       ref={panel}
       id={id}
       data-site-panel
-      data-motion={cm.mode}
       data-open={open}
       inert={!open}
       aria-hidden={!open}
       style={{
         height: open ? "var(--site-panel-height, auto)" : 0,
         opacity: open ? 1 : 0,
-        transition: cm.disabled
-          ? "none"
-          : `${cm.reduced ? "" : `height ${duration.slow * cm.timeScale}s cubic-bezier(${ease.out.join(",")}), `}opacity ${opacityTime}s cubic-bezier(${ease.out.join(",")})`,
+        transition: `height ${duration.slow}s cubic-bezier(${ease.out.join(",")}), opacity ${opacityTime}s cubic-bezier(${ease.out.join(",")})`,
       }}
       className="overflow-hidden"
     >
@@ -291,7 +285,7 @@ function Groups({ groups, guides, pathname, isOpen, onToggle }: GroupsProps) {
  */
 export function Sidebar({ groups, guides }: SidebarProps) {
   const pathname = usePathname();
-  const cm = useCadenceMotion();
+  const _cm = useCadenceMotion();
   const [closed, setClosed] = useState<ReadonlySet<string>>(NOTHING_CLOSED);
 
   const isOpen = (id: string) => !closed.has(id);
@@ -311,13 +305,8 @@ export function Sidebar({ groups, guides }: SidebarProps) {
           Browse
           <span
             aria-hidden="true"
-            data-motion={cm.mode}
             className="text-muted-foreground group-open:rotate-180"
-            style={{
-              transition: cm.reduced
-                ? "none"
-                : `rotate ${duration.base * cm.timeScale}s cubic-bezier(${ease.out.join(",")})`,
-            }}
+            style={{ transition: `rotate ${duration.base}s cubic-bezier(${ease.out.join(",")})` }}
           >
             ▾
           </span>

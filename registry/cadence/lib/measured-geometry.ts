@@ -45,7 +45,7 @@ export type GeometryTarget = {
   hold?: boolean;
 };
 export type GeometryDestination = Partial<Record<Axis, GeometryTarget>>;
-export type GeometryPolicy = { reduced: boolean; transition: Transition; available?: boolean };
+export type GeometryPolicy = { transition: Transition; available?: boolean };
 type Reason = "commit" | "passive" | "focus";
 type PixelCheck = { doc: Document; axis: Axis; size: number; used: number; accept(valid: boolean): void };
 
@@ -140,7 +140,7 @@ export function naturalGeometry(element: LayoutElement): { width: number; height
 }
 
 /** Unregistered work is immediate; a scope starts here and returns here on re-arm. */
-const immediatePolicy = (): GeometryPolicy => ({ reduced: true, transition: { duration: 0 } });
+const immediatePolicy = (): GeometryPolicy => ({ transition: { duration: 0 } });
 
 /**
  * An explicitly registered, bounded compound scope. Commit only after a semantic
@@ -238,7 +238,6 @@ export function createMeasuredGeometry(transaction = createMotionTransaction()) 
           !!animation &&
           animation.playState !== "idle" &&
           !!lease?.current() &&
-          !policy.reduced &&
           policy.available !== false &&
           policy.transition.duration !== 0 &&
           (animation.effect as KeyframeEffect | null)?.target === node &&
@@ -411,7 +410,7 @@ export function createMeasuredGeometry(transaction = createMotionTransaction()) 
                   },
                   { duration: 0, fill: "both" },
                 );
-              if (contentWidth && contentLease) registerTextGeometry(contentWidth, contentLease, "full");
+              if (contentWidth && contentLease) registerTextGeometry(contentWidth, contentLease);
             }
           }
           // A replace-effect overlays CSS without capturing/restoring caller
@@ -423,7 +422,7 @@ export function createMeasuredGeometry(transaction = createMotionTransaction()) 
           const initial = { [axis]: `${Math.min(max, Math.max(min, start as number))}px` };
           const effect = node.animate([initial, initial], { duration: 0, fill: "both" });
           effects[axis] = effect;
-          if (adapter.textGeometry) registerTextGeometry(effect, lease, "full");
+          if (adapter.textGeometry) registerTextGeometry(effect, lease);
           const permit = lease;
           const write = (value: number) => {
             if (current() && permit.current() && !safeEngines()) {
@@ -466,7 +465,7 @@ export function createMeasuredGeometry(transaction = createMotionTransaction()) 
         if (pending && held && lease?.current()) {
           const pinned = { [held.axis]: `${held.size}px` };
           hold = node.animate([pinned, pinned], { duration: 0, fill: "both" });
-          if (adapter.textGeometry) registerTextGeometry(hold, lease, "full");
+          if (adapter.textGeometry) registerTextGeometry(hold, lease);
         }
         if (!pending) lease?.finish();
       },
@@ -624,7 +623,7 @@ export function createMeasuredGeometry(transaction = createMotionTransaction()) 
         : {}),
     });
     const unsubscribeEnvironment = subscribeMotionEnvironment(node.ownerDocument, (state) => {
-      restricted = state.hidden || state.immediate || state.reduced;
+      restricted = state.hidden || state.immediate;
       if (restricted) passive();
     });
     for (const event of ["focusin", "beforematch", "pointerdown", "beforeinput"])
@@ -674,8 +673,7 @@ export function createMeasuredGeometry(transaction = createMotionTransaction()) 
       const checks: PixelCheck[] = [];
       for (const [owner, destination] of destinations) destinations.set(owner, owner.verify(destination, checks));
       verifyPixels(checks);
-      const immediate =
-        policy.reduced || policy.available === false || policy.transition.duration === 0 || !revision?.current();
+      const immediate = policy.available === false || policy.transition.duration === 0 || !revision?.current();
       for (const owner of group) {
         const active = owner.node.ownerDocument.activeElement;
         const focused = owner.node.contains(active) && !owner.adapter.focusSafe?.(active);
@@ -741,7 +739,7 @@ export function createMeasuredGeometry(transaction = createMotionTransaction()) 
       policy = next;
       const signature = JSON.stringify(next);
       if (committed?.revision === revision && committed.policy === signature) return;
-      const instant = next.reduced || next.available === false || next.transition.duration === 0;
+      const instant = next.available === false || next.transition.duration === 0;
       const restoring = committed?.revision === revision && committed.instant && !instant;
       committed = { revision, policy: signature, instant };
       flush(restoring ? null : revision, "commit");

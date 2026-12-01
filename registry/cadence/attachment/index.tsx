@@ -142,7 +142,7 @@ function Attachment({
     presence.current.commit({
       present,
       enter: enter && !nativeTextContext(host),
-      cm: nativeTextContext(host) ? { ...cm, timeScale: 0 } : cm,
+      cm,
       complete: () => {
         const current = removal.current;
         if (current.present) return;
@@ -182,7 +182,6 @@ function Attachment({
           node,
         ),
         {
-          reduced: cm.reduced,
           transition: parameters.transition,
           available: present && scope.available() && baseline.available() && !nativeTextContext(host),
         },
@@ -207,7 +206,6 @@ function Attachment({
         <div
           {...props}
           {...rootPaint}
-          data-motion={cm.mode}
           data-slot="attachment"
           data-state={state}
           data-size={size}
@@ -308,7 +306,7 @@ function AttachmentMedia({
       present,
       enter: enter && !nativeTextContext(host),
       revision: previous.current.revision,
-      cm: nativeTextContext(host) ? { ...cm, timeScale: 0 } : cm,
+      cm,
       complete: () => {
         const delivery = removal.current;
         if (delivery.present) return;
@@ -331,7 +329,6 @@ function AttachmentMedia({
       {...mediaPaint}
       data-slot="attachment-media"
       data-variant={variant}
-      data-motion={cm.mode}
       data-ending-style={present ? undefined : ""}
       inert={!present || props.inert || undefined}
       aria-hidden={present ? props["aria-hidden"] : true}
@@ -376,12 +373,11 @@ function AttachmentTitle({ className, children, ref: external, ...props }: React
       {...props}
       {...pulse}
       {...titlePaint}
-      data-motion={cm.mode}
       data-slot="attachment-title"
       data-state={state}
       className={cn(
         "block max-w-full min-w-0 truncate font-medium",
-        cm.reduced ? "transform-none" : undefined,
+
         className,
       )}
       style={{ ...pulse.style, ...titlePaint.style, ...props.style }}
@@ -438,11 +434,11 @@ function AttachmentDisplay({ value, entity }: { value: string | number; entity: 
     previous.current = String(value);
   });
   return textMode ? (
-    <span ref={ref} data-slot="attachment-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="attachment-text">
       {text}
     </span>
   ) : (
-    <span ref={ref} data-slot="attachment-number" data-motion={cm.mode}>
+    <span ref={ref} data-slot="attachment-number">
       {number}
     </span>
   );
@@ -465,7 +461,6 @@ function AttachmentDescription({ className, children, ref: external, ...props }:
       {...props}
       {...descriptionPaint}
       data-slot="attachment-description"
-      data-motion={cm.mode}
       className={cn(
         "mt-0.5 block min-w-0 max-w-full truncate text-xs text-muted-foreground group-data-[state=error]/attachment:text-destructive",
         className,
@@ -514,7 +509,7 @@ function AttachmentActions({ className, children, ref: external, ...props }: Rea
     presence.current.commit({
       present,
       enter: enter && !nativeTextContext(host),
-      cm: nativeTextContext(host) ? { ...cm, timeScale: 0 } : cm,
+      cm,
       complete: () => {
         const delivery = removal.current;
         if (delivery.present) return;
@@ -536,7 +531,6 @@ function AttachmentActions({ className, children, ref: external, ...props }: Rea
       {...props}
       ref={ref}
       data-slot="attachment-actions"
-      data-motion={cm.mode}
       data-ending-style={present ? undefined : ""}
       inert={!present || props.inert || undefined}
       aria-hidden={present ? props["aria-hidden"] : true}

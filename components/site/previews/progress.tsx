@@ -1,7 +1,6 @@
 "use client";
 import { useId, useState } from "react";
 import { Button } from "@/registry/cadence/button";
-import { CadenceProvider } from "@/registry/cadence/lib/provider";
 import { Progress, ProgressIndicator, ProgressLabel, ProgressTrack, ProgressValue } from "@/registry/cadence/progress";
 import { PreviewStack } from "./shell";
 
@@ -91,35 +90,6 @@ export function CallerProgress() {
     </div>
   );
 }
-export function StaticProgress() {
-  const id = useId();
-  const [value, setValue] = useState(20);
-  return (
-    <CadenceProvider mode="none">
-      <div className="grid w-full max-w-sm gap-4">
-        <div data-testid="initial-none">
-          <Progress value={null} aria-label="Static progress" />
-        </div>
-        <CadenceProvider mode="full">
-          <div data-testid="explicit-full" className="grid gap-3">
-            <label htmlFor={id} className="grid gap-2 text-sm">
-              Explicit full progress
-              <input
-                id={id}
-                type="range"
-                min={0}
-                max={100}
-                value={value}
-                onChange={(event) => setValue(Number(event.target.value))}
-              />
-            </label>
-            <Progress value={value} aria-label="Explicit full progress" />
-          </div>
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
-  );
-}
 function Specimen() {
   return (
     <div className="grid w-full max-w-sm gap-5">
@@ -153,8 +123,6 @@ export function ProgressPreview({ example }: { example?: string }) {
         <ComposedProgress />
       ) : example === "caller-progress" ? (
         <CallerProgress />
-      ) : example === "without-motion" ? (
-        <StaticProgress />
       ) : (
         <Specimen />
       )}

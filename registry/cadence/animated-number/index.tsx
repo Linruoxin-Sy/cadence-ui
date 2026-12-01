@@ -27,14 +27,14 @@ function AnimatedNumber({
   const cm = useCadenceMotion(node);
   const text = useNumberPresentation(node, value, cm, node, {
     cause: "independent",
-    direction: cm.reduced ? undefined : direction,
+    direction,
     display:
       locales === undefined && format === undefined
         ? { kind: "raw" }
         : { kind: "intl", formatter: new Intl.NumberFormat(locales, format) },
   });
   return (
-    <span {...props} ref={ref} className={cn(className)} data-slot="animated-number" data-motion={cm.mode}>
+    <span {...props} ref={ref} className={cn(className)} data-slot="animated-number">
       {text}
     </span>
   );

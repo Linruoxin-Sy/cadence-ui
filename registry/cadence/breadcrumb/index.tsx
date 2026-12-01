@@ -34,7 +34,6 @@ import {
 import { type MotionHostRef, useMotionHostRef } from "../lib/motion-ref";
 import { createMotionTransaction } from "../lib/motion-transaction";
 import { type CadenceMotion, useCadenceMotion } from "../lib/provider";
-import { nativeTextContext } from "../lib/text-layout";
 import { useTextPresentation } from "../lib/use-text-presentation";
 
 const committed = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -125,7 +124,7 @@ function BreadcrumbList({ className, children, ...props }: BreadcrumbListProps) 
         baseline.presented &&
         baseline.available() &&
         !host.hasAttribute("data-starting-style"),
-      cm: nativeTextContext(host) ? { ...cm, timeScale: 0 } : cm,
+      cm,
     });
     consumed.current = true;
     if (registered.current?.host !== host) {
@@ -153,7 +152,6 @@ function BreadcrumbList({ className, children, ...props }: BreadcrumbListProps) 
           );
           if (parameters.kind !== "geometry") return;
           owned.geometry.commit(revision, {
-            reduced: latest.current.cm.reduced,
             transition: parameters.transition,
             available: latest.current.present && latest.current.available,
           });
@@ -201,7 +199,6 @@ function BreadcrumbList({ className, children, ...props }: BreadcrumbListProps) 
           )}
           {...props}
           ref={ref}
-          data-motion={cm.mode}
           data-ending-style={present ? undefined : ""}
           aria-hidden={present ? props["aria-hidden"] : true}
           inert={!present || props.inert || undefined}
@@ -267,7 +264,7 @@ function useCrumb(node: MotionHostRef<HTMLElement>, cm: CadenceMotion) {
         baseline.presented &&
         Boolean(available) &&
         !host.hasAttribute("data-starting-style"),
-      cm: nativeTextContext(host) ? { ...cm, timeScale: 0 } : cm,
+      cm,
       complete: () => {
         const delivery = removal.current;
         if (delivery.present) return;
@@ -315,7 +312,6 @@ function BreadcrumbItem({ className, children, ...props }: BreadcrumbItemProps) 
       className={cn("inline-flex items-center gap-1.5", className)}
       {...props}
       ref={ref}
-      data-motion={cm.mode}
       data-ending-style={crumb.present ? undefined : ""}
       aria-hidden={crumb.present ? props["aria-hidden"] : true}
       inert={!crumb.present || props.inert || undefined}
@@ -368,7 +364,6 @@ function BreadcrumbLink({ className, children, render, ...props }: BreadcrumbLin
       {...props}
       {...paint}
       data-slot="breadcrumb-link"
-      data-motion={cm.mode}
       render={render}
       className={cn("hover:text-foreground", className)}
       style={{ ...paint.style, ...props.style }}
@@ -394,7 +389,7 @@ function BreadcrumbLinkText({ value, entity }: { value: string; entity: object }
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false });
   return (
-    <span ref={ref} data-slot="breadcrumb-link-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="breadcrumb-link-text">
       {text}
     </span>
   );
@@ -419,7 +414,6 @@ function BreadcrumbPage({ className, children, ...props }: BreadcrumbPageProps) 
       aria-current="page"
       {...props}
       {...paint}
-      data-motion={cm.mode}
       className={cn("font-normal text-foreground", className)}
       style={{ ...paint.style, ...props.style }}
     >
@@ -433,7 +427,7 @@ function BreadcrumbPageText({ value, entity }: { value: string; entity: object }
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false });
   return (
-    <span ref={ref} data-slot="breadcrumb-page-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="breadcrumb-page-text">
       {text}
     </span>
   );
@@ -456,7 +450,6 @@ function BreadcrumbSeparator({ children, className, ...props }: BreadcrumbSepara
       aria-hidden="true"
       {...props}
       {...paint}
-      data-motion={cm.mode}
       data-ending-style={crumb.present ? undefined : ""}
       inert={!crumb.present || props.inert || undefined}
       className={cn("[&>svg]:size-3.5", className)}
@@ -485,7 +478,6 @@ function BreadcrumbEllipsis({ className, ...props }: BreadcrumbEllipsisProps) {
       aria-hidden="true"
       {...props}
       {...paint}
-      data-motion={cm.mode}
       data-ending-style={crumb.present ? undefined : ""}
       inert={!crumb.present || props.inert || undefined}
       className={cn("flex size-9 items-center justify-center", className)}

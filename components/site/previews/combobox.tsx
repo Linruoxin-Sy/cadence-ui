@@ -21,7 +21,6 @@ import {
   ComboboxValue,
   useComboboxAnchor,
 } from "@/registry/cadence/combobox";
-import { CadenceProvider } from "@/registry/cadence/lib/provider";
 
 const frameworks = ["Next.js", "SvelteKit", "Nuxt.js", "Remix", "Astro"];
 function Options() {
@@ -425,14 +424,10 @@ function SeparateTrigger() {
 
 function PickerMotion() {
   return (
-    <CadenceProvider mode="none">
-      <div className="flex flex-wrap gap-4">
-        <Picker label="Instant framework" />
-        <CadenceProvider mode="full">
-          <Picker label="Nested full framework" />
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
+    <div className="flex flex-wrap gap-4">
+      <Picker label="Instant framework" />
+      <Picker label="Nested full framework" />
+    </div>
   );
 }
 

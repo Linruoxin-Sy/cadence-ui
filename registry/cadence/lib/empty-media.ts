@@ -9,7 +9,6 @@ import { nativeTextContext } from "./text-layout";
 export type EmptyMediaCommit = {
   present: boolean;
   key: number;
-  reduced: boolean;
   cm: CadenceMotion;
 };
 
@@ -166,7 +165,7 @@ export function createEmptyMedia(node: HTMLElement, parent?: ReturnType<typeof c
   observer.observe(node, { attributes: true, attributeFilter: ["class", "style", "disabled", "aria-disabled"] });
   const unsubscribe = subscribeMotionEnvironment(node.ownerDocument, (environment) => {
     blocked = environment.hidden || environment.immediate;
-    if (blocked || (environment.reduced && animation && current?.cm.mode === "full")) {
+    if (blocked) {
       settle();
     }
   });
@@ -184,7 +183,7 @@ export function createEmptyMedia(node: HTMLElement, parent?: ReturnType<typeof c
         const from = animation ? node.ownerDocument.defaultView?.getComputedStyle(node).opacity : undefined;
         cancel();
         play(from);
-      } else if (!input.present || nativeTextContext(node) || input.cm.disabled || input.cm.timeScale === 0) {
+      } else if (!input.present || nativeTextContext(node)) {
         settle();
       } else if (retime && animation) {
         const from = node.ownerDocument.defaultView?.getComputedStyle(node).opacity;

@@ -163,7 +163,6 @@ function SheetOverlaySurface({
           ...elementProps,
           ...paint,
           "data-slot": "sheet-overlay",
-          "data-motion": cm.mode,
           className: cn("fixed inset-0 isolate z-50 bg-black/50", elementProps.className),
           style: { ...paint.style, ...clockVariables(cm), ...elementProps.style },
         },
@@ -320,7 +319,6 @@ function SheetContentSurface({
     const parameters = cm.parameters(bindMotionParameters(geometryPanel, "geometry.resize/measured"));
     if (parameters.kind !== "geometry") return;
     geometry.current.commit(transaction.revision("content", revision, node), {
-      reduced: cm.reduced,
       transition: parameters.transition,
       available: state.open,
     });
@@ -347,7 +345,6 @@ function SheetContentSurface({
           ...paint,
           "data-slot": "sheet-content",
           "data-side": side,
-          "data-motion": cm.mode,
           className: cn(
             "fixed z-50 flex flex-col gap-4 bg-background shadow-lg outline-none",
             side === "right"
@@ -440,7 +437,6 @@ function SheetTitle({ className, children, ...props }: SheetPrimitive.Title.Prop
       {...props}
       {...paint}
       data-slot="sheet-title"
-      data-motion={cm.mode}
       className={stateClasses(cn("text-lg font-semibold"), className)}
       style={mergeStyle(paint.style, props.style)}
     >
@@ -467,7 +463,6 @@ function SheetDescription({ className, children, ...props }: SheetPrimitive.Desc
       {...props}
       {...paint}
       data-slot="sheet-description"
-      data-motion={cm.mode}
       className={stateClasses(cn("text-sm text-muted-foreground"), className)}
       style={mergeStyle(paint.style, props.style)}
     >
@@ -487,7 +482,7 @@ function SheetTitleText({ value, entity }: { value: string; entity: object }) {
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false });
   return (
-    <span ref={ref} data-slot="sheet-title-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="sheet-title-text">
       {text}
     </span>
   );
@@ -498,7 +493,7 @@ function SheetTitleValue({ value, entity }: { value: number; entity: object }) {
   const cm = useCadenceMotion(node);
   const text = useNumberPresentation(node, value, cm, entity, { compact: true });
   return (
-    <span ref={ref} data-slot="sheet-title-number" data-motion={cm.mode}>
+    <span ref={ref} data-slot="sheet-title-number">
       {text}
     </span>
   );
@@ -509,7 +504,7 @@ function SheetDescriptionText({ value, entity }: { value: string; entity: object
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false });
   return (
-    <span ref={ref} data-slot="sheet-description-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="sheet-description-text">
       {text}
     </span>
   );
@@ -520,7 +515,7 @@ function SheetDescriptionValue({ value, entity }: { value: number; entity: objec
   const cm = useCadenceMotion(node);
   const text = useNumberPresentation(node, value, cm, entity, { compact: true });
   return (
-    <span ref={ref} data-slot="sheet-description-number" data-motion={cm.mode}>
+    <span ref={ref} data-slot="sheet-description-number">
       {text}
     </span>
   );

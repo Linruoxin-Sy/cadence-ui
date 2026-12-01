@@ -1,5 +1,5 @@
 import type { StyleBatch } from "./invalidation";
-import { type CadenceMode, textProofLimits } from "./motion";
+import { textProofLimits } from "./motion";
 import { knownTextGeometry } from "./motion-transaction";
 import type { TextSnapshot, TextUnit } from "./text-diff";
 
@@ -69,7 +69,7 @@ export function surfaceOnlyAnimation(animation: Animation) {
 export function proveTextLayout(
   host: HTMLElement,
   snapshot: TextSnapshot,
-  { surfacePaint = false, geometryMode }: { surfacePaint?: boolean; geometryMode?: CadenceMode } = {},
+  { surfacePaint = false }: { surfacePaint?: boolean } = {},
 ): TextLayout | null {
   const view = host.ownerDocument.defaultView;
   const css = view?.getComputedStyle(host);
@@ -142,10 +142,7 @@ export function proveTextLayout(
       !["normal", "1"].includes(style.zoom) ||
       node
         .getAnimations()
-        .some(
-          (animation) =>
-            !knownTextGeometry(animation, geometryMode) && (!surfacePaint || !surfaceOnlyAnimation(animation)),
-        )
+        .some((animation) => !knownTextGeometry(animation) && (!surfacePaint || !surfaceOnlyAnimation(animation)))
     )
       return null;
   }

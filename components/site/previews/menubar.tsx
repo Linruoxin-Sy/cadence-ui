@@ -3,7 +3,6 @@
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { useId, useState } from "react";
 import { Button } from "@/registry/cadence/button";
-import { CadenceProvider } from "@/registry/cadence/lib/provider";
 import {
   Menubar,
   MenubarCheckboxItem,
@@ -408,32 +407,28 @@ function MenuModality() {
 
 function MenuMotionScopes() {
   return (
-    <CadenceProvider mode="none">
-      <div className="flex flex-wrap gap-3">
-        <Menubar aria-label="Instant menu">
-          <MenubarMenu>
-            <MenubarTrigger>Open without motion</MenubarTrigger>
-            <MenubarContent data-testid="initial-none">
-              <MenubarGroup>
-                <MenubarCheckboxItem>Sidebar</MenubarCheckboxItem>
-              </MenubarGroup>
-            </MenubarContent>
-          </MenubarMenu>
-        </Menubar>
-        <CadenceProvider mode="full">
-          <Menubar aria-label="Nested full menu">
-            <MenubarMenu>
-              <MenubarTrigger>Open nested full</MenubarTrigger>
-              <MenubarContent data-testid="nested-full">
-                <MenubarGroup>
-                  <MenubarCheckboxItem>Sidebar</MenubarCheckboxItem>
-                </MenubarGroup>
-              </MenubarContent>
-            </MenubarMenu>
-          </Menubar>
-        </CadenceProvider>
-      </div>
-    </CadenceProvider>
+    <div className="flex flex-wrap gap-3">
+      <Menubar aria-label="Instant menu">
+        <MenubarMenu>
+          <MenubarTrigger>Open without motion</MenubarTrigger>
+          <MenubarContent data-testid="initial-none">
+            <MenubarGroup>
+              <MenubarCheckboxItem>Sidebar</MenubarCheckboxItem>
+            </MenubarGroup>
+          </MenubarContent>
+        </MenubarMenu>
+      </Menubar>
+      <Menubar aria-label="Nested full menu">
+        <MenubarMenu>
+          <MenubarTrigger>Open nested full</MenubarTrigger>
+          <MenubarContent data-testid="nested-full">
+            <MenubarGroup>
+              <MenubarCheckboxItem>Sidebar</MenubarCheckboxItem>
+            </MenubarGroup>
+          </MenubarContent>
+        </MenubarMenu>
+      </Menubar>
+    </div>
   );
 }
 

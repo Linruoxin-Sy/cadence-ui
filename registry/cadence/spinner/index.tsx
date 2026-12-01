@@ -108,7 +108,7 @@ function Spinner({ className, ref: callerRef, ...props }: SpinnerProps) {
           opacity.commit({
             present: latest.current.present,
             enter: false,
-            cm: { ...latest.current.cm, timeScale: 0 },
+            cm: latest.current.cm,
             complete: () => {
               if (!latest.current.present) latest.current.remove?.();
             },
@@ -132,7 +132,6 @@ function Spinner({ className, ref: callerRef, ...props }: SpinnerProps) {
           const parameters = input.cm.parameters(bindMotionParameters(geometryCompact, "geometry.resize/measured"));
           if (parameters.kind === "geometry")
             geometry.commit(revision, {
-              reduced: input.cm.reduced,
               transition: parameters.transition,
               available: owned,
             });
@@ -144,10 +143,7 @@ function Spinner({ className, ref: callerRef, ...props }: SpinnerProps) {
               baseline.presented &&
               owned &&
               !baseline.node?.current?.hasAttribute("data-starting-style"),
-            cm:
-              visible && !baseline.node?.current?.hasAttribute("data-starting-style")
-                ? input.cm
-                : { ...input.cm, timeScale: 0 },
+            cm: visible && !baseline.node?.current?.hasAttribute("data-starting-style") ? input.cm : input.cm,
             complete: () => {
               if (!latest.current.present) latest.current.remove?.();
             },
@@ -192,7 +188,6 @@ function Spinner({ className, ref: callerRef, ...props }: SpinnerProps) {
       {...props}
       {...loop}
       {...paint}
-      data-motion={cm.mode}
       aria-hidden={!present ? true : props["aria-hidden"]}
       style={{ ...props.style, ...loop.style, ...paint.style }}
       className={cn("size-4", className)}

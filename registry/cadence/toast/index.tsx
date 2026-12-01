@@ -163,7 +163,7 @@ function Toast({ className, style, ref: callerRef, ...props }: ToastPrimitive.Ro
           cn(
             "group/toast pointer-events-auto absolute right-0 bottom-[calc(var(--toast-offset-y)+var(--toast-index)*0.75rem)] z-[calc(1000-var(--toast-index))] w-full origin-bottom rounded-lg border bg-popover text-popover-foreground shadow-lg outline-none select-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
             "data-limited:pointer-events-none data-limited:opacity-0",
-            toastSwipeClasses(cm),
+            toastSwipeClasses(),
           ),
           className,
         )}
@@ -230,11 +230,11 @@ function ToastTitle({ className, style, children, ...props }: ToastPrimitive.Tit
       className={stateClasses(cn("text-sm font-medium"), className)}
     >
       {textMode ? (
-        <span ref={textRef} data-slot="toast-title-text" data-motion={cm.mode}>
+        <span ref={textRef} data-slot="toast-title-text">
           {text}
         </span>
       ) : numberMode ? (
-        <span ref={numberRef} data-slot="toast-title-number" data-motion={cm.mode}>
+        <span ref={numberRef} data-slot="toast-title-number">
           {number}
         </span>
       ) : (
@@ -279,11 +279,11 @@ function ToastDescription({ className, style, children, ...props }: ToastPrimiti
       className={stateClasses(cn("text-sm text-muted-foreground"), className)}
     >
       {textMode ? (
-        <span ref={textRef} data-slot="toast-description-text" data-motion={cm.mode}>
+        <span ref={textRef} data-slot="toast-description-text">
           {text}
         </span>
       ) : numberMode ? (
-        <span ref={numberRef} data-slot="toast-description-number" data-motion={cm.mode}>
+        <span ref={numberRef} data-slot="toast-description-number">
           {number}
         </span>
       ) : (

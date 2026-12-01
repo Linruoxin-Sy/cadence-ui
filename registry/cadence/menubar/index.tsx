@@ -139,7 +139,6 @@ function Menubar({ className, style, children, ...props }: React.ComponentProps<
       {...props}
       {...paint}
       data-slot="menubar"
-      data-motion={cm.mode}
       data-ending-style={present ? undefined : ""}
       inert={!present || props.inert || undefined}
       aria-hidden={present ? props["aria-hidden"] : true}
@@ -313,7 +312,7 @@ function MenubarTriggerText({ value, entity }: { value: string; entity: object }
   const cm = useCadenceMotion(node);
   const text = useTextPresentation(node, value, cm, entity, { characterStagger: false });
   return (
-    <span ref={ref} data-slot="menubar-trigger-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="menubar-trigger-text">
       {text}
     </span>
   );

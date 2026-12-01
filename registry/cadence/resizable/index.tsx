@@ -144,7 +144,6 @@ function ResizableHandleGrip({ mountedWithRule }: { mountedWithRule: boolean }) 
     <div
       ref={ref}
       data-slot="resizable-handle-grip"
-      data-motion={cm.mode}
       className="z-10 flex h-4 w-3 items-center justify-center rounded-xs border bg-border"
     >
       <GripVerticalIcon aria-hidden="true" className="size-2.5" />

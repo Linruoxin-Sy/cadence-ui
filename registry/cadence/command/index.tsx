@@ -69,7 +69,7 @@ function Command({ className, style, children, ...props }: React.ComponentProps<
       host.contains(host.ownerDocument.activeElement);
     entrance.current.commit({
       present,
-      cm: inherited ? { ...cm, timeScale: 0 } : cm,
+      cm,
       enter: !consumed.current && !firstHydration.current && !inherited,
     });
     consumed.current = true;
@@ -86,7 +86,6 @@ function Command({ className, style, children, ...props }: React.ComponentProps<
       data-slot="command"
       {...props}
       {...paint}
-      data-motion={cm.mode}
       className={cn(
         "flex h-full w-full flex-col overflow-hidden rounded-md bg-popover text-popover-foreground",
         className,
@@ -177,7 +176,6 @@ function CommandInput({
     <div
       data-slot="command-input-wrapper"
       {...paint}
-      data-motion={cm.mode}
       className="border-b p-2"
       style={paint.style}
       onMouseDown={(event) => {
@@ -215,12 +213,11 @@ function CommandInput({
 
 /** cmdk owns the scroll container, its max height and its natural height. */
 function CommandList({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.List>) {
-  const cm = useCadenceMotion();
+  const _cm = useCadenceMotion();
   return (
     <CommandPrimitive.List
       data-slot="command-list"
       {...props}
-      data-motion={cm.mode}
       className={cn("max-h-[300px] scroll-py-1 overflow-x-hidden overflow-y-auto", className)}
     />
   );
@@ -237,7 +234,6 @@ function CommandEmpty({ className, children, ...props }: React.ComponentProps<ty
       data-slot="command-empty"
       {...props}
       {...paint}
-      data-motion={cm.mode}
       className={cn("py-6 text-center text-sm", className)}
       style={{ ...paint.style, ...props.style }}
     >
@@ -256,7 +252,7 @@ function EmptyText({ value }: { value: string }) {
     stripGeometry: true,
   });
   return (
-    <span ref={ref} data-slot="command-empty-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="command-empty-text">
       {text}
     </span>
   );
@@ -267,12 +263,11 @@ function EmptyText({ value }: { value: string }) {
  * and its static heading paint; Command installs no second writer there.
  */
 function CommandGroup({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.Group>) {
-  const cm = useCadenceMotion();
+  const _cm = useCadenceMotion();
   return (
     <CommandPrimitive.Group
       data-slot="command-group"
       {...props}
-      data-motion={cm.mode}
       className={cn(
         "overflow-hidden p-1 text-foreground [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground",
         className,
@@ -293,7 +288,6 @@ function CommandSeparator({ className, ...props }: React.ComponentProps<typeof C
       aria-hidden="true"
       {...props}
       {...paint}
-      data-motion={cm.mode}
       className={cn("-mx-1 h-px bg-border", className)}
       style={{ ...paint.style, ...props.style }}
     />
@@ -317,7 +311,6 @@ function CommandItem({ className, children, ...props }: React.ComponentProps<typ
       data-slot="command-item"
       {...props}
       {...paint}
-      data-motion={cm.mode}
       className={cn(
         "group/command-item relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground",
         className,
@@ -343,7 +336,7 @@ function ItemText({ value }: { value: string }) {
     stripGeometry: true,
   });
   return (
-    <span ref={ref} data-slot="command-item-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="command-item-text">
       {text}
     </span>
   );
@@ -360,7 +353,6 @@ function CommandShortcut({ className, children, ...props }: React.ComponentProps
       data-slot="command-shortcut"
       {...props}
       {...paint}
-      data-motion={cm.mode}
       className={cn("ml-auto text-xs tracking-widest text-muted-foreground", className)}
       style={{ ...paint.style, ...props.style }}
     >
@@ -379,7 +371,7 @@ function ShortcutText({ value }: { value: string }) {
     stripGeometry: true,
   });
   return (
-    <span ref={ref} data-slot="command-shortcut-text" data-motion={cm.mode}>
+    <span ref={ref} data-slot="command-shortcut-text">
       {text}
     </span>
   );

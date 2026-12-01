@@ -96,7 +96,7 @@ export function useNumberPresentation(
       cm,
       visible: options.visible,
       revision: options.revision ?? transaction.revision("value", value, connection.source),
-      direction: cm.reduced ? undefined : options.direction,
+      direction: options.direction,
     });
   });
   committed(() => () => connected.current?.dispose(), []);

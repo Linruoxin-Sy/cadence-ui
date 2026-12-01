@@ -43,7 +43,7 @@ export function createComboboxPopup(node: HTMLElement) {
     node.addEventListener(type, settleEntry, true);
   const unsubscribe = subscribeMotionEnvironment(node.ownerDocument, (environment) => {
     blocked = environment.hidden || environment.immediate;
-    if (blocked || (environment.reduced && current?.cm.mode === "full")) cancel();
+    if (blocked) cancel();
   });
   return {
     commit(input: ComboboxPopupCommit) {
@@ -53,20 +53,19 @@ export function createComboboxPopup(node: HTMLElement) {
       const exit = input.cm.parameters(bindMotionParameters(presenceExit, "popup.anchored/ending"));
       if (!alive || enter.kind !== "visual" || exit.kind !== "visual") return;
       const changed = previous ? previous.open !== input.open : input.enter;
-      const downgrade = previous?.cm.mode === "full" && input.cm.reduced;
-      if (!changed && !downgrade && !input.cm.disabled && input.cm.timeScale !== 0) return;
+      if (!changed) return;
       const css = node.ownerDocument.defaultView?.getComputedStyle(node) ?? null;
       if (!css) return;
       const opacity = handles.length ? css.opacity : undefined;
       cancel();
       const clocks = input.open ? enter : exit;
-      const immediate = blocked || input.cm.disabled || input.cm.timeScale === 0 || clocks.opacity.duration === 0;
+      const immediate = blocked || clocks.opacity.duration === 0;
       if (
         typeof node.animate !== "function" ||
         (input.open && (immediate || node.contains(node.ownerDocument.activeElement)))
       )
         return;
-      if ((!changed && !downgrade && !immediate) || css.visibility === "hidden" || css.display === "none") return;
+      if ((!changed && !immediate) || css.visibility === "hidden" || css.display === "none") return;
       // Caller opacity/transform families retain their native authority.
       if (
         node.style.opacity ||
@@ -88,7 +87,7 @@ export function createComboboxPopup(node: HTMLElement) {
           )
       )
         return;
-      const spatial = !immediate && !input.cm.reduced && css.transform === "none" && css.scale === "none";
+      const spatial = !immediate && css.transform === "none" && css.scale === "none";
       const revision = transaction.revision("presence", input.open, node),
         generation = epoch;
       lease = owner.begin(revision, spatial ? ["opacity", "transform"] : ["opacity"], {}, () => {

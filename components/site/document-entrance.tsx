@@ -32,7 +32,7 @@ export function DocumentEntrance({ children, className, as: Tag = "div" }: Docum
   usePresenceEntrance(ref, cm, "reveal", true);
   return (
     <div className="min-w-0" data-document-entrance-frame>
-      <Tag ref={ref as RefObject<HTMLDivElement>} data-document-entrance data-motion={cm.mode} className={className}>
+      <Tag ref={ref as RefObject<HTMLDivElement>} data-document-entrance className={className}>
         <MotionPresentation scope={scope}>{children}</MotionPresentation>
       </Tag>
     </div>
