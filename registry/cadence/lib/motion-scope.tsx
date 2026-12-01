@@ -286,8 +286,6 @@ function observeScope(element: MotionElement, refresh: (batch?: StyleBatch) => v
   doc.addEventListener(TOKEN_EVENT, reload);
   if (root) doc.head.addEventListener("load", stylesheetChanged, true);
   if (root) doc.fonts?.addEventListener("loadingdone", stylesheetChanged);
-  const preference = root ? view.matchMedia("(prefers-reduced-motion: reduce)") : undefined;
-  preference?.addEventListener("change", reload);
   return () => {
     link.dispose();
     head?.disconnect();
@@ -295,7 +293,6 @@ function observeScope(element: MotionElement, refresh: (batch?: StyleBatch) => v
     doc.removeEventListener(TOKEN_EVENT, reload);
     if (root) doc.head.removeEventListener("load", stylesheetChanged, true);
     if (root) doc.fonts?.removeEventListener("loadingdone", stylesheetChanged);
-    preference?.removeEventListener("change", reload);
   };
 }
 
