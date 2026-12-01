@@ -206,11 +206,6 @@ function NativeContainer() {
     </div>
   );
 }
-
-function WithoutMotion() {
-  return <DataTableDemo data={applicationPayments} />;
-}
-
 export function DataTablePreview({ example }: { example?: string }) {
   // Reserve the default header and ten rows in this caller's layout. A minimum
   // keeps asynchronous filtering stable while allowing taller content to grow.
@@ -240,9 +235,6 @@ export function DataTablePreview({ example }: { example?: string }) {
       break;
     case "native-container":
       specimen = <NativeContainer />;
-      break;
-    case "without-motion":
-      specimen = <WithoutMotion />;
       break;
     default:
       specimen = top;

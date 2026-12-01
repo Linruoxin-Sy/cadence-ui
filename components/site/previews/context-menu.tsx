@@ -341,34 +341,6 @@ function ControlledMenu() {
     </div>
   );
 }
-
-function MenuMotionScopes() {
-  return (
-    <div className="flex flex-wrap gap-3">
-      <ContextMenu>
-        <ContextMenuTrigger tabIndex={0} className="rounded-md border border-dashed px-4 py-4 text-sm">
-          Open without motion
-        </ContextMenuTrigger>
-        <ContextMenuContent aria-label="File actions" data-testid="initial-none">
-          <ContextMenuGroup>
-            <ContextMenuCheckboxItem>Grid</ContextMenuCheckboxItem>
-          </ContextMenuGroup>
-        </ContextMenuContent>
-      </ContextMenu>
-      <ContextMenu>
-        <ContextMenuTrigger tabIndex={0} className="rounded-md border border-dashed px-4 py-4 text-sm">
-          Open nested full
-        </ContextMenuTrigger>
-        <ContextMenuContent aria-label="File actions" data-testid="nested-full">
-          <ContextMenuGroup>
-            <ContextMenuCheckboxItem>Grid</ContextMenuCheckboxItem>
-          </ContextMenuGroup>
-        </ContextMenuContent>
-      </ContextMenu>
-    </div>
-  );
-}
-
 export function ContextMenuPreview({ example }: { example?: string }) {
   if (example === "sides") return <PointerSides />;
   if (example === "alignments") return <PointerAlignments />;
@@ -378,6 +350,5 @@ export function ContextMenuPreview({ example }: { example?: string }) {
   if (example === "submenus") return <Submenu />;
   if (example === "items") return <ItemStates />;
   if (example === "controlled") return <ControlledMenu />;
-  if (example === "without-motion") return <MenuMotionScopes />;
   return <FileMenu />;
 }

@@ -223,16 +223,6 @@ function Swipe() {
     </div>
   );
 }
-
-function WithoutMotion() {
-  return (
-    <div className="flex flex-wrap gap-2">
-      <Composition label="Show instant notification" />
-      <Composition label="Show nested full notification" />
-    </div>
-  );
-}
-
 function DefaultToast() {
   const [manager] = useState(createToastManager);
   const _cm = useCadenceMotion();
@@ -259,6 +249,5 @@ export function ToastPreview({ example }: { example?: string }) {
   if (example === "timers") return <Timers />;
   if (example === "composition") return <Composition />;
   if (example === "swipe") return <Swipe />;
-  if (example === "without-motion") return <WithoutMotion />;
   return <DefaultToast />;
 }

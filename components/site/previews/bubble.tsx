@@ -242,17 +242,6 @@ function CustomParts() {
     </div>
   );
 }
-
-function WithoutMotion() {
-  return (
-    <BubbleGroup className="w-full max-w-lg">
-      <Bubble variant="muted">
-        <BubbleContent>This message is visible immediately.</BubbleContent>
-      </Bubble>
-    </BubbleGroup>
-  );
-}
-
 const examples = {
   variants: Variants,
   alignment: Alignment,
@@ -261,7 +250,6 @@ const examples = {
   reactions: Reactions,
   "updating-text": UpdatingText,
   "custom-parts": CustomParts,
-  "without-motion": WithoutMotion,
 };
 
 export function BubblePreview({ example }: { example?: string }) {

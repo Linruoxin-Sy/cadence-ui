@@ -18,10 +18,8 @@ export function BasicExample() {
           </AccordionContent>
         </AccordionItem>
         <AccordionItem value="motion">
-          <AccordionTrigger>Can I reduce the motion?</AccordionTrigger>
-          <AccordionContent>
-            Yes. Your system preference is respected, and the provider can disable motion entirely.
-          </AccordionContent>
+          <AccordionTrigger>Can the open panel grow?</AccordionTrigger>
+          <AccordionContent>Yes. The panel follows its measured content height while it is open.</AccordionContent>
         </AccordionItem>
         <AccordionItem value="disabled" disabled>
           <AccordionTrigger>Upcoming integrations</AccordionTrigger>
@@ -154,16 +152,15 @@ export function ChangingContentExample() {
   return (
     <Accordion defaultValue={["motion"]}>
       <AccordionItem value="motion">
-        <AccordionTrigger>Can I reduce the motion?</AccordionTrigger>
+        <AccordionTrigger>Can the open panel grow?</AccordionTrigger>
         <AccordionContent>
-          <p>Yes. Your system preference is respected, and the provider can disable motion entirely.</p>
+          <p>Yes. The panel follows its measured content height while it is open.</p>
           <Button variant="outline" size="sm" onClick={() => setExpanded(!expanded)} aria-expanded={expanded}>
             Toggle details
           </Button>
           {expanded && (
             <p className="mt-4">
-              Disclosure heights update instantly in reduced and none modes. Full mode follows the measured content
-              height and can reverse while moving.
+              The inserted detail remeasures the open panel once; a later revision retargets the same measured height.
             </p>
           )}
         </AccordionContent>

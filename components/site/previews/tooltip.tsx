@@ -122,22 +122,6 @@ function ControlledTooltip() {
     </div>
   );
 }
-
-function TooltipMotionScopes() {
-  return (
-    <div className="flex flex-wrap gap-3">
-      <Tooltip>
-        <TooltipTrigger render={<Button variant="outline" />}>Open without motion</TooltipTrigger>
-        <TooltipContent data-testid="initial-none">Immediate tooltip</TooltipContent>
-      </Tooltip>
-      <Tooltip>
-        <TooltipTrigger render={<Button variant="outline" />}>Open nested full</TooltipTrigger>
-        <TooltipContent data-testid="nested-full">The OS preference still wins</TooltipContent>
-      </Tooltip>
-    </div>
-  );
-}
-
 export function TooltipPreview({ example }: { example?: string }) {
   if (example === "sides") return <TooltipSides />;
   if (example === "alignments") return <TooltipAlignments />;
@@ -145,7 +129,6 @@ export function TooltipPreview({ example }: { example?: string }) {
   if (example === "delay") return <AppTooltipDelay />;
   if (example === "disabled") return <DisabledControlTooltip />;
   if (example === "controlled") return <ControlledTooltip />;
-  if (example === "without-motion") return <TooltipMotionScopes />;
   return (
     <PreviewRow>
       <BoldTooltip />

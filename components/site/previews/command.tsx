@@ -304,16 +304,6 @@ function CustomInput() {
     </Command>
   );
 }
-
-function WithoutMotion() {
-  return (
-    <div className="flex w-full flex-wrap gap-4">
-      <Palette label="Open instant palette" />
-      <Palette label="Open nested full palette" />
-    </div>
-  );
-}
-
 export function CommandPreview({ example }: { example?: string }) {
   switch (example) {
     case "dialog":
@@ -336,8 +326,6 @@ export function CommandPreview({ example }: { example?: string }) {
       return <MountedActions />;
     case "custom-input":
       return <CustomInput />;
-    case "without-motion":
-      return <WithoutMotion />;
     default:
       return <Palette />;
   }

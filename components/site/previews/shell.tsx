@@ -36,9 +36,8 @@ import { useCadenceMotion } from "@/registry/cadence/lib/provider";
  * ways a preview arrives — a route change, and the chunk that replaces the
  * `Skeleton` at hydration. A JS entrance cannot: the element is already painted
  * at its final state by then, so Motion would snap it back to `opacity: 0` and
- * play catch-up in view. The duration comes from `--motion-duration-*`, so
- * Each stack owns its effective clock. Reduced keeps the fade and removes travel;
- * none removes the starting state and cancels every running transition.
+ * play catch-up in view. The duration comes from `--motion-duration-*`, so a
+ * scoped token override shortens the landing with every other action in that scope.
  */
 export function PreviewStack({ className, children }: { className?: string; children: ReactNode }) {
   const cm = useCadenceMotion();

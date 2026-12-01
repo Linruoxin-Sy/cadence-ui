@@ -187,38 +187,11 @@ function SheetModality() {
     </div>
   );
 }
-
-function SheetMotionScopes() {
-  return (
-    <div className="flex flex-wrap gap-3">
-      <Sheet>
-        <SheetTrigger render={<Button variant="outline" />}>Open without motion</SheetTrigger>
-        <SheetContent data-testid="initial-none">
-          <SheetHeader>
-            <SheetTitle>Immediate sheet</SheetTitle>
-            <SheetDescription>No entering motion.</SheetDescription>
-          </SheetHeader>
-        </SheetContent>
-      </Sheet>
-      <Sheet>
-        <SheetTrigger render={<Button variant="outline" />}>Open nested full</SheetTrigger>
-        <SheetContent data-testid="nested-full">
-          <SheetHeader>
-            <SheetTitle>Nested full sheet</SheetTitle>
-            <SheetDescription>The OS preference still wins.</SheetDescription>
-          </SheetHeader>
-        </SheetContent>
-      </Sheet>
-    </div>
-  );
-}
-
 export function SheetPreview({ example }: { example?: string }) {
   if (example === "edges") return <SheetEdges />;
   if (example === "footer-close") return <FooterCloseSheet />;
   if (example === "long-list") return <LongSheet />;
   if (example === "controlled") return <ControlledSheet />;
   if (example === "modality") return <SheetModality />;
-  if (example === "without-motion") return <SheetMotionScopes />;
   return <FiltersSheet />;
 }

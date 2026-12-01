@@ -610,9 +610,6 @@ export function SidebarPreview({ example }: { example?: string }) {
     case "custom-parts":
       content = <CustomParts />;
       break;
-    case "without-motion":
-      content = <Workspace label="Instant navigation" />;
-      break;
     default:
       content = <Workspace label="Workspace navigation" />;
   }
