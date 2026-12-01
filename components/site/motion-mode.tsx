@@ -3,7 +3,7 @@
 import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
 import { cn } from "@/registry/cadence/lib/cn";
 import type { CadenceMode } from "@/registry/cadence/lib/motion";
-import { CadenceProvider } from "@/registry/cadence/lib/provider";
+import { CadenceProvider, useCadenceMotion } from "@/registry/cadence/lib/provider";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/registry/cadence/select";
 import { ToggleGroup, ToggleGroupItem } from "@/registry/cadence/toggle-group";
 
@@ -151,28 +151,49 @@ export function useMotionMode(): MotionSettingsValue {
  *
  * Hidden below `sm` because the header has no room, not because the mode matters
  * less there — the OS setting covers that case without any UI.
+ *
+ * The segments are the *request*, and the request is not always what renders: a
+ * system `prefers-reduced-motion` outranks `full` inside `CadenceProvider`, so the
+ * switch could read "full" while every preview on the page rendered `reduced`. That
+ * is a silent mismatch — the reader sees a switch that lies and concludes the
+ * components are broken. So when the two disagree, the resolved mode is named next
+ * to the switch instead of being left to be discovered in `data-preview-motion`.
  */
 export function MotionModeSwitch({ className }: { className?: string }) {
   const { mode, setMode } = useMotionMode();
+  // The resolved mode: the request after the OS preference has had its say.
+  const effective = useCadenceMotion().mode;
+  const overridden = effective !== mode;
 
   return (
-    <ToggleGroup
-      aria-label="Motion mode"
-      variant="outline"
-      size="sm"
-      value={[mode]}
-      onValueChange={(values) => {
-        const next = values[0];
-        if (next && isMode(next)) setMode(next);
-      }}
-      className={cn("hidden h-8 border border-input p-0.5 sm:flex", className)}
-    >
-      {MODES.map((value) => (
-        <ToggleGroupItem key={value} value={value} className="h-full px-2 text-[11px] capitalize">
-          {value}
-        </ToggleGroupItem>
-      ))}
-    </ToggleGroup>
+    <>
+      <ToggleGroup
+        aria-label="Motion mode"
+        variant="outline"
+        size="sm"
+        value={[mode]}
+        onValueChange={(values) => {
+          const next = values[0];
+          if (next && isMode(next)) setMode(next);
+        }}
+        className={cn("hidden h-8 border border-input p-0.5 sm:flex", className)}
+      >
+        {MODES.map((value) => (
+          <ToggleGroupItem key={value} value={value} className="h-full px-2 text-[11px] capitalize">
+            {value}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+      {overridden && (
+        <span
+          data-effective-motion={effective}
+          title={`This device asks for reduced motion, so the site renders "${effective}" whatever this switch says. Change the system setting to see the full choreography.`}
+          className="hidden shrink-0 items-center rounded-full border border-input px-2 py-0.5 text-[10px] text-muted-foreground lg:inline-flex"
+        >
+          system: {effective}
+        </span>
+      )}
+    </>
   );
 }
 
