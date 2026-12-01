@@ -30,6 +30,7 @@ Retired decisions and their reasoning are in Git history.
 | ADR-025 | Payloads carry their own content hash, llms output is not committed | `meta.sourceSha` is the item's own hash; the build is the only writer of `public/r/**`                    |
 | ADR-026 | Cost limits are classified as hard gates or monitored metrics       | Only the class decides whether a value blocks; an invalid measurement fails under every class             |
 | ADR-030 | Tests are a browser smoke lane                                      | `pnpm check` is the commit gate; behavioural contracts, budgets and distribution audits are not run by it |
+| ADR-031 | One clock, no motion mode or playback speed                         | Reads no OS preference; a subtree can only rescope its tokens                                             |
 
 ## 1. Why the motion model looks like this
 
@@ -47,6 +48,11 @@ ADR-024 exists because "inactive" has two meanings. When the owner's own intent 
 animation family is released and owned by nobody. When the environment pauses it — offscreen, hidden,
 downgraded — the owner keeps the family and writes `animation: none`, so resuming does not replay a
 revision it missed.
+
+ADR-031 keeps one authored clock. A second, softer timing would have to be honoured by every host,
+canvas layer and native CSS writer, and a half-honoured downgrade is worse than one authored timing,
+so the library reads no `prefers-reduced-motion` preference and reserves no fallback. A consumer that
+needs a slower subtree rescopes `--motion-duration-*`; that is a token decision, not a mode.
 
 ## 2. Why distribution works this way
 

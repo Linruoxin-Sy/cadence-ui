@@ -38,8 +38,7 @@ type Connection = {
  * hidden, offscreen or retained for its exit fade.
  *
  * Motion contract:
- * - full: rotation while the status is current and visible
- * - reduced / none: the named glyph stands still, no rotation
+ * - Appearance: rotation while the status is current and visible
  *
  * The same SVG owns its opacity entrance/exit, its foreground colour clock and its
  * own icon-size revision; none of those writers touch the rotation transform.

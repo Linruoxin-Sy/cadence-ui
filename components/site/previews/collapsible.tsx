@@ -127,7 +127,7 @@ export function ChangingContentExample() {
         {details && (
           <p className="mt-4">
             The disclosure measures its natural body and clamps the open shell to it. A plain-string body revision
-            animates; reduced and none modes update immediately.
+            animates; a rich child resolves immediately.
           </p>
         )}
       </CollapsibleContent>

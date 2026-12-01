@@ -69,6 +69,6 @@ If a smaller intermediate box would hide the final visible control name or requi
 
 ## Acceptance scenarios
 
-Required acceptance: a localized label with unchanged substrings; htmlFor and wrapping labels; disabled-state foreground; structured label with link; identifier versus quantity content; Field-coordinated size; rapid renames and all modes including zero clock.
+Required acceptance: a localized label with unchanged substrings; htmlFor and wrapping labels; disabled-state foreground; structured label with link; identifier versus quantity content; Field-coordinated size; rapid renames and a zero clock mid-change.
 
 Include a multiline rename in a clipped Field and label replacement while its control is focused; the full final-visible name, association, selection and one accessible/copyable label remain intact. Contrast a nested focused control with an external htmlFor target: the htmlFor association alone does not suppress the label colour clock; actual DOM focus-within or invalid state on that owner does.

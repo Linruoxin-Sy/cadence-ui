@@ -416,10 +416,10 @@ API; overrides go through shared tokens.
 
 ## 6. One clock
 
-The library has one motion clock and no modes. This is a decision, not an unfinished branch: a second
-clock would have to be honoured by every host, mask, canvas layer and native CSS writer, and a
-half-honoured downgrade is worse than a single authored one. Reduced-motion support was removed with
-the modes rather than left as a hidden second path.
+The library has one motion clock and no modes ([ADR-031](adr.md)). This is a decision, not an unfinished
+branch: a second clock would have to be honoured by every host, mask, canvas layer and native CSS writer,
+and a half-honoured downgrade is worse than a single authored one. Reduced-motion support was removed
+with the modes rather than left as a hidden second path.
 
 What remains is the environment, which is lifecycle rather than preference:
 

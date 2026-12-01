@@ -62,7 +62,7 @@ The chord consumes each key's committed destination once; it does not observe a 
 
 ## Acceptance scenarios
 
-Regression scenarios: modifier glyph/platform changes; add/remove one chord key; numeric shortcut labels; narrow hint wrapping; tooltip open/close; rapid revisions; no unsolicited key tracking; all modes and zero clock mid-change.
+Regression scenarios: modifier glyph/platform changes; add/remove one chord key; numeric shortcut labels; narrow hint wrapping; tooltip open/close; rapid revisions; no unsolicited key tracking; zero clock mid-change.
 
 Two key labels grow inside a changing Tooltip, then set zero clock without changing the shortcut; verify one destination, no clipped key name and no residual opacity transition.
 
