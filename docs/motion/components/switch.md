@@ -33,24 +33,24 @@ The thumb makes the binary state legible by travelling inside the measured track
 | Changed text    | Not applicable: no built-in text slot. External on/off labels are caller composition, not newly added props.                                                                        | not-applicable: `@root`                              |
 | Changed numbers | Not applicable: a boolean switch has no numeric display.                                                                                                                            | not-applicable: `@root`                              |
 
-## Choreography and modes
+## Choreography
 
-| Trigger / owner                                 | Full                                                                                                                                                                    | Reduced                                                      | None                        | Binding → preset → recipe/form                                                                                              |
-| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | --------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Independent insertion / root                    | Opacity only; no initial thumb sweep.                                                                                                                                   | Short opacity.                                               | Final state immediately.    | `switch.root.enter` → `presence.inline` → `data.transition/opacity`                                                         |
-| Checked change / thumb                          | Travel to the measured endpoint with a non-overshooting indicator transition. The first measurement and a passive resize paint the endpoint instead.                    | Position immediately.                                        | Position immediately.       | `switch.thumb.select` → `state.indicator` → `state.morph/indicator`                                                         |
-| State change / track and thumb                  | Scoped track, border, focus-ring and thumb-fill colour transition. Colour eligibility and immediate-owner priority follow the rule below.                               | Short colour feedback. Colour obeys the same owner priority. | Final colours immediately.  | `switch.root.colour` → `state.color` → `state.color/surface`; `switch.thumb.colour` → `state.color` → `state.color/surface` |
-| Explicit size prop change / root geometry owner | Clamp track width/height to the final measured size; the thumb endpoint is remeasured from the same change and clamped to the interval valid for the whole transaction. | Final geometry immediately.                                  | Final geometry immediately. | `switch.root.resize` → `geometry.compact` → `geometry.resize/measured`                                                      |
+| Trigger / owner                                 | Action                                                                                                                                                                  | Binding → preset → recipe/form                                                                                              |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Independent insertion / root                    | Opacity only; no initial thumb sweep.                                                                                                                                   | `switch.root.enter` → `presence.inline` → `data.transition/opacity`                                                         |
+| Checked change / thumb                          | Travel to the measured endpoint with a non-overshooting indicator transition. The first measurement and a passive resize paint the endpoint instead.                    | `switch.thumb.select` → `state.indicator` → `state.morph/indicator`                                                         |
+| State change / track and thumb                  | Scoped track, border, focus-ring and thumb-fill colour transition. Colour eligibility and immediate-owner priority follow the rule below.                               | `switch.root.colour` → `state.color` → `state.color/surface`; `switch.thumb.colour` → `state.color` → `state.color/surface` |
+| Explicit size prop change / root geometry owner | Clamp track width/height to the final measured size; the thumb endpoint is remeasured from the same change and clamped to the interval valid for the whole transaction. | `switch.root.resize` → `geometry.compact` → `geometry.resize/measured`                                                      |
 
-`root.colour` resolves the track's background, border and focus-ring paint; `thumb.colour` resolves the thumb's own fill on its own host. Neither replaces the other and no node has two colour owners. Actual DOM focus or this control's invalid state cancels that colour clock and applies all its declared paint immediately in every mode. Other states use the preset only for verified readable interpolation, otherwise they are immediate. Thumb placement remains with `thumb.select`.
+`root.colour` resolves the track's background, border and focus-ring paint; `thumb.colour` resolves the thumb's own fill on its own host. Neither replaces the other and no node has two colour owners. Actual DOM focus or this control's invalid state cancels that colour clock and applies all its declared paint immediately. Other states use the preset only for verified readable interpolation, otherwise they are immediate. Thumb placement remains with `thumb.select`.
 
 ## Interruption and lifecycle
 
-- Accepted native reset/restoration paints the current checked endpoint and state paint immediately in
-  full, reduced and none, without a synthetic toggle or callback. Base UI keeps reset authority: it
+- Accepted native reset/restoration paints the current checked endpoint and state paint immediately,
+  without a synthetic toggle or callback. Base UI keeps reset authority: it
   restores its own hidden input and Cadence adds no reset writer, so the visible thumb and the
   primitive's accepted state always agree. A cancelled reset or rejected request is not a checked
-  revision. An equal accepted checked value preserves a valid flight; mode, zero-clock and
+  revision. An equal accepted checked value preserves a valid flight; zero-clock and
   geometry-invalidating changes still take precedence.
 - Checked semantics/form state update immediately. Rapid toggles reverse the same thumb writer without accumulating travel.
 - The first valid measurement paints the thumb immediately and never starts a sweep for an initially
@@ -59,10 +59,10 @@ The thumb makes the binary state legible by travelling inside the measured track
   layout change or an invalid measured interval instead cancels that projection and paints the current
   checked endpoint immediately. A measurement delivery alone never starts another toggle or size spring.
 - A controlled callback is not a committed checked change. Native form/reset/read-only rules and the
-  caller's actual accepted value remain authoritative in every mode; returning to full does not replay
+  caller's actual accepted value remain authoritative; restoring the clock does not replay
   the current position.
 - Parent exit cancels local presentation; no extra closing delay. Read-only/disabled prevents new input without rolling back an accepted state.
-- Live reduced cancels travel/resize; none and zero clock cancel all transitions and delays. Unmount
+- A zero clock cancels travel, resize, all transitions and delays. Unmount
   disconnects the track/thumb observer, the geometry owner and the entrance writer.
 
 ## Geometry and performance
@@ -94,11 +94,10 @@ leaving the old pixel width to corrupt a later endpoint measurement.
 
 ## Acceptance scenarios
 
-Executed in `tests/components/switch.test.tsx`: the four actions in full/reduced/none on one live instance
+Executed in `tests/components/switch.test.tsx`: the four actions on one live instance
 each — the independent entrance (hidden host shown again on the same root), the thumb endpoint revision
 (a controlled checked change on the same thumb), the two colour owners (a committed palette change on the
 track and on the thumb) and the measured size transaction (an explicit `size` revision); plus the
 `Text colour`, `Changed text` and `Changed numbers` boundaries, an initially checked switch with no
 sweep, both sizes, a rejected controlled toggle, an equal controlled echo, the native reset path,
-read-only/disabled behaviour, a rapid toggle reversal on one thumb host, the live full/reduced/none
-downgrade and unmount cleanup.
+read-only/disabled behaviour, a rapid toggle reversal on one thumb host, a live zero-clock change and unmount cleanup.

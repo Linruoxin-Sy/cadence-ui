@@ -44,15 +44,15 @@ below are design references, not public props or recipe identifiers.
 | Changed text    | Default: a directly owned plain trigger or body string replaces only its changed graphemes with no stagger; arbitrary rich trigger and body nodes stay caller-owned and are never parsed or copied.                                                                                         | default: `collapsible.label.replace`; composed: `@label`                     |
 | Changed numbers | Default: a supported direct numeric trigger or body quantity rolls only its changed places and keeps affixes stable. Numeric-looking strings, identifiers and editable descendants remain text, never inferred counters.                                                                    | default: `collapsible.value.change`; composed: `@value`                      |
 
-## Choreography and modes
+## Choreography
 
-| Trigger / owner                                  | Full                                                                                                                 | Reduced                                                                                 | None                                 | Binding → preset → recipe/form                                                                                                                              |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Open/close or known content update / panel shell | Compact clamped block-size continuity from the current rendered size; opening and closing are reversible.            | Final natural/closed size immediately.                                                  | Final size immediately.              | `collapsible.content.resize` → `geometry.compact` → `geometry.resize/measured`                                                                              |
-| Open/close; retained inner body paint            | Short opacity entry coordinated with the shell, and a short exit while the primitive still retains the closing body. | Short entry after the final open geometry; fully clipped closed body exits immediately. | Semantic visibility immediately.     | `collapsible.content-paint.enter` → `presence.inline` → `data.transition/opacity`; `collapsible.content-paint.exit` → `presence.exit` → `exit.fade/opacity` |
-| Defined trigger state paint / trigger            | Scoped surface and text colour; focus indication and an unverifiable caller palette are immediate.                   | Short colour feedback under the same owner priority.                                    | Final colours immediately.           | `collapsible.trigger.colour` → `state.color` → `state.color/surface-foreground`                                                                             |
-| Owned plain trigger/body text changes / label    | Changed graphemes/runs only, no stagger; opening presence consumes same-cause body text entry.                       | Short opacity on changed runs only.                                                     | Final text immediately.              | `collapsible.label.replace` → `text.replace` → `text.change/changed-runs`                                                                                   |
-| Direct displayed quantity changes / value        | Changed place-value reels only; body geometry stays with the content shell.                                          | Final quantity/geometry immediately.                                                    | Final quantity/geometry immediately. | `collapsible.value.change` → `number.compact` → `number.roll/reels`                                                                                         |
+| Trigger / owner                                  | Action                                                                                                               | Binding → preset → recipe/form                                                                                                                              |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Open/close or known content update / panel shell | Compact clamped block-size continuity from the current rendered size; opening and closing are reversible.            | `collapsible.content.resize` → `geometry.compact` → `geometry.resize/measured`                                                                              |
+| Open/close; retained inner body paint            | Short opacity entry coordinated with the shell, and a short exit while the primitive still retains the closing body. | `collapsible.content-paint.enter` → `presence.inline` → `data.transition/opacity`; `collapsible.content-paint.exit` → `presence.exit` → `exit.fade/opacity` |
+| Defined trigger state paint / trigger            | Scoped surface and text colour; focus indication and an unverifiable caller palette are immediate.                   | `collapsible.trigger.colour` → `state.color` → `state.color/surface-foreground`                                                                             |
+| Owned plain trigger/body text changes / label    | Changed graphemes/runs only, no stagger; opening presence consumes same-cause body text entry.                       | `collapsible.label.replace` → `text.replace` → `text.change/changed-runs`                                                                                   |
+| Direct displayed quantity changes / value        | Changed place-value reels only; body geometry stays with the content shell.                                          | `collapsible.value.change` → `number.compact` → `number.roll/reels`                                                                                         |
 
 The panel keeps exactly one block-size writer. Base UI's native disclosure phase owns the pixel endpoint pair
 while it opens or closes (its token-backed disclosure clock is the primitive's own retention signal, and the
@@ -60,7 +60,7 @@ base height is never written by a second owner); once the panel is open and idle
 registers on the same host and animates a known content revision. Leaving the idle phase releases that writer
 before the primitive claims the axis again, so the two phases never overlap. `trigger.colour` follows the
 actual trigger/render node: DOM focus/focus-within or that owner's invalid state cancels its colour clock and
-settles all declared paint immediately in every mode. Focus inside the separate body does not make the trigger
+settles all declared paint immediately. Focus inside the separate body does not make the trigger
 a focused owner, and other colour revisions require verified intermediate readability before they tween.
 
 ## Interruption and lifecycle
@@ -72,9 +72,9 @@ before a committed action. Descendant geometry updates do not make the ancestor 
 the affected axis is handed off or the ancestor adopts the child's destination immediately. Exit retention
 never creates accessible or focusable duplicate content: Base UI handles focus and hidden-until-found /
 beforematch semantics before decorative cleanup, and a browser-initiated reopen invalidates the close
-completion. Unmount cancels observers and writers. A live reduced downgrade settles shell geometry before
-paint, and a closed fully clipped body completes its invisible decorative exit immediately. None or a zero
-recipe clock settles all one-shot work to the effective mode's current visibility, and re-enabling animation
+completion. Unmount cancels observers and writers. A zero recipe clock settles shell geometry before
+paint, and a closed fully clipped body completes its invisible decorative exit immediately. The same zero
+recipe clock settles all one-shot work to the current visibility, and restoring the clock
 does not replay an already open body. Body closure retires text/reel and content-driven resize work while the
 still-visible trigger keeps its independently committed label, quantity and colour effects.
 
@@ -94,5 +94,5 @@ focus and hidden-until-found handling authoritative rather than holding empty sp
 
 Executed in `tests/components/collapsible.test.tsx`: the measured content revision, the retained inner paint
 entrance and exit, the trigger colour owner with an unverifiable caller palette, changed plain trigger/body
-text, changed direct quantities, the native disclosure open/close phase, a live full/reduced/none downgrade
-with a zero clock, and the composed rich-content boundaries on both label and value regions.
+text, changed direct quantities, the native disclosure open/close phase, a live zero clock,
+and the composed rich-content boundaries on both label and value regions.

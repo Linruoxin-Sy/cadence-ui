@@ -39,15 +39,15 @@ Use the [shared contract](../README.md) and [preset definitions](../presets.md).
 | Changed text    | Default: owned string entry titles and the title label preserve unchanged graphemes. Entry identity is its id, not its text or array position.                                                    | default: `toc.title.replace`                     |
 | Changed numbers | Not applicable to heading numbers/ids, which are text and navigation identity. A caller-added numeric badge is a composed capability, not inferred from titles.                                   | not-applicable: `@indicator`; composed: `@title` |
 
-## Choreography and modes
+## Choreography
 
-| Trigger and owner                                 | Full                                                                                                                                                | Reduced                            | None                       | Binding → preset → recipe                                                                                                       |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Active heading changes; persistent indicator      | Move/clamp its endpoint box in track-local coordinates to the active link; first placement or reappearance after no valid active link is immediate. | Destination immediately.           | Destination immediately.   | `toc.indicator.select` → `layout.selection` → `layout.shared/selection`                                                         |
-| Later independent insertion; Toc surface          | Short opacity entry; no scroll effect.                                                                                                              | Short opacity.                     | Visible immediately.       | `toc.surface.enter` → `presence.inline` → `data.transition/opacity`                                                             |
-| Known entries/label update; list shell            | Compact clamped block-size continuity; cancel an active scroll flight if this reflow invalidates its measured destination.                          | Final size immediately.            | Final size immediately.    | `toc.list.resize` → `geometry.compact` → `geometry.resize/measured`                                                             |
-| Link state or owned title changes                 | Eligible scoped colour under the actual-region gate below; changed text runs without stagger.                                                       | Eligible short colour and opacity. | All immediately.           | `toc.link.colour` → `state.color` → `state.color/foreground`; `toc.title.replace` → `text.replace` → `text.change/changed-runs` |
-| Rail/indicator token changes; internal rail paint | Scoped rule/indicator colour, independent of the selected-endpoint geometry.                                                                        | Short colour.                      | Final colours immediately. | `toc.indicator.colour` → `state.color` → `state.color/surface`                                                                  |
+| Trigger and owner                                 | Action                                                                                                                                              | Binding → preset → recipe                                                                                                       |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Active heading changes; persistent indicator      | Move/clamp its endpoint box in track-local coordinates to the active link; first placement or reappearance after no valid active link is immediate. | `toc.indicator.select` → `layout.selection` → `layout.shared/selection`                                                         |
+| Later independent insertion; Toc surface          | Short opacity entry; no scroll effect.                                                                                                              | `toc.surface.enter` → `presence.inline` → `data.transition/opacity`                                                             |
+| Known entries/label update; list shell            | Compact clamped block-size continuity; cancel an active scroll flight if this reflow invalidates its measured destination.                          | `toc.list.resize` → `geometry.compact` → `geometry.resize/measured`                                                             |
+| Link state or owned title changes                 | Eligible scoped colour under the actual-region gate below; changed text runs without stagger.                                                       | `toc.link.colour` → `state.color` → `state.color/foreground`; `toc.title.replace` → `text.replace` → `text.change/changed-runs` |
+| Rail/indicator token changes; internal rail paint | Scoped rule/indicator colour, independent of the selected-endpoint geometry.                                                                        | `toc.indicator.colour` → `state.color` → `state.color/surface`                                                                  |
 
 The `indicator.colour` binding covers only the track's rail/indicator paint hosted by Toc; link
 foreground belongs to `link.colour`. A colour/theme revision alone cannot start navigation or replay
@@ -73,7 +73,7 @@ behaviour rather than a target-declared row.
 - The Toc's decorative visibility and an activated document navigation have distinct owners. Merely moving the mounted Toc offscreen or hiding its visual surface settles its indicator/list/text decoration; it does not cancel a valid flight already owned by the connected target and measured scroll host. Actual parent closure or unmount still cancels the flight, as do document hiding, print and forced colours; restoring Toc visibility cannot replay or restart it.
 - A new explicit navigation cancels the previous scroll writer and measures a fresh destination. Wheel, touch, pointer or scrolling/navigation-key input immediately restores direct user control. Cancellation stops at the current scroll position: it never calls completion, snaps to the abandoned destination, or focuses the old heading. Modified/targeted/download links and caller-cancelled clicks keep native behaviour.
 - Preserve history/hash, query state, scroll padding/margin and heading focus semantics. Final focus uses preventScroll and preserves/restores a caller's tabindex. A removed/replaced target, invalid scroll host, external history/hash change, parent close or unmount cancels the flight and temporary focus bookkeeping; it must not add another history entry or completion focus. An already committed activation hash follows the existing navigation policy and is not rolled back by animation.
-- Only a still-active, uncancelled flight with the same connected target and valid measured geometry may finish immediately on live reduced/none or zero clock. Direct-input/target-removal cancellation wins over a same-frame mode change. Positive clock changes retime the active flight from its current offset. Returning to full cannot resume a cancelled journey or replay entry.
+- Only a still-active, uncancelled flight with the same connected target and valid measured geometry may finish immediately at a zero clock. Direct-input/target-removal cancellation wins over a same-frame zero duration. A cancelled journey is never resumed and entry is never replayed.
 
 ## Geometry and performance
 
@@ -98,20 +98,20 @@ For known list-size changes, lay natural entries out at destination inline-size 
 
 ## Acceptance scenarios
 
-Executed in the component suite (`tests/components/toc.test.tsx`), for full, reduced and none through
+Executed in the component suite (`tests/components/toc.test.tsx`), through
 bounded scenes with exactly one host per owned slot:
 
 - A later-inserted navigation runs `toc.surface.enter` on its own surface only; an already-visible
   initial navigation does not replay it, and passive reading never restarts it.
 - Changing the active entry runs `toc.indicator.select` on the same indicator controller: the
-  committed box moves inside the rail, and a live reduced/none commit is immediate on the same host.
+  committed box moves inside the rail, and a zero-duration commit is immediate on the same host.
 - A committed entries/label revision runs `toc.list.resize` on the list's own height, keeps every
   retained link node, and replaces only changed label graphemes (`toc.title.replace`).
 - Each link runs its own `toc.link.colour` foreground clock and the rail runs its own
   `toc.indicator.colour` surface clock; an unprovable caller palette settles that owner immediately.
-- A live mode downgrade keeps one `data-motion` on every owned host and starts no animation.
+- A zero-duration commit starts no animation on any owned host.
 - The `Changed numbers/@indicator` and `Changed numbers/@title` rows are verified as native
   boundaries on the real parts.
 
 Document navigation, direct-input cancellation, history/hash and focus completion are exercised in a
-real engine by `tests/e2e/toc.spec.ts` and the three-mode browser matrix, not by structural Markdown.
+real engine by `tests/e2e/toc.spec.ts`, not by structural Markdown.

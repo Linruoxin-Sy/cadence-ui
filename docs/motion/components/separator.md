@@ -26,20 +26,20 @@ Separator quietly marks a structural boundary when that boundary is introduced o
 | Changed text    | not applicable: the rule has no text slot; a labelled divider is a separate composition such as FieldSeparator.               | not-applicable: `@rule`                                                          |
 | Changed numbers | not applicable: the rule has no numeric content or value.                                                                     | not-applicable: `@rule`                                                          |
 
-## Choreography and modes
+## Choreography
 
 The presence.exit bindings below select the exit.fade recipe, not a popup ending phase.
 
-| Trigger / owner                           | full                                                                                                | reduced                                        | none       | Binding → preset → recipe/form                                                                                                        |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Independent insertion/removal / separator | Rule opacity enters or exits within retained parent lifecycle.                                      | Short opacity only.                            | Immediate. | `separator.rule.enter` → `presence.inline` → `data.transition/opacity`; `separator.rule.exit` → `presence.exit` → `exit.fade/opacity` |
-| Explicit length change / rule             | Interpolate the owned length toward the clamped target.                                             | Target size immediately.                       | Immediate. | `separator.rule.resize` → `geometry.compact` → `geometry.resize/measured`                                                             |
-| Orientation changes / separator           | Commit the new orientation and briefly fade the replacement rule; do not rotate it through content. | Short fade or immediate if no retained visual. | Immediate. | `separator.rule.replace` → `presence.inline` → `data.transition/opacity`                                                              |
-| Rule colour changes / separator           | Scoped background colour transition.                                                                | Short colour transition.                       | Immediate. | `separator.rule.colour` → `state.color` → `state.color/surface`                                                                       |
+| Trigger / owner                           | Action                                                                                              | Binding → preset → recipe/form                                                                                                        |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Independent insertion/removal / separator | Rule opacity enters or exits within retained parent lifecycle.                                      | `separator.rule.enter` → `presence.inline` → `data.transition/opacity`; `separator.rule.exit` → `presence.exit` → `exit.fade/opacity` |
+| Explicit length change / rule             | Interpolate the owned length toward the clamped target.                                             | `separator.rule.resize` → `geometry.compact` → `geometry.resize/measured`                                                             |
+| Orientation changes / separator           | Commit the new orientation and briefly fade the replacement rule; do not rotate it through content. | `separator.rule.replace` → `presence.inline` → `data.transition/opacity`                                                              |
+| Rule colour changes / separator           | Scoped background colour transition.                                                                | `separator.rule.colour` → `state.color` → `state.color/surface`                                                                       |
 
 ## Interruption and lifecycle
 
-Repeated orientation changes keep only the newest rule. There is no hover/press state. Exiting and reinserted separators reverse from the current opacity when a surviving parent retains them. Unmount releases all measurements. Live reduced cancels explicit length interpolation; none or a zero clock also completes rule fades and colours. Decorative and semantic separator roles update immediately.
+Repeated orientation changes keep only the newest rule. There is no hover/press state. Exiting and reinserted separators reverse from the current opacity when a surviving parent retains them. Unmount releases all measurements. A zero duration cancels explicit length interpolation and completes rule fades and colours. Decorative and semantic separator roles update immediately.
 
 One rule-opacity owner arbitrates entrance, orientation replacement and exit; these never run separate opacity writers on the same node. An orientation revision cancels the previous axis measurement before establishing the new destination. Exit wins over replacement, and a stale replacement completion cannot restart a removed rule.
 
@@ -51,7 +51,7 @@ Use one rule and at most one retained decorative outgoing rule; no per-frame mea
 
 ## Acceptance scenarios
 
-Required regression scenarios: insert/remove a rule between sections; parent resize; explicit length change; horizontal-to-vertical changes mid-transition; decorative and semantic roles; no fictitious text/number effects; all modes and zero clock.
+Required regression scenarios: insert/remove a rule between sections; parent resize; explicit length change; horizontal-to-vertical changes mid-transition; decorative and semantic roles; no fictitious text/number effects; the authored timing and a zero duration.
 
 Also exercise orientation replacement during entry, then removal/reinsertion before completion; exactly one opacity writer and the latest orientation survive.
 

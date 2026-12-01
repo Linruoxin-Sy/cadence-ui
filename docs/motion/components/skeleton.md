@@ -32,21 +32,21 @@ and [preset catalogue](../presets.md); bindings are internal design names.
 | Changed text    | not applicable: placeholder shapes do not own the eventual text.                                                                                              | not-applicable: `@root`         |
 | Changed numbers | not applicable: Skeleton represents unknown content, not progress or a numeric value.                                                                         | not-applicable: `@root`         |
 
-## Choreography and modes
+## Choreography
 
-| Trigger / owner                                  | full                                                     | reduced                           | none                           | Binding → preset → recipe/form                                                                                                           |
-| ------------------------------------------------ | -------------------------------------------------------- | --------------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Visible ongoing placeholder / root opacity       | Gentle repeating opacity pulse on the theme clock.       | Static final opacity; no loop.    | Static final opacity; no loop. | `skeleton.root.busy` → `status.loop` → `data.transition/continuous`                                                                      |
-| Explicit dimension/surface target changes / root | Bounded owned geometry and background-colour transition. | Geometry immediate; short colour. | Immediate.                     | `skeleton.root.resize` → `geometry.compact` → `geometry.resize/measured`; `skeleton.root.colour` → `state.color` → `state.color/surface` |
+| Trigger / owner                                  | Action                                                   | Binding → preset → recipe/form                                                                                                           |
+| ------------------------------------------------ | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Visible ongoing placeholder / root opacity       | Gentle repeating opacity pulse on the theme clock.       | `skeleton.root.busy` → `status.loop` → `data.transition/continuous`                                                                      |
+| Explicit dimension/surface target changes / root | Bounded owned geometry and background-colour transition. | `skeleton.root.resize` → `geometry.compact` → `geometry.resize/measured`; `skeleton.root.colour` → `state.color` → `state.color/surface` |
 
 ## Interruption and lifecycle
 
 The pulse runs only while the region reports itself busy and the placeholder is visibly active. Pause
 offscreen/hidden loops; returning does not replay a region entrance, because there is none. `busy={false}`
 releases the animation family instead of pinning a static animation, so the host carries no opacity writer while
-the shape waits for native removal (ADR-024). Live reduced/none cancels the loop rather than merely slowing it and
-keeps an informative static shape. The continuous theme clock has its own policy; provider `timeScale` does not
-change it. No minimum loading duration is introduced.
+the shape waits for native removal (ADR-024). The loop is decoration: the shape keeps an informative static
+appearance whenever the loop is not running. The continuous theme clock has its own policy and is not a recipe
+clock. No minimum loading duration is introduced.
 
 ## Geometry and performance
 
@@ -74,5 +74,5 @@ This changes only decoration, never loading state or reservation.
 - Theme target change: the surface clock runs on the placeholder's own colours only.
 - Offscreen/hidden: the pulse pauses and resumes without replaying anything.
 
-Target acceptance; not executed in a browser: the above under full/reduced/none with a live mode change, SSR and
+Target acceptance; not executed in a browser: the above under a zero duration, a restored clock, SSR and
 hydration, and a production build.

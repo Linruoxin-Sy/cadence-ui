@@ -40,13 +40,13 @@ applicable presentation without inventing data APIs.
 | Changed text    | Not applicable. A cell is a native readout, not a staged display: the shared text runtime needs a painted, provable surface plus a per-cell controller, and the shipped cell keeps the caller's own nodes so selection, editing, copy and rich children stay untouched.             | not-applicable: `@identity`            |
 | Changed numbers | Not applicable. A quantity in a cell is an exact formatted value the caller owns; reels would need the same per-cell controller and identity host, and column titles and identifiers must stay exact text. Compositions that present an animated count own that display themselves. | not-applicable: `@identity`            |
 
-## Choreography and modes
+## Choreography
 
-| Trigger and owner                                                       | Full                                                                                    | Reduced                                    | None                       | Binding → preset → recipe                                                                                                                                   |
-| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------ | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Independent late insertion; table-container paint                       | Short surface opacity entry; no per-row cascade.                                        | Short opacity only.                        | Visible immediately.       | `table.surface.enter` → `presence.surface` → `enter.pop/opacity`                                                                                            |
-| Hover/selected or explicitly authored surface state; actual paint owner | Eligible scoped background and foreground colour under the actual-region gate below.    | Eligible short colour under the same gate. | Final colours immediately. | `table.row.colour` → `state.color` → `state.color/surface-foreground`                                                                                       |
-| Composition requests row reordering/known size transition               | Delegate to that collection's single layout/geometry owner; no second primitive effect. | Inherit immediate collection geometry.     | Immediate geometry.        | `table.collection.delegate` → `engine.native` → `native/table` (native table layout (the composition declares its own layout.move/geometry.resize binding)) |
+| Trigger and owner                                                       | Action                                                                                  | Binding → preset → recipe                                                                                                                                   |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Independent late insertion; table-container paint                       | Short surface opacity entry; no per-row cascade.                                        | `table.surface.enter` → `presence.surface` → `enter.pop/opacity`                                                                                            |
+| Hover/selected or explicitly authored surface state; actual paint owner | Eligible scoped background and foreground colour under the actual-region gate below.    | `table.row.colour` → `state.color` → `state.color/surface-foreground`                                                                                       |
+| Composition requests row reordering/known size transition               | Delegate to that collection's single layout/geometry owner; no second primitive effect. | `table.collection.delegate` → `engine.native` → `native/table` (native table layout (the composition declares its own layout.move/geometry.resize binding)) |
 
 The `row.colour` binding covers the actual Row surface/foreground and the Footer's existing background,
 foreground and top rule — separate physical regions, never one table-wide colour clock. A caller-painted
@@ -57,7 +57,7 @@ inside that row or footer cancels its clock and settles all its declared paint; 
 retain verified colour transitions. Native selection/hover alone does not imply DOM focus.
 
 Head, Cell and Caption are the caller's native display slots. A string, number, rich node, control or
-editor there keeps its exact existing representation in every mode, and no cell-level text or number
+editor there keeps its exact existing representation, and no cell-level text or number
 controller is allocated, so a changed value commits immediately and the table never grows one observer or
 one clock per cell.
 
@@ -65,7 +65,7 @@ one clock per cell.
 
 - The [native editing boundary](../../animation-system.md#3-recipe-catalogue) is untouched: because cells
   render the caller's own content, editability inherited from a row/table/ancestor keeps the actual
-  editing tree, selection and undo ownership in full, reduced and none. Table never splits an editor.
+  editing tree, selection and undo ownership. Table never splits an editor.
 
 - Rapid cell updates retain stable row/cell identity because the cell content is the caller's; new values
   are immediately authoritative for selection, accessibility and copy, and no outgoing glyph state exists
@@ -73,9 +73,9 @@ one clock per cell.
 - A composition removing/filtering a row controls semantic removal and any safe visual retention. Table
   never delays removal or retains interactive row controls to finish a fade.
 - Caller rich children, editable content, native selections and custom table markup are not rewritten.
-- Unmount cancels the surface envelope. Live reduced settles the surface entry and keeps eligible colour
-  feedback; none or a zero clock settles one-shot presentation to the effective mode's current target
-  without changing table semantics. Returning to full does not replay existing rows.
+- Unmount cancels the surface envelope. A zero clock settles the surface entry and keeps eligible colour
+  feedback, settling one-shot presentation to its current target
+  without changing table semantics. A table already on screen does not replay existing rows.
 
 ## Geometry and performance
 
@@ -88,15 +88,15 @@ identities; recycled DOM is not evidence of a newly inserted logical row.
 
 ## Acceptance scenarios
 
-Executed in `tests/components/table.test.tsx`, in full, reduced and none, unless a row states otherwise:
+Executed in `tests/components/table.test.tsx`, unless a row states otherwise:
 
 - A later-inserted table fades in once as a surface; a table already on screen at first paint does not.
 - A row hover/selection paint runs one scoped colour owner; a caller-painted row commits immediately.
 - Inherent editing from a table/ancestor, rich controls, colspan/rowspan and overflowing tables: valid
-  native semantics, keyboard path and input behaviour survive in all modes.
+  native semantics, keyboard path and input behaviour survive.
 - Stable-id sorting/filtering and a virtualized composition: the primitive adds no duplicate row movement
   or stale exits.
-- All modes, live downgrade, zero clock, SSR and unmount during the surface entry.
+- Zero clock, SSR and unmount during the surface entry.
 - A focused editor/control inside a row during row colour changes, and an invalidated actual paint owner:
   the affected containing owner settles its whole paint while an unrelated row may keep eligible feedback;
   native focus, selection and editor content remain immediate.

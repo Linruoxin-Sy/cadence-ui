@@ -30,20 +30,20 @@ Badge makes a compact status or quantity change legible without bouncing the sur
 | Changed text    | default: direct plain string children use changed-only replacement; composed for rich child content.                                                                                           | default: `badge.label.replace`; composed: `@rich` |
 | Changed numbers | default: supported direct numeric children use compact rolling with their existing output; numeric-label/version/identifier strings remain text, and rich quantities use explicit composition. | default: `badge.value.roll`; composed: `@rich`    |
 
-## Choreography and modes
+## Choreography
 
 The presence.exit bindings below select the exit.fade recipe, not a popup ending phase.
 
-| Trigger / owner                            | full                                                                                                  | reduced                                     | none       | Binding → preset → recipe/form                                                                                                             |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------------------- | ------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Independent add/remove / badge             | Opacity entrance and retained exit.                                                                   | Short opacity only.                         | Immediate. | `badge.root.enter` → `presence.inline` → `data.transition/opacity`; `badge.root.exit` → `presence.exit` → `exit.fade/opacity`              |
-| Status label changes / label               | Replace only changed graphemes, stagger:none; resize the badge concurrently.                          | Short changed-text opacity; size immediate. | Immediate. | `badge.label.replace` → `text.replace` → `text.change/changed-runs`; `badge.root.resize` → `geometry.compact` → `geometry.resize/measured` |
-| Quantity changes / numeric display         | Roll changed places; keep affixes stable and share the width transaction.                             | Final quantity immediately.                 | Immediate. | `badge.value.roll` → `number.compact` → `number.roll/reels`                                                                                |
-| Variant or actual link interaction / badge | Safe same-palette feedback transitions; palette changes and focused/invalid paint commit immediately. | Short colour feedback.                      | Immediate. | `badge.root.colour` → `state.color` → `state.color/surface-foreground`                                                                     |
+| Trigger / owner                            | Action                                                                                                | Binding → preset → recipe/form                                                                                                             |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Independent add/remove / badge             | Opacity entrance and retained exit.                                                                   | `badge.root.enter` → `presence.inline` → `data.transition/opacity`; `badge.root.exit` → `presence.exit` → `exit.fade/opacity`              |
+| Status label changes / label               | Replace only changed graphemes, stagger:none; resize the badge concurrently.                          | `badge.label.replace` → `text.replace` → `text.change/changed-runs`; `badge.root.resize` → `geometry.compact` → `geometry.resize/measured` |
+| Quantity changes / numeric display         | Roll changed places; keep affixes stable and share the width transaction.                             | `badge.value.roll` → `number.compact` → `number.roll/reels`                                                                                |
+| Variant or actual link interaction / badge | Safe same-palette feedback transitions; palette changes and focused/invalid paint commit immediately. | `badge.root.colour` → `state.color` → `state.color/surface-foreground`                                                                     |
 
 ## Interruption and lifecycle
 
-Rapid count changes retarget to the newest quantity and do not queue old values. Returning to the previous label preserves surviving grapheme identity. An exit requires a parent that can retain the badge; unmount disposes observers and visual copies. Live reduced cancels reel/width work; none or a zero clock removes all active transitions and delays. Semantic text is always the latest committed value.
+Rapid count changes retarget to the newest quantity and do not queue old values. Returning to the previous label preserves surviving grapheme identity. An exit requires a parent that can retain the badge; unmount disposes observers and visual copies. A zero duration cancels reel/width work and removes all active transitions and delays. Semantic text is always the latest committed value.
 
 ## Geometry and performance
 
@@ -53,6 +53,6 @@ Do not hide final-visible status text behind a smaller intermediate width: keep 
 
 ## Acceptance scenarios
 
-Verify: status changes with shared prefixes; positive/negative and digit-count quantity changes; version-like labels; adjacent badges wrapping; interactive render and default span; parent entrance suppression; rapid updates and live modes including zero clock.
+Verify: status changes with shared prefixes; positive/negative and digit-count quantity changes; version-like labels; adjacent badges wrapping; interactive render and default span; parent entrance suppression; rapid updates and a zero clock.
 
 Include: changed status text in a clipped narrow row, a reused badge identity during exit, and a formatted numeric string versus a direct number; preserve readability, latest identity and single accessible/copyable text.

@@ -26,11 +26,11 @@ One explicit viewport enhancement scope, with visible native content as the base
 | Changed text    | Children remain the same native tree; no replacement text animation.                         | not-applicable: `@target`      |
 | Changed numbers | No numeric values or reel renderer are introduced.                                           | not-applicable: `@target`      |
 
-## Choreography and modes
+## Choreography
 
-| Trigger / owner                   | full                                                                        | reduced                                    | none                                         | Binding → preset → recipe/form                                |
-| --------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------ | -------------------------------------------- | ------------------------------------------------------------- |
-| Offscreen viewport entry / target | Token opacity and vertical translation; optional bounded stable-slot cycle. | Visible, bypass hidden state and observer. | Visible immediately, no transition or delay. | `reveal.target.enter` → `viewport.reveal` → `reveal/viewport` |
+| Trigger / owner                   | Action                                                                      | Binding → preset → recipe/form                                |
+| --------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Offscreen viewport entry / target | Token opacity and vertical translation; optional bounded stable-slot cycle. | `reveal.target.enter` → `viewport.reveal` → `reveal/viewport` |
 
 First-screen, SSR, hydration and no-JS content stay visible. Nested Reveal consumes the same containing
 entrance; later independent child mounts remain eligible. Native focus/hash/print cannot wait for animation.
@@ -38,8 +38,8 @@ Base useRender merges render-element props/events/refs onto one real ref-capable
 
 ## Interruption and lifecycle
 
-Restrictive mode/zero/hidden/failure cancels actual handles and consumes the entrance; restoring full
-cannot re-hide it. Positive clocks keep their captured finite flight. Group/root/policy revisions consume
+A zero clock, hidden document or failure cancels actual handles and consumes the entrance; restoring the
+clock cannot re-hide it. Positive clocks keep their captured finite flight. Group/root/policy revisions consume
 all mounted targets immediately; new mounts use the new policy. Same policy and keyed reorder preserve
 current flight and stable slots. Ref handoff preserves the native node; replacement gets a fresh lifetime.
 Repeat resets immediately only after the separate leave threshold, never with native focus inside.
@@ -58,7 +58,7 @@ Default no stagger; cycle uses mounted slots modulo three and the shared stagger
 ## Acceptance scenarios
 
 Actual public and installed source: visible SSR/noJS/hydration/print, native CSS initial keyframes and
-intermediate entrance samples; full/reduced/none and OS policy, live downgrade/zero/restore, once/repeat,
+intermediate entrance samples; a zero clock and restoration, once/repeat,
 focus/hash/keyboard/activation/input and React render/ref/events, nested consumption, root/policy changes,
 keyed reorder/insert/unmount, disjoint press/layout/geometry owners and cleanup. Measure provider,
 dedicated installed primitive and complete production page separately.
