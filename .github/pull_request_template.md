@@ -31,7 +31,7 @@ unresolved, fix the contract before writing source. See
   shipped source, one Chromium smoke pass (~17 s).
 - [ ] Any re-run after a fix is stated below; no assertion was deleted or weakened to hide a failure.
 - [ ] A new primitive got one line in `tests/smoke/interactions.test.tsx`; a composed component got none.
-- [ ] Animated change: full/reduced/none was observed on the docs page and is described in words here.
+- [ ] Animated change: the action was observed on the docs page and is described in words here.
 - [ ] Distribution untouched, or `pnpm registry:build && pnpm check:static` was run and the payload diff is
   named in this description.
 
