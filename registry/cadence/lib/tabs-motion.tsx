@@ -204,7 +204,7 @@ export function TabsListSurface({
         const clock = JSON.stringify([sizeClock, positionClock]);
         const policyChanged = clock !== lastPolicy;
         if (lastRevision === revision && content === nextContent && !force && clock === lastPolicy) {
-          projection.commit(revision, cachedBox, transition, shape !== "line");
+          projection.commit(revision, cachedBox, transition, false);
           return;
         }
         const selectionChanged = lastRevision !== revision;
@@ -312,7 +312,7 @@ export function TabsListSurface({
         crossOwned = coordinated && snapshot?.crossWidth !== undefined;
         if (coordinated || wasReflowing) projection.cancel();
         cachedBox = box;
-        projection.commit(revision, box, transition, shape !== "line" || !safe || coordinated || wasReflowing);
+        projection.commit(revision, box, transition, !safe || coordinated || wasReflowing);
         layout.commit(sizeRevision, snapshot, sizeClock, positionClock, !coordinated, origin);
         mutations.takeRecords();
         if (alive && node.current === list) list.toggleAttribute("data-marker-ready", Boolean(box));
@@ -462,7 +462,7 @@ export function TabsListSurface({
                 aria-hidden="true"
                 hidden
                 data-slot="tabs-indicator"
-                className="pointer-events-none absolute top-0 left-0 -z-10 origin-top-left rounded-md bg-background shadow-sm dark:bg-input/30 data-[variant=line]:rounded-none data-[variant=line]:bg-foreground data-[variant=line]:shadow-none data-[variant=line]:h-0.5 data-[orientation=vertical]:data-[variant=line]:h-auto data-[orientation=vertical]:data-[variant=line]:w-0.5"
+                className="pointer-events-none absolute top-0 left-0 -z-10 origin-top-left rounded-md border border-border bg-card shadow-sm dark:bg-input/30 data-[variant=line]:rounded-none data-[variant=line]:border-0 data-[variant=line]:bg-foreground data-[variant=line]:shadow-none data-[variant=line]:h-0.5 data-[orientation=vertical]:data-[variant=line]:h-auto data-[orientation=vertical]:data-[variant=line]:w-0.5"
                 data-variant={variant}
                 data-orientation={state.orientation as string}
               />
