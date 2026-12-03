@@ -39,6 +39,11 @@ Button gives immediate press feedback while keeping its label and hit target sta
 
 The presence.exit bindings below select the exit.fade recipe, not a popup ending phase.
 
+Press writes the label's own feedback layer, never the root box: `button-feedback` wraps the contents, so
+the surface a caller sees keeps its size and only what sits inside it compresses to `scale.press`. That is
+what keeps hit geometry and any anchored popup stable — the visual scale and the box are deliberately
+different elements. Reading the effect as "the text changes but the button does not" is accurate.
+
 | Trigger / owner                                                  | Action                                                                                                                                      | Binding → preset → recipe/form                                                                                                                                                                             |
 | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Dynamic insertion / button                                       | Opacity entry; parent-owned removal retains a fade.                                                                                         | `button.root.enter` → `presence.inline` → `data.transition/opacity`; `button.root.exit` → `presence.exit` → `exit.fade/opacity`                                                                            |
