@@ -71,6 +71,27 @@ separate actual-region owners: DOM focus/focus-within or invalid state cancels a
 settles all of its declared paint immediately, and a focused trigger also makes its containing
 item's paint immediate.
 
+## Timeline
+
+The opening action owns three tracks. Closing reuses the same three in reverse.
+
+| start   | track   | target                  | from → to        | preset → recipe                           | interrupt |
+| ------- | ------- | ----------------------- | ---------------- | ----------------------------------------- | --------- |
+| `0–320` | lead    | `content.height`        | 0 → natural      | `gentle` → disclosure (engine: symmetric) | reverse   |
+| `0–160` | support | `content-paint.opacity` | 0 → 1            | `—` → `presence.inline`                   | reverse   |
+| `0`     | support | `indicator.opacity`     | down 1→0, up 0→1 | `snappy` → `state.indicator`              | reverse   |
+
+Read as orchestration: the inner paint lands at 160 ms while the shell is still growing to 320 ms, and the
+glyph cross-fades on a spring of its own rather than waiting for the height. The content therefore reads
+as already there and the frame keeps opening under it. That 160 ms tail is the component's character; it
+is not slack to be trimmed.
+
+The close is not shorter than the open. The disclosure phase sets one `duration.slow` class for both
+`data-[starting-style]` and `data-[ending-style]`, so the block axis has a single symmetric primitive
+clock. This is the sanctioned engine exemption: splitting the exit would give the axis a second writer,
+which the ownership rule forbids. An idle content revision while the panel is open is a different action,
+owned by `geometry.content` on the same host; it never overlaps an open/close phase.
+
 ## Interruption and lifecycle
 
 Rapid toggles reverse from the current rendered block size; a reopened panel does not replay a hidden initial

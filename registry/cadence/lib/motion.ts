@@ -28,7 +28,7 @@ export const cssEasing: Record<string, readonly [number, number, number, number]
 };
 
 export const spring = {
-  press: { type: "spring", visualDuration: 0.24, bounce: 0.12 },
+  press: { type: "spring", visualDuration: 0.24, bounce: 0 },
   snappy: { type: "spring", visualDuration: 0.26, bounce: 0 },
   travel: { type: "spring", visualDuration: 0.3, bounce: 0 },
   smooth: { type: "spring", visualDuration: 0.4, bounce: 0 },
@@ -364,7 +364,7 @@ export const layoutSelection = {
   id: "layout.selection",
   forms: ["layout.shared/selection"],
   kind: "layout",
-  spring: "smooth",
+  spring: "morph",
 } as const satisfies ParameterDefinition;
 export const geometryContent = {
   id: "geometry.content",
