@@ -204,7 +204,7 @@ export function TabsListSurface({
         const clock = JSON.stringify([sizeClock, positionClock]);
         const policyChanged = clock !== lastPolicy;
         if (lastRevision === revision && content === nextContent && !force && clock === lastPolicy) {
-          projection.commit(revision, cachedBox, transition, false);
+          projection.commit(revision, cachedBox, transition, false, { layout: shape === "line" });
           return;
         }
         const selectionChanged = lastRevision !== revision;
@@ -312,7 +312,9 @@ export function TabsListSurface({
         crossOwned = coordinated && snapshot?.crossWidth !== undefined;
         if (coordinated || wasReflowing) projection.cancel();
         cachedBox = box;
-        projection.commit(revision, box, transition, !safe || coordinated || wasReflowing);
+        projection.commit(revision, box, transition, !safe || coordinated || wasReflowing, {
+          layout: shape === "line",
+        });
         layout.commit(sizeRevision, snapshot, sizeClock, positionClock, !coordinated, origin);
         mutations.takeRecords();
         if (alive && node.current === list) list.toggleAttribute("data-marker-ready", Boolean(box));

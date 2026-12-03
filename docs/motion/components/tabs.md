@@ -72,8 +72,10 @@ Changing the active value owns three tracks. They share one start on purpose.
 | `0–220` | support | `panel` paint              | opacity 0 → 1, 4 px → 0 along the activation direction | `—` → `content.switch`            | retarget  |
 | `0`     | support | `panel` block size         | current → natural                                      | `responsive` → `geometry.compact` | retarget  |
 
-Both variants animate the marker: the filled marker travels on the same `layout.selection` spring as the
-underline, so the lead row above applies to it without qualification.
+Both variants animate the marker on the same `layout.selection` spring, so the lead row above applies to
+them without qualification. They reach the screen by different routes: the filled pill keeps its box and
+rides a transform, while the underline writes its own box each frame, because a 2 px bar pushed back by a
+scale reads as appearing at the destination and shrinking rather than travelling there.
 
 Three cases still place it immediately, and each is a proof failure rather than a timing choice: an
 unprovable transform chain around the list (`!safe`), a coordinated strip reflow that already owns the same

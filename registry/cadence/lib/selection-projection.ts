@@ -62,7 +62,13 @@ export function createSelectionProjection(host: MotionHostRef<HTMLElement>, tran
       const [x, y, right, bottom] = presentation() as [number, number, number, number];
       return { x, y, width: right - x, height: bottom - y };
     },
-    commit(revision: MotionRevision, destination: SelectionBox | null, transition: Transition, immediate: boolean) {
+    commit(
+      revision: MotionRevision,
+      destination: SelectionBox | null,
+      transition: Transition,
+      immediate: boolean,
+      options?: { layout?: boolean },
+    ) {
       if (!current()) {
         cancel();
         return;
@@ -128,6 +134,43 @@ export function createSelectionProjection(host: MotionHostRef<HTMLElement>, tran
       edges.forEach((edge, index) => {
         edge.jump(starts[index] ?? 0);
       });
+      if (options?.layout) {
+        // A 2px bar cannot ride a transform: the element would sit at its destination
+        // and be pushed back by a scale, which reads as appearing there and shrinking.
+        // Write the box itself; four decimals of layout work on one decoration is cheap.
+        const paint = () => {
+          const [left, top, right, bottom] = presentation() as [number, number, number, number];
+          Object.assign(node.style, {
+            left: `${left}px`,
+            top: `${top}px`,
+            width: `${Math.max(0, right - left)}px`,
+            height: `${Math.max(0, bottom - top)}px`,
+          });
+        };
+        const listeners = edges.map((edge) => edge.on("change", paint));
+        running = true;
+        paint();
+        let sizePending = edges.length;
+        edges.forEach((edge, index) => {
+          animateSingleValue(edge, targets[index] ?? 0, {
+            ...transition,
+            velocity: wasRunning ? (samples[index]?.velocity ?? 0) : 0,
+            onComplete() {
+              if (!current() || !permit.current() || --sizePending) return;
+              running = false;
+              for (const off of listeners) off();
+              Object.assign(node.style, {
+                left: `${x}px`,
+                top: `${y}px`,
+                width: `${width}px`,
+                height: `${height}px`,
+              });
+              permit.finish();
+            },
+          });
+        });
+        return;
+      }
       effect = node.animate({}, { duration: 0, fill: "both" });
       running = true;
       write();
