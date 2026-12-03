@@ -101,7 +101,7 @@ a destructive action or a cancel to guarantee an entrance animation.
 - A removed action or changed message is semantically current immediately. Decorative outgoing text can never remain an accessible alert name or a focus target.
 - A zero duration settles geometry and completes the current presence boundary through Base UI's own completion protocol, without releasing modality or focus early. Unmount releases the measurement, the presence controllers and the decorative text hosts.
 - Async message/action changes received while closed establish the next view without starting an entrance. A reopened revision invalidates old exit callbacks, so no obsolete callback can close the new alert or restore focus to its prior trigger.
-- The composed action and cancel keep Button's own cancellation rules: pointer cancellation, lost capture, blur and a disabled change release the press owner, and a caller `render` without a safe inner layer uses Button's colour-only fallback. Neither activation nor closure is delayed, and the action still does not close unless its caller's own behaviour does.
+- The composed action and cancel keep Button's own cancellation rules: pointer cancellation, lost capture, blur and a disabled change release the press owner, and a caller `render` keeps Button's colour-only feedback instead of the surface scale. Neither activation nor closure is delayed, and the action still does not close unless its caller's own behaviour does.
 
 A direct Title/Description string goes to the text owner and a supported direct numeric quantity to the numeric
 owner; changing the renderer type establishes an immediate baseline. Rich Title/Description children keep their

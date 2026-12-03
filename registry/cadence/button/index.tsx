@@ -4,7 +4,6 @@ import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
 import { usePresence } from "motion/react";
 import {
-  type ReactNode,
   useCallback,
   useContext,
   useEffect,
@@ -15,7 +14,6 @@ import {
   useSyncExternalStore,
 } from "react";
 import { cn } from "../lib/cn";
-import { ControlSpan } from "../lib/control-animation";
 import { useStateColor } from "../lib/css-motion";
 import { registerGroupControl } from "../lib/group-member";
 import { createInlinePresence } from "../lib/inline-presence";
@@ -29,7 +27,8 @@ import {
 } from "../lib/motion-presence";
 import { useMotionHostRef } from "../lib/motion-ref";
 import { createMotionTransaction } from "../lib/motion-transaction";
-import { type CadenceMotion, useCadenceMotion } from "../lib/provider";
+import { PressButton } from "../lib/press-button";
+import { useCadenceMotion } from "../lib/provider";
 import { useNumberPresentation } from "../lib/use-number-presentation";
 import { useTextPresentation } from "../lib/use-text-presentation";
 
@@ -159,10 +158,13 @@ export function Button({ className, variant = "default", size = "default", ...pr
     setHeld(false);
   }, []);
   const disabled = props.disabled || props["aria-disabled"] === true || props["aria-disabled"] === "true" || !present;
-  // Only a known plain label supplies a safe independent press visual. Rich
-  // children, direct SVGs and custom render targets keep their exact structure.
   const plain = typeof props.children === "string" || typeof props.children === "number";
-  const safePress = plain && !props.render && !disabled;
+  // The press compresses the surface, so the root has to be the motion element. An
+  // element that anchors a popup is the box a positioner measures; it keeps colour
+  // feedback instead. A caller `render` owns its own element and keeps colour too.
+  const anchored = props["aria-haspopup"] !== undefined && props["aria-haspopup"] !== null;
+  const press = cm.parameters(bindMotionParameters(feedbackPress, "feedback.press/scale"));
+  const pressRoot = press.kind === "press" && !anchored && !props.render;
   const entity = action.current.entity;
   committed(() => {
     const host = node.current;
@@ -319,9 +321,9 @@ export function Button({ className, variant = "default", size = "default", ...pr
     props.render ? (
       label
     ) : (
-      <ButtonFeedback cm={cm} held={held && safePress}>
+      <span data-slot="button-feedback" className="inline-block shrink-0">
         {label}
-      </ButtonFeedback>
+      </span>
     )
   ) : (
     props.children
@@ -330,6 +332,7 @@ export function Button({ className, variant = "default", size = "default", ...pr
   return (
     <MotionPresentation scope={scope}>
       <ButtonPrimitive
+        render={pressRoot ? <PressButton /> : props.render}
         data-slot="button"
         data-variant={variant}
         data-size={size}
@@ -406,20 +409,6 @@ export function Button({ className, variant = "default", size = "default", ...pr
 const committed = typeof window === "undefined" ? useEffect : useLayoutEffect;
 const subscribe = () => () => {};
 
-function ButtonFeedback({ cm, held, children }: { cm: CadenceMotion; held: boolean; children: ReactNode }) {
-  const parameters = cm.parameters(bindMotionParameters(feedbackPress, "feedback.press/scale"));
-  if (parameters.kind !== "press") return children;
-  return (
-    <ControlSpan
-      data-slot="button-feedback"
-      className="inline-block shrink-0"
-      target={{ scale: held ? parameters.scale : 1 }}
-      transition={parameters.transition}
-    >
-      {children}
-    </ControlSpan>
-  );
-}
 function ButtonText({
   value,
   entity,
