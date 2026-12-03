@@ -3,7 +3,7 @@
 import { AnimatePresence } from "motion/react";
 import { useRef, useState } from "react";
 import { Badge } from "@/registry/cadence/badge";
-import { Button } from "@/registry/cadence/button";
+import { Button, buttonVariants } from "@/registry/cadence/button";
 import {
   Card,
   CardAction,
@@ -73,9 +73,9 @@ function CardHeaderAction() {
         <CardTitle>Workspace setup</CardTitle>
         <CardDescription>Connect your first project.</CardDescription>
         <CardAction>
-          <Button size="sm" variant="outline" render={<a href="/docs/installation" />}>
+          <a className={buttonVariants({ variant: "outline", size: "sm" })} href="/docs/installation">
             Setup
-          </Button>
+          </a>
         </CardAction>
       </CardHeader>
       <CardContent>Install a component to get started.</CardContent>
@@ -145,9 +145,9 @@ function CardBoundaries() {
       </CardHeader>
       <CardContent>Components, fixes and documentation updates.</CardContent>
       <CardFooter className="border-t">
-        <Button variant="outline" render={<a href="/docs/changelog" />}>
+        <a className={buttonVariants({ variant: "outline" })} href="/docs/changelog">
           Read changelog
-        </Button>
+        </a>
       </CardFooter>
     </Card>
   );
@@ -165,9 +165,9 @@ function CardSpecimen() {
       </CardHeader>
       <CardContent>Reusable components, shared tokens and clear documentation.</CardContent>
       <CardFooter>
-        <Button variant="outline" render={<a href="/docs/installation" />}>
+        <a className={buttonVariants({ variant: "outline" })} href="/docs/installation">
           Open setup
-        </Button>
+        </a>
       </CardFooter>
     </Card>
   );
