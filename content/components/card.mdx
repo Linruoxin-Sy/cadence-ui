@@ -38,17 +38,6 @@ npx shadcn@latest add @cadence/badge
 
 [Manual installation files](https://cadence.dev/r/card.json)
 
-Card installs its relative shared motion, geometry, text and quantity helpers. The provider is optional; without one, Card uses the document clock. Follow the generated setup above, including the shared theme CSS. Keep the `"use client"` directive. Server-rendered and no-JavaScript cards remain naturally sized and visible; hydration does not replay the first screen.
-
-For the action compositions, follow [Button's installation](/components/button#installation),
-including its dependencies and motion setup. To reproduce the top preview, also follow
-[Badge's installation](/components/badge#installation); the shared `lib/cn.ts` and its
-packages are already included above. Button and Badge are composition dependencies,
-not dependencies of Card. Compact renders neither, and the body example snippets do not
-render Badge, so their unused imports can be omitted. React's `useRef` and `useState`
-are used by the changing-content examples and need no additional package beyond the React setup
-above; their unused imports in the other snippets can also be omitted.
-
 ## Usage
 
 ```tsx

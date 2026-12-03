@@ -23,6 +23,33 @@ const element = (name: string, children: Node[]): Node => ({
   children,
 });
 
+const SOURCE_TITLE = "Source files: ";
+
+/**
+ * Swap a standalone `[Source files: <id>](…)` paragraph for the source viewer.
+ *
+ * Walks the whole section instead of its top level because the manual steps are one
+ * ordered list: the marker is a paragraph inside the second step, and a source block
+ * inside that item is exactly where the reader copies it.
+ */
+function replaceSourceMarkers(node: Node): Node {
+  const link = node.children?.[0];
+  const title = link?.children?.[0]?.value;
+  if (
+    node.type === "paragraph" &&
+    node.children?.length === 1 &&
+    link?.type === "link" &&
+    title?.startsWith(SOURCE_TITLE)
+  ) {
+    const id = title.slice(SOURCE_TITLE.length);
+    if (!/^[a-z][a-z0-9-]*$/.test(id) || link.url !== `https://cadence.dev/r/${id}.json`)
+      throw new Error("Invalid installation source link");
+    return { ...element("InstallationSource", []), attributes: [{ type: "mdxJsxAttribute", name: "id", value: id }] };
+  }
+  if (node.children) node.children = node.children.map(replaceSourceMarkers);
+  return node;
+}
+
 export function installationPlugin() {
   return (tree: Node) => {
     const nodes = tree.children ?? [];
@@ -36,27 +63,12 @@ export function installationPlugin() {
     const command = section.findIndex((node) => marker(node, "Command"));
     const manual = section.findIndex((node) => marker(node, "Manual"));
     if (command < 0 || manual < 0) return;
-    const manualNodes = section.slice(manual + 1).map((node) => {
-      const link = node.children?.[0];
-      const title = link?.children?.[0]?.value;
-      if (
-        node.type !== "paragraph" ||
-        node.children?.length !== 1 ||
-        link?.type !== "link" ||
-        !title?.startsWith("Source files: ")
-      )
-        return node;
-      const id = title.slice("Source files: ".length);
-      if (!/^[a-z][a-z0-9-]*$/.test(id) || link.url !== `https://cadence.dev/r/${id}.json`)
-        throw new Error("Invalid installation source link");
-      return { ...element("InstallationSource", []), attributes: [{ type: "mdxJsxAttribute", name: "id", value: id }] };
-    });
     nodes.splice(
       start + 1,
       end - start - 1,
       element("Installation", [
         element("InstallationCommand", section.slice(command + 1, manual)),
-        element("InstallationManual", manualNodes),
+        element("InstallationManual", section.slice(manual + 1).map(replaceSourceMarkers)),
       ]),
     );
   };

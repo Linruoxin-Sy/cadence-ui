@@ -24,68 +24,6 @@ npx shadcn@latest add @cadence/calendar
 
 [Manual installation files](https://cadence.dev/r/calendar.json)
 
-Copy every target file in Calendar and its recursive dependencies, including Button and the content phase helper, into the
-same `cadence/` tree. Preserve relative imports and shipped `"use client"`
-directives. Button is already a recursive dependency, including its full npm
-dependencies and source; the Controlled month and date example needs no
-additional installation. All other examples use packages and provider files
-already listed above.
-
-Complete the base theme setup and ensure Tailwind CSS v4 scans the copied
-files. Calendar supplies its own DayPicker class names; no additional
-Calendar-specific stylesheet or `react-day-picker/style.css` import is
-required. Keep DayPicker's optional `animate` CSS clock off when using
-Cadence month motion.
-
-Keep `"use client"` on the caller files shown in Usage and all examples.
-Declare selection/month state, event handlers, refs, function matchers,
-`labels`, `formatters` and custom `components` inside that client boundary.
-date-fns locale objects such as `enUS`, `fr` and `arSA` contain functions:
-import and pass them inside the client caller as well. A Server Component can
-render Calendar with serializable props, including Date values and plain
-date/range/weekday matchers, or pass those values to a client wrapper; Date
-objects alone do not require a client caller. Controlled values need their
-matching client callbacks. Omitting `mode` browses dates without selection.
-
-The caller owns selected dates/ranges, visible month when controlled,
-timezone, form serialization and application validation. Pass consistent
-`defaultMonth`, `today` and, when needed, `timeZone` across server and
-browser. For native dropdown captions, supply an explicit locale within the
-client wrapper to avoid environment-dependent month formatting. Locale does
-not translate the pinned DayPicker's default previous/next labels: provide
-`labels` for those controls and distinct `aria-label`/`labels.labelNav`
-names for multiple calendars. The examples compose visible day numerals with
-localized accessible dates; preserve that composition when changing formatters.
-
-Keep the complete DayPicker props on a custom day component, including its
-events, disabled state, children and focus modifiers. The Custom day example
-wraps `CalendarDayButton` and passes its locale explicitly. Replacing
-`Month`, `MonthGrid` or `CaptionLabel` also replaces that part's default motion
-owner: a caller `Month` owns its own height shell, a caller `MonthGrid` owns the
-grid paint target, and a caller `CaptionLabel` owns its own text. Caller-provided
-grid opacity/transform styles take precedence over the corresponding animation
-property.
-
-Provider imports are required; wrapping is optional. Standalone Calendar
-uses the document clock; `CadenceProvider` scopes a subtree's tokens. Month
-changes fade and translate the existing grid.
-A committed month whose week-row count differs animates the month shell's own
-height from the displayed size to the new natural size. A month whose target
-cannot be measured sets it immediately. First paint is static. Several displayed
-months, `fixedWeeks`, a caller-replaced `Month` part and a caller `animate`
-prop keep immediate native geometry. Selection, range and caption colours
-transition on the actual day/navigation buttons unless that owner has DOM
-focus, an invalid state or a caller-provided palette. Do not key/remount
-Calendar by month to animate it; keep focus and caller drafts in the existing
-tree.
-
-Cells default to 32px; allow space for larger cells, week numbers and multiple
-months. Months stack below `md` and form a row at `md`. Server-rendered
-dates, initial selection, native caption options and source files remain
-readable without JavaScript; navigation, selection, focus management and
-caller actions require hydration. Calendar is inline and creates no hidden
-form field or popup. Follow [Usage](#usage) for the client selection example.
-
 ## Usage
 
 ```tsx

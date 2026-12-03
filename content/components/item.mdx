@@ -24,40 +24,6 @@ npx shadcn@latest add @cadence/item
 
 [Manual installation files](https://cadence.dev/r/item.json)
 
-Keep `item/index.tsx`, `lib/item-layout.ts` and the shared `motion`, `provider`,
-`geometry`, `text` and `number` files at the listed relative paths. `ItemSeparator`
-renders the Base UI Separator primitive directly and owns its own rule opacity and
-rule background, so Item needs no other registry item. An optional provider scopes
-the tokens its subtree inherits.
-Keep the source files' `"use client"` directives for Base UI behavior. The Usage
-and body examples can render these client parts from a Server Component in
-Next.js App Router; they do not call the exported variant functions or add event
-handlers.
-
-Usage, Sizes, Media, Header and footer, and the top preview use `lucide-react`.
-Install it when keeping those icons:
-
-```package-manager
-npm install lucide-react
-```
-
-The top preview also uses [Button](/components/button) for Download plan.md.
-Install it when reproducing that action:
-
-```install
-npx shadcn@latest add @cadence/button
-```
-
-For a manual Button installation, follow its Manual tab and copy every shared
-motion and provider file it lists. Item already lists `motion`; wrapping the
-application in its provider is optional. Button’s press scale is its own;
-Item’s own effects keep their own owners and run on the same authored
-clock. Put the preview's download event handler in a
-`"use client"` module; the caller owns the download content and browser action.
-The body examples do not need Button. A whole-row link uses a native anchor
-through `render`, needs no extra registry item and keeps Item’s own row effects.
-Variants, Separators and A whole-row link need no example-only packages.
-
 ## Usage
 
 ```tsx

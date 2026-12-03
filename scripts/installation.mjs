@@ -95,67 +95,37 @@ export function expandInstallationGuide(body, items) {
   );
 }
 
+/**
+ * The Manual panel, in the three steps shadcn documents: the packages, the files,
+ * the import paths. Every component page carries the same shape, and the reader
+ * learns it once.
+ *
+ * The list items are indented so the fence and the source marker belong to their
+ * step. `[Source files: <id>](…)` is the anchor the site replaces with the file
+ * tabs; the closure it resolves to is the same one `installationPlan` checked, so
+ * a reader copying the tabs has every shared helper the component imports.
+ */
 export function manualInstructions(plan) {
+  const source = `[Source files: ${plan.id}](${SITE}/r/${plan.id}.json)`;
+  // The component's own packages first, then what the shared helpers add: the same
+  // closure, in the order a reader recognises it.
+  const own = plan.items.at(-1)?.dependencies ?? [];
+  const dependencies = [...new Set([...own, ...plan.dependencies])];
   const lines = [
-    "Use React 19, TypeScript and Tailwind CSS v4 with the shadcn semantic colour tokens. Follow the [manual setup guide](https://cadence.dev/docs/installation#manual-installation) for the base CSS and aliases; copying files does not require the shadcn CLI.",
+    "1. Install the following dependencies:",
     "",
-    "1. Install the component's complete recursive npm dependencies (versions are preserved). Example-only packages are listed separately below when needed.",
-    "",
-    ...(plan.dependencies.length
-      ? ["```package-manager", `npm install ${plan.dependencies.join(" ")}`, "```", ""]
-      : ["No additional runtime packages.", ""]),
+    ...(dependencies.length
+      ? ["   ```package-manager", `   npm install ${dependencies.join(" ")}`, "   ```", ""]
+      : ["   No additional packages are required.", ""]),
     ...(plan.devDependencies.length
-      ? ["```package-manager", `npm install -D ${plan.devDependencies.join(" ")}`, "```", ""]
+      ? ["   ```package-manager", `   npm install -D ${plan.devDependencies.join(" ")}`, "   ```", ""]
       : []),
-    "2. Copy the following registry dependencies in the listed dependency order. Each JSON link exposes every file's full `content` and `target`; copy all files, including multi-file helpers.",
+    "2. Copy and paste the following code into your project.",
     "",
-    ...plan.registryDependencies.map(
-      (dep) =>
-        `- [@cadence/${dep.id}](${SITE}/r/${dep.id}.json) — ${dep.direct ? "direct" : "transitive"} registry dependency.`,
-    ),
-    ...(plan.registryDependencies.length ? [] : ["No registry dependencies."]),
+    `   ${source}`,
     "",
-    "3. Place every file at its target below. `@components` means your components directory, for example `src/components`; keep the remaining `cadence/` tree and relative imports intact. Each source block on the website copies the entire file, including folded lines.",
-    "",
-    "| Item | Target file | Full source |",
-    "| --- | --- | --- |",
-    ...plan.files.map(
-      (file) => `| ${file.item} | \`${file.target}\` | [JSON files[].content](${SITE}/r/${file.item}.json) |`,
-    ),
-    "",
-    ...plan.items
-      .filter((item) => item.files?.length)
-      .flatMap((item) => [`[Source files: ${item.name}](${SITE}/r/${item.name}.json)`, ""]),
-    "4. Apply the required CSS/configuration below, then follow [Usage](#usage) for the component imports and composition.",
-    "",
+    "3. Update the import paths to match your project setup.",
   ];
-  for (const item of plan.items) {
-    const css = installationCss(item);
-    if (css)
-      lines.push(
-        `Merge the CSS from [${item.name}](${SITE}/r/${item.name}.json) into your global stylesheet after your base theme:`,
-        "",
-        "```css",
-        css,
-        "```",
-        "",
-      );
-  }
-  if (!plan.items.some((item) => installationCss(item)))
-    lines.push("No additional item-specific CSS configuration is required beyond the base theme.", "");
-  if (plan.provider)
-    lines.push(
-      "The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:",
-      "",
-      "```tsx",
-      'import { CadenceProvider } from "@/components/cadence/lib/provider";',
-      "",
-      "export function MotionRoot({ children }: { children: React.ReactNode }) {",
-      "  return <CadenceProvider>{children}</CadenceProvider>;",
-      "}",
-      "```",
-      "",
-    );
   return lines.join("\n").trim();
 }
 
