@@ -39,10 +39,14 @@ Button gives immediate press feedback while keeping its label and hit target sta
 
 The presence.exit bindings below select the exit.fade recipe, not a popup ending phase.
 
-Press writes the label's own feedback layer, never the root box: `button-feedback` wraps the contents, so
-the surface a caller sees keeps its size and only what sits inside it compresses to `scale.press`. That is
-what keeps hit geometry and any anchored popup stable — the visual scale and the box are deliberately
-different elements. Reading the effect as "the text changes but the button does not" is accurate.
+Press compresses the surface itself: the root is the motion element, so paint, border and label scale
+together to `scale.press` and settle back. A label that shrank on its own read as text moving rather than
+as the button being pressed, so the press layer is the button.
+
+Two elements opt out. A button carrying `aria-haspopup` is the anchor a positioner measures, so compressing
+it would move that geometry; it keeps colour feedback. A caller `render` owns its own element and keeps
+colour feedback for the same reason. Both are read from the element itself, so a trigger that renders
+`Button` inherits the first without a second prop.
 
 | Trigger / owner                                                  | Action                                                                                                                                      | Binding → preset → recipe/form                                                                                                                                                                             |
 | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -3,7 +3,9 @@
 import { type MotionProps, motion } from "motion/react";
 import { type ComponentProps, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useControlAnimation } from "./control-animation";
+import { bindMotionParameters, feedbackPress } from "./motion";
 import { useMotionHostRef } from "./motion-ref";
+import { useCadenceMotion } from "./provider";
 
 type NativeEvents = Pick<ComponentProps<"button">, "onAnimationStart" | "onDrag" | "onDragStart" | "onDragEnd">;
 
@@ -65,7 +67,7 @@ export function PressButton({
   onDragStart,
   onDragEnd,
   whileTap,
-  transition = {},
+  transition,
   contentOnly = false,
   decoration,
   ...props
@@ -77,6 +79,13 @@ export function PressButton({
   }) {
   const [pressed, setPressed] = useState(false);
   const button = useMotionHostRef(ref);
+  // This module owns both the parameters and the writer, so a component that renders
+  // PressButton delegates the press capability instead of re-implementing it.
+  const cm = useCadenceMotion(button.node);
+  const resolved = cm.parameters(bindMotionParameters(feedbackPress, "feedback.press/scale"));
+  const press = resolved.kind === "press" ? resolved : null;
+  const tap = whileTap ?? (press ? { scale: press.scale } : undefined);
+  const timing = transition ?? (press ? press.transition : { duration: 0 });
   const content = useRef<HTMLSpanElement>(null);
   const owner = useRef<number | "Enter" | null>(null);
   const release = useCallback(() => {
@@ -84,7 +93,7 @@ export function PressButton({
     setPressed(false);
   }, []);
   const disabled = props.disabled || props["aria-disabled"] === true || props["aria-disabled"] === "true";
-  const enabled = !disabled && !!whileTap;
+  const enabled = !disabled && Boolean(tap);
   useCommittedEffect(() => {
     if (!pressed) return;
     const releasePointer = (event: PointerEvent) => {
@@ -103,10 +112,10 @@ export function PressButton({
     // than reviving it when the same button is enabled again.
     if (!enabled) release();
   }, [enabled, release]);
-  const pressScale = typeof whileTap === "object" && "scale" in whileTap ? whileTap.scale : 1;
+  const pressScale = typeof tap === "object" && "scale" in tap ? tap.scale : 1;
   const controls = useControlAnimation(
     { scale: pressed && !disabled && typeof pressScale === "number" ? pressScale : 1 },
-    disabled || !whileTap ? { duration: 0 } : transition,
+    disabled || !tap ? { duration: 0 } : timing,
     undefined,
     contentOnly ? content : button.node,
   );

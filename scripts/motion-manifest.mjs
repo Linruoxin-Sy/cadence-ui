@@ -386,8 +386,29 @@ export function parameterWriterForms(source) {
       ...modalPresentationForms(source),
       ...anchoredPresenceForms(source),
       ...tooltipPresenceForms(source),
+      ...pressButtonForms(source),
     ]),
   ];
+}
+
+/**
+ * Shared press executor. The binding and the writer live in one module that ships as a
+ * registry lib, so a component that renders it delegates the capability instead of
+ * re-implementing the scale on its own inner layer.
+ */
+function pressButtonForms(source) {
+  const selected = motionSource(source);
+  const imports = (name, module) =>
+    selected.imports.some(
+      (entry) => entry.name === name && entry.path.startsWith(".") && entry.path.endsWith(`/${module}`),
+    );
+  return selected.source.includes('bindMotionParameters(feedbackPress, "feedback.press/scale")') &&
+    imports("bindMotionParameters", "motion") &&
+    imports("useControlAnimation", "control-animation") &&
+    selected.source.includes("useControlAnimation(") &&
+    selected.source.includes(".transition")
+    ? ["feedback.press/scale"]
+    : [];
 }
 
 /** Current-media opacity executor; no arbitrary property/clock endpoints. */
