@@ -66,11 +66,18 @@ Use the [shared contract](../README.md) and [preset definitions](../presets.md).
 
 Changing the active value owns three tracks. They share one start on purpose.
 
-| start   | track   | target                     | from → to                                              | preset → recipe                   | interrupt |
-| ------- | ------- | -------------------------- | ------------------------------------------------------ | --------------------------------- | --------- |
-| `0`     | lead    | `indicator` place + extent | current → selected trigger's box                       | `morph` → `layout.selection`      | retarget  |
-| `0–220` | support | `panel` paint              | opacity 0 → 1, 4 px → 0 along the activation direction | `—` → `content.switch`            | retarget  |
-| `0`     | support | `panel` block size         | current → natural                                      | `responsive` → `geometry.compact` | retarget  |
+| start   | track   | target                                      | from → to                                              | preset → recipe                   | interrupt |
+| ------- | ------- | ------------------------------------------- | ------------------------------------------------------ | --------------------------------- | --------- |
+| `0`     | lead    | `indicator` place + extent (underline only) | current → selected trigger's box                       | `morph` → `layout.selection`      | retarget  |
+| `0–220` | support | `panel` paint                               | opacity 0 → 1, 4 px → 0 along the activation direction | `—` → `content.switch`            | retarget  |
+| `0`     | support | `panel` block size                          | current → natural                                      | `responsive` → `geometry.compact` | retarget  |
+
+Two limits the source already enforces, which this table must not imply away. Only the underline variant
+(`variant="line"`) animates the marker: the filled marker is committed with `placeImmediately`, so on the
+default variant the marker jumps and only the panel paint and height move. That immediate path is the
+designed one rather than a missing animation — a fill travelling under labels cannot certify label
+readability on an arbitrary palette, which is the constraint the ownership section states. An animated
+fill would add a row here; it would not change this one's meaning.
 
 The shared start is the decision, not an omission: the marker is the cause and the panel is its
 consequence, so a delayed panel would read as a second, unrelated selection. Direction is carried by the
