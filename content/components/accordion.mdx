@@ -24,36 +24,6 @@ npx shadcn@latest add @cadence/accordion
 
 [Manual installation files](https://cadence.dev/r/accordion.json)
 
-Copy all thirty-one target files, keeping `accordion/index.tsx` and the shared
-`lib/` directory in the same `cadence/` tree. Preserve relative imports and
-the sources' `"use client"` directives. Copy every file in the motion,
-utilities, provider, geometry, text and number payloads, including helpers not
-imported by Accordion directly. The provider files and `motion` package are
-required imports even without the optional `CadenceProvider` wrapper.
-
-Complete the base theme setup linked above and ensure Tailwind scans the
-copied files. Include the Cadence duration and easing tokens used by the
-disclosure classes. No additional item-specific CSS or external asset is
-required. Base UI owns the panel's open/close endpoint phase; once the panel is
-open the shared measured owner follows a direct plain-string content revision.
-Initially open server-rendered content retains its natural height.
-Standalone components use the document clock; `CadenceProvider` scopes a
-subtree's tokens.
-
-The basic Usage and the static examples can be composed in a Server Component
-with serializable values and children, including the `render={<section />}`
-element. Use a client caller for controlled arrays and their change handlers,
-the Changing content action, refs, or function-valued `render`, `className`
-and `style` props. The Persistent content example retains its client directive;
-synchronous `useId` alone does not require a client caller. Keep a meaningful
-level-two section heading above the trigger's level-three headings.
-
-The Controlled and Changing content examples additionally use
-`@cadence/button`; Persistent content uses `@cadence/input` and
-`@cadence/label`. Install those items separately, or copy every target and
-recursive dependency from their Manual panels. The caller owns open-value
-arrays, content updates and any input data; Accordion provides disclosure UI.
-
 ## Usage
 
 The trigger includes a level-three heading. Place the accordion under a meaningful level-two section heading, such as the component questions in the preview.

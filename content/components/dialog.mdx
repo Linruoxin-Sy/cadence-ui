@@ -27,65 +27,6 @@ The editing example additionally uses `@cadence/field` and `@cadence/input`.
 
 [Manual installation files](https://cadence.dev/r/dialog.json)
 
-Copy every file in the target list. Keep `dialog/index.tsx` beside the shared
-`lib/` directory, with its relative imports and `"use client"` directive intact.
-The payload also installs `button/index.tsx` for the close controls' variant
-classes, and the shared geometry, text, number, modal-presence, motion,
-utilities and provider files. Dialog's provider imports and the shared
-controllers require `motion`; wrapping the application in `CadenceProvider` is
-optional.
-
-Complete the base theme setup linked above, including Cadence's easing and scale
-tokens, and ensure Tailwind scans the copied files. There is no additional
-Dialog-specific CSS. Each portalled overlay and panel resolves its own token
-clock: the overlay fades and the panel fades and scales at the authored timing.
-An action without a provable target commits immediately and retires the
-running writer. The
-panel reads its natural height once after a known content revision and animates
-only that block size while it is open; a passive font or viewport change applies
-immediately. Standalone components use the document clock; an included
-`CadenceProvider` scopes a subtree's tokens, and a nested scope inherits
-whatever its CSS does not override.
-
-Usage, Editing a project and the top specimen also use [Field](/components/field)
-and [Input](/components/input). Install them when copying the editing form:
-
-```install
-npx shadcn@latest add @cadence/field @cadence/input
-```
-
-For manual installation, follow their Manual tabs too: add `field/index.tsx`,
-`label/index.tsx`, `separator/index.tsx` and `input/index.tsx` alongside the shared
-files already listed here. They add no npm packages beyond Dialog's complete
-dependency command. The other examples' rendered controls need only Dialog
-and the included Button.
-Several snippets retain unused Field/Input imports; install those items if you
-copy the imports verbatim, or remove the unused imports. No example needs an
-extra asset; `lucide-react` already supplies the built-in close icon. The site's
-preview shell is not consumer setup.
-
-In Next.js App Router, keep the editing, controlled and footer export examples
-in a client module because they own state and event handlers. Long content also
-needs a client module for its focus ref. Without the built-in close button,
-and with Modal and non-modal behavior, the remaining examples can be composed in
-a Server Component with the shown JSX elements and serializable props; their
-existing client directives may also be kept. `render={<Button />}` does not by
-itself require a caller client boundary. A function-valued `render`,
-`className(state)` or `style(state)`, event handler, or client-side hook such as
-`useState` or `useRef` needs that boundary. Preserve the installed sources'
-client directives in either case.
-
-`DialogContent` already includes its portal and backdrop; do not add another
-overlay around the standard composition. Give every panel a `DialogTitle` and
-keep a visible close action when hiding the corner button. The default modal
-traps focus and locks page scrolling; `modal={false}` and `"trap-focus"` change
-that behavior but still keep DialogContent's backdrop. Base UI handles focus,
-Escape and dismissal; the caller owns controlled open state, draft/saved data,
-submission, validation and persistence. Cancel does not reset the editing
-example's draft. For long content, supply the maximum height, scrolling and
-initial focus target shown below so the heading and final close action remain
-reachable. Hydrated interactions require JavaScript.
-
 ## Usage
 
 ```tsx

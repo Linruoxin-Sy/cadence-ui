@@ -18,189 +18,17 @@ npx shadcn@latest add @cadence/button
 
 **Manual**
 
-Use React 19, TypeScript and Tailwind CSS v4 with the shadcn semantic colour tokens. Follow the [manual setup guide](https://cadence.dev/docs/installation#manual-installation) for the base CSS and aliases; copying files does not require the shadcn CLI.
+1. Install the following dependencies:
 
-1. Install the component's complete recursive npm dependencies (versions are preserved). Example-only packages are listed separately below when needed.
+   ```package-manager
+   npm install @base-ui/react class-variance-authority motion clsx tailwind-merge
+   ```
 
-```package-manager
-npm install motion clsx tailwind-merge @base-ui/react class-variance-authority
-```
+2. Copy and paste the following code into your project.
 
-2. Copy the following registry dependencies in the listed dependency order. Each JSON link exposes every file's full `content` and `target`; copy all files, including multi-file helpers.
+   [Source files: button](https://cadence.dev/r/button.json)
 
-- [@cadence/cadence-motion](https://cadence.dev/r/cadence-motion.json) — direct registry dependency.
-- [@cadence/cadence-utils](https://cadence.dev/r/cadence-utils.json) — direct registry dependency.
-- [@cadence/cadence-theme](https://cadence.dev/r/cadence-theme.json) — transitive registry dependency.
-- [@cadence/cadence-provider](https://cadence.dev/r/cadence-provider.json) — direct registry dependency.
-- [@cadence/cadence-geometry](https://cadence.dev/r/cadence-geometry.json) — direct registry dependency.
-- [@cadence/cadence-handoff](https://cadence.dev/r/cadence-handoff.json) — transitive registry dependency.
-- [@cadence/cadence-text](https://cadence.dev/r/cadence-text.json) — direct registry dependency.
-- [@cadence/cadence-number](https://cadence.dev/r/cadence-number.json) — direct registry dependency.
-
-3. Place every file at its target below. `@components` means your components directory, for example `src/components`; keep the remaining `cadence/` tree and relative imports intact. Each source block on the website copies the entire file, including folded lines.
-
-| Item | Target file | Full source |
-| --- | --- | --- |
-| cadence-motion | `@components/cadence/lib/motion.ts` | [JSON files[].content](https://cadence.dev/r/cadence-motion.json) |
-| cadence-motion | `@components/cadence/lib/geometry.ts` | [JSON files[].content](https://cadence.dev/r/cadence-motion.json) |
-| cadence-utils | `@components/cadence/lib/cn.ts` | [JSON files[].content](https://cadence.dev/r/cadence-utils.json) |
-| cadence-provider | `@components/cadence/lib/provider.tsx` | [JSON files[].content](https://cadence.dev/r/cadence-provider.json) |
-| cadence-provider | `@components/cadence/lib/popup-style.ts` | [JSON files[].content](https://cadence.dev/r/cadence-provider.json) |
-| cadence-provider | `@components/cadence/lib/control-animation.tsx` | [JSON files[].content](https://cadence.dev/r/cadence-provider.json) |
-| cadence-provider | `@components/cadence/lib/native-div.tsx` | [JSON files[].content](https://cadence.dev/r/cadence-provider.json) |
-| cadence-provider | `@components/cadence/lib/press-button.tsx` | [JSON files[].content](https://cadence.dev/r/cadence-provider.json) |
-| cadence-provider | `@components/cadence/lib/motion-scope.tsx` | [JSON files[].content](https://cadence.dev/r/cadence-provider.json) |
-| cadence-provider | `@components/cadence/lib/css-motion.ts` | [JSON files[].content](https://cadence.dev/r/cadence-provider.json) |
-| cadence-provider | `@components/cadence/lib/motion-environment.ts` | [JSON files[].content](https://cadence.dev/r/cadence-provider.json) |
-| cadence-provider | `@components/cadence/lib/motion-transaction.ts` | [JSON files[].content](https://cadence.dev/r/cadence-provider.json) |
-| cadence-provider | `@components/cadence/lib/motion-presence.tsx` | [JSON files[].content](https://cadence.dev/r/cadence-provider.json) |
-| cadence-provider | `@components/cadence/lib/popup-presence.tsx` | [JSON files[].content](https://cadence.dev/r/cadence-provider.json) |
-| cadence-provider | `@components/cadence/lib/motion-ref.ts` | [JSON files[].content](https://cadence.dev/r/cadence-provider.json) |
-| cadence-provider | `@components/cadence/lib/group-member.ts` | [JSON files[].content](https://cadence.dev/r/cadence-provider.json) |
-| cadence-provider | `@components/cadence/lib/inline-presence.ts` | [JSON files[].content](https://cadence.dev/r/cadence-provider.json) |
-| cadence-provider | `@components/cadence/lib/invalidation.ts` | [JSON files[].content](https://cadence.dev/r/cadence-provider.json) |
-| cadence-geometry | `@components/cadence/lib/measured-geometry.ts` | [JSON files[].content](https://cadence.dev/r/cadence-geometry.json) |
-| cadence-geometry | `@components/cadence/lib/size-linked-geometry.ts` | [JSON files[].content](https://cadence.dev/r/cadence-geometry.json) |
-| cadence-geometry | `@components/cadence/lib/sidebar-geometry.ts` | [JSON files[].content](https://cadence.dev/r/cadence-geometry.json) |
-| cadence-geometry | `@components/cadence/lib/sidebar-labels.ts` | [JSON files[].content](https://cadence.dev/r/cadence-geometry.json) |
-| cadence-handoff | `@components/cadence/lib/captured-handoff.ts` | [JSON files[].content](https://cadence.dev/r/cadence-handoff.json) |
-| cadence-text | `@components/cadence/lib/text-diff.ts` | [JSON files[].content](https://cadence.dev/r/cadence-text.json) |
-| cadence-text | `@components/cadence/lib/text-layout.ts` | [JSON files[].content](https://cadence.dev/r/cadence-text.json) |
-| cadence-text | `@components/cadence/lib/text-presentation.ts` | [JSON files[].content](https://cadence.dev/r/cadence-text.json) |
-| cadence-text | `@components/cadence/lib/use-text-presentation.ts` | [JSON files[].content](https://cadence.dev/r/cadence-text.json) |
-| cadence-number | `@components/cadence/lib/number-plan.ts` | [JSON files[].content](https://cadence.dev/r/cadence-number.json) |
-| cadence-number | `@components/cadence/lib/number-presentation.ts` | [JSON files[].content](https://cadence.dev/r/cadence-number.json) |
-| cadence-number | `@components/cadence/lib/use-number-presentation.ts` | [JSON files[].content](https://cadence.dev/r/cadence-number.json) |
-| button | `@components/cadence/button/index.tsx` | [JSON files[].content](https://cadence.dev/r/button.json) |
-
-[Source files: cadence-motion](https://cadence.dev/r/cadence-motion.json)
-
-[Source files: cadence-utils](https://cadence.dev/r/cadence-utils.json)
-
-[Source files: cadence-provider](https://cadence.dev/r/cadence-provider.json)
-
-[Source files: cadence-geometry](https://cadence.dev/r/cadence-geometry.json)
-
-[Source files: cadence-handoff](https://cadence.dev/r/cadence-handoff.json)
-
-[Source files: cadence-text](https://cadence.dev/r/cadence-text.json)
-
-[Source files: cadence-number](https://cadence.dev/r/cadence-number.json)
-
-[Source files: button](https://cadence.dev/r/button.json)
-
-4. Apply the required CSS/configuration below, then follow [Usage](#usage) for the component imports and composition.
-
-Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) into your global stylesheet after your base theme:
-
-```css
-@theme inline {
-  --color-sidebar: var(--sidebar, var(--card));
-  --color-sidebar-foreground: var(--sidebar-foreground, var(--card-foreground));
-  --color-sidebar-primary: var(--sidebar-primary, var(--primary));
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground, var(--primary-foreground));
-  --color-sidebar-accent: var(--sidebar-accent, var(--accent));
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground, var(--accent-foreground));
-  --color-sidebar-border: var(--sidebar-border, var(--border));
-  --color-sidebar-ring: var(--sidebar-ring, var(--ring));
-}
-
-:root {
-
-}
-
-@layer base {
-  :root {
-    --motion-source-duration-instant: 0.1s;
-    --motion-source-duration-fast: 0.16s;
-    --motion-source-duration-base: 0.22s;
-    --motion-source-duration-slow: 0.32s;
-    --motion-source-duration-page: 0.45s;
-    --motion-scale-in: 0.96;
-    --motion-scale-pop: 1.02;
-    --motion-scale-press: 0.97;
-    --motion-rotation-half-turn: 180deg;
-    --motion-stagger-char: 0.012s;
-    --motion-stagger-word: 0.035s;
-    --motion-stagger-item: 0.05s;
-    --motion-spring-press-duration: 0.24s;
-    --motion-spring-press-bounce: 0.12;
-    --motion-spring-snappy-duration: 0.26s;
-    --motion-spring-snappy-bounce: 0;
-    --motion-spring-travel-duration: 0.3s;
-    --motion-spring-travel-bounce: 0;
-    --motion-spring-smooth-duration: 0.4s;
-    --motion-spring-smooth-bounce: 0;
-    --motion-spring-morph-duration: 0.42s;
-    --motion-spring-morph-bounce: 0;
-    --motion-spring-size-compact-duration: 0.28s;
-    --motion-spring-size-compact-bounce: 0;
-    --motion-spring-size-panel-duration: 0.36s;
-    --motion-spring-size-panel-bounce: 0;
-    --motion-duration-instant: var(--cadence-effective-instant, calc(var(--motion-source-duration-instant) + 0s * 1));
-    --motion-duration-fast: var(--cadence-effective-fast, calc(var(--motion-source-duration-fast) + 0s * 1));
-    --motion-duration-base: var(--cadence-effective-base, calc(var(--motion-source-duration-base) + 0s * 1));
-    --motion-duration-slow: var(--cadence-effective-slow, calc(var(--motion-source-duration-slow) + 0s * 1));
-    --motion-duration-page: var(--cadence-effective-page, calc(var(--motion-source-duration-page) + 0s * 1));
-    --motion-source-version: 1;
-    --motion-stagger-reveal: 0.055s;
-  }
-  [data-cadence-scope] {
-    --motion-source-duration-instant: var(--cadence-inherited-motion-source-duration-instant, inherit);
-    --motion-source-duration-fast: var(--cadence-inherited-motion-source-duration-fast, inherit);
-    --motion-source-duration-base: var(--cadence-inherited-motion-source-duration-base, inherit);
-    --motion-source-duration-slow: var(--cadence-inherited-motion-source-duration-slow, inherit);
-    --motion-source-duration-page: var(--cadence-inherited-motion-source-duration-page, inherit);
-    --motion-scale-in: var(--cadence-inherited-motion-scale-in, inherit);
-    --motion-scale-pop: var(--cadence-inherited-motion-scale-pop, inherit);
-    --motion-scale-press: var(--cadence-inherited-motion-scale-press, inherit);
-    --motion-rotation-half-turn: var(--cadence-inherited-motion-rotation-half-turn, inherit);
-    --motion-stagger-char: var(--cadence-inherited-motion-stagger-char, inherit);
-    --motion-stagger-word: var(--cadence-inherited-motion-stagger-word, inherit);
-    --motion-stagger-item: var(--cadence-inherited-motion-stagger-item, inherit);
-    --ease-cadence-out: var(--cadence-inherited-ease-cadence-out, inherit);
-    --ease-cadence-in-out: var(--cadence-inherited-ease-cadence-in-out, inherit);
-    --ease-cadence-in: var(--cadence-inherited-ease-cadence-in, inherit);
-    --motion-spring-press-duration: var(--cadence-inherited-motion-spring-press-duration, inherit);
-    --motion-spring-press-bounce: var(--cadence-inherited-motion-spring-press-bounce, inherit);
-    --motion-spring-snappy-duration: var(--cadence-inherited-motion-spring-snappy-duration, inherit);
-    --motion-spring-snappy-bounce: var(--cadence-inherited-motion-spring-snappy-bounce, inherit);
-    --motion-spring-travel-duration: var(--cadence-inherited-motion-spring-travel-duration, inherit);
-    --motion-spring-travel-bounce: var(--cadence-inherited-motion-spring-travel-bounce, inherit);
-    --motion-spring-smooth-duration: var(--cadence-inherited-motion-spring-smooth-duration, inherit);
-    --motion-spring-smooth-bounce: var(--cadence-inherited-motion-spring-smooth-bounce, inherit);
-    --motion-spring-morph-duration: var(--cadence-inherited-motion-spring-morph-duration, inherit);
-    --motion-spring-morph-bounce: var(--cadence-inherited-motion-spring-morph-bounce, inherit);
-    --motion-spring-size-compact-duration: var(--cadence-inherited-motion-spring-size-compact-duration, inherit);
-    --motion-spring-size-compact-bounce: var(--cadence-inherited-motion-spring-size-compact-bounce, inherit);
-    --motion-spring-size-panel-duration: var(--cadence-inherited-motion-spring-size-panel-duration, inherit);
-    --motion-spring-size-panel-bounce: var(--cadence-inherited-motion-spring-size-panel-bounce, inherit);
-    --motion-stagger-reveal: var(--cadence-inherited-motion-stagger-reveal, inherit);
-  }
-}
-@theme static {
-  --ease-cadence-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-cadence-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --ease-cadence-in: cubic-bezier(0.7, 0, 0.84, 0);
-}
-```
-
-The provider files above are required imports. Wrapping your application is optional; standalone components read the document motion clock. To scope a subtree's tokens, wrap it once:
-
-```tsx
-import { CadenceProvider } from "@/components/cadence/lib/provider";
-
-export function MotionRoot({ children }: { children: React.ReactNode }) {
-  return <CadenceProvider>{children}</CadenceProvider>;
-}
-```
-
-The Sizes example also uses `lucide-react` for its icons. Install it only when using those icons;
-Button itself does not require an icon package:
-
-```package-manager
-npm install lucide-react
-```
+3. Update the import paths to match your project setup.
 
 ## Usage
 
@@ -287,7 +115,9 @@ export function Sizes() {
 }
 ```
 
-Icon-only buttons always need an `aria-label`: the glyph is not a name.
+Icon-only buttons always need an `aria-label`: the glyph is not a name. The icons in this
+example come from `lucide-react`, which Button itself does not require — install it when you
+copy the icon sizes.
 
 ## Links
 

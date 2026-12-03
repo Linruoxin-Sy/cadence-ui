@@ -24,50 +24,6 @@ npx shadcn@latest add @cadence/field
 
 [Manual installation files](https://cadence.dev/r/field.json)
 
-Keep `field/index.tsx`, `separator/index.tsx`, `lib/cn.ts` and the listed
-`lib/` motion files at their relative paths. Field renders Separator for
-`FieldSeparator` even when you do not render that part, and keeps its own local
-motion owners; Separator retains its own delivered motion contract and the
-optional provider scopes the tokens. Keep the source files' `"use client"` directives.
-In Next.js App Router, a Server Component can render these client parts with
-serializable props. Calling the exported `fieldVariants` function belongs in a
-`"use client"` module; none of the examples below calls it.
-
-Usage, Orientation, Responsive layout, “An error, from the caller”, “A set, a
-legend, and a divider”, and the top preview use [Input](/components/input). Install it when
-keeping those controls:
-
-```install
-npx shadcn@latest add @cadence/input
-```
-
-“An error, from the caller” also uses [Button](/components/button), and “A choice
-card” uses [Checkbox](/components/checkbox). Install the items for those examples:
-
-```install
-npx shadcn@latest add @cadence/button @cadence/checkbox
-```
-
-For manual Input and Button installations, follow their Manual tabs and copy all
-listed files while preserving the shared relative tree. Input adds
-`input/index.tsx` and no packages beyond Field's dependency list. For Checkbox,
-copy `checkbox/index.tsx` from its [registry JSON](https://cadence.dev/r/checkbox.json)
-and the same `lib/` motion and provider files listed by Button; Checkbox does not
-need `button/index.tsx`. Button adds `motion`, and Checkbox adds `motion` and
-`lucide-react`. Wrapping the application in their provider is optional.
-Button, Checkbox and Field each run their own animated parts at the authored
-timing. Field keeps a short opacity over measured message geometry, and a
-target it cannot measure commits its semantic result immediately instead of
-animating.
-
-Keep the documented example compositions and top preview's existing `"use client"`
-boundaries. The error example needs a client boundary for its state and event
-handler. A composition with stable caller-supplied IDs and serializable
-props can instead render the client parts from a Server Component. The caller
-owns input values, invalid-state decisions, messages, `data-invalid`,
-`aria-invalid` and description IDs. Field only renders that supplied state; it
-does not require a validation library.
-
 ## Usage
 
 ```tsx

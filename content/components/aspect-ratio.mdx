@@ -24,31 +24,6 @@ npx shadcn@latest add @cadence/aspect-ratio
 
 [Manual installation files](https://cadence.dev/r/aspect-ratio.json)
 
-Keep `aspect-ratio/index.tsx`, `lib/aspect-ratio-layout.ts` and the shared `motion`,
-`provider`, `geometry` and `surface-presence` files at the listed relative paths. The
-wrapper keeps its own ratio geometry and surface paint, so Aspect Ratio needs no other
-registry item. An optional provider scopes its tokens.
-
-Aspect ratio is a client component: it keeps one opacity channel, one measured size
-axis and one scoped surface palette on the reserved wrapper, and needs the `motion`
-runtime. Keep the source's `"use client"` directive. The Usage and body examples
-render this client part from a Server Component in Next.js App Router; they do not
-add event handlers.
-
-Pass a positive numeric `ratio` such as `16 / 9`; there is no default. The component
-writes `--ratio` for Tailwind v4's `aspect-(--ratio)` utility. Give the parent an
-appropriate width, then size and crop the media child with classes such as
-`size-full object-cover`. The caller supplies the media's accessible name, such as
-image `alt`, video `aria-label` or iframe `title`.
-
-Usage, Square, Video, Multiple ratios in one grid and the top preview need no
-additional components or npm packages. Supply your own `/cover.jpg` for Usage.
-Square and the grid include inline SVG image data; Video uses native media controls,
-an inline poster and caption track, and an external MDN sample clip with
-`preload="none"` and no autoplay. Replace the clip and provide captions for your own
-spoken content. These media assets are caller-owned, with no extra media package
-required.
-
 ## Usage
 
 ```tsx

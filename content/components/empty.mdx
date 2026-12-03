@@ -24,28 +24,6 @@ npx shadcn@latest add @cadence/empty
 
 [Manual installation files](https://cadence.dev/r/empty.json)
 
-Copy all Manual files at their listed relative paths, including the provider, motion,
-geometry, text, number, surface-presence and local media helpers. Empty uses `motion`
-and `class-variance-authority` and is a Client Component. Server-rendered content is
-visible immediately; hydration does not replay entrance. `CadenceProvider` is optional
-and scopes the shared token clock.
-
-The icon examples also need `lucide-react`. The recovery examples use Button or its
-`buttonVariants` export; install Button when retaining those imports:
-
-```install
-npx shadcn@latest add @cadence/button
-```
-
-```package-manager
-npm install lucide-react
-```
-
-Keep `"use client"` in interactive examples and files calling `buttonVariants` from
-Button's client module. Filtering, request state and populated results belong to the
-application. Native styled links keep their normal navigation behavior. No external
-image asset is needed; the illustration is inline SVG. The site frame is not consumer setup.
-
 ## Usage
 
 ```tsx

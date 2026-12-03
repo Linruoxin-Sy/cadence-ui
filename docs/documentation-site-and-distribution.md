@@ -118,16 +118,18 @@ nonempty coverage, not prose truth. Contributors review the claims against sourc
 ### Installation methods and source ownership
 
 Component Installation sections use standalone Markdown `**Command**` and `**Manual**` paragraphs.
-Keep all CLI fences, notes and example dependencies under Command. Manual contains the canonical
-`[Manual installation files](https://cadence.dev/r/<id>.json)` link, plus component-specific setup
-or example-only dependencies. Do not copy implementation source into MDX.
+Keep all CLI fences, notes and example dependencies under Command. Manual is one canonical
+`[Manual installation files](https://cadence.dev/r/<id>.json)` link and nothing else: the panel is
+generated, never authored per component. Do not copy implementation source into MDX.
 
 `scripts/installation.mjs` resolves registry dependencies in dependency-first order, deduplicates
-targets and npm specs without dropping version pins, and expands this link into the complete npm
-commands, direct/transitive registry dependencies, target list, payload source links, metadata CSS
-and optional provider setup. The site, payload `docs`, `/r/<id>.md` and llms-full use this same
-expanded body. Build/check validate markers and freshness. Source links remain useful in plain text.
-The scaffold emits these markers for all future components.
+targets and npm specs without dropping version pins, and expands this link into the same three steps
+shadcn documents: install the dependencies, copy and paste the code, update the import paths. Every
+component page therefore reads the same way, and a component-specific paragraph in Manual is a defect
+rather than emphasis — setup that belongs nowhere else goes under Command or into its own section.
+The site, payload `docs`, `/r/<id>.md` and llms-full use this same expanded body. Build/check validate
+markers and freshness. The source link stays useful in plain text. The scaffold emits these markers
+for all future components.
 
 The site's remark AST transform wraps only Installation in the installed Cadence Tabs parts with
 `TabsList variant="line"`, default Command. Package-manager CodeBlock tabs retain their global
@@ -136,12 +138,15 @@ fold state. The AST places the Tabs container outside the surrounding typeset fl
 each panel's body in its own typeset scope. Upstream typeset CSS stays unchanged and nested
 registry components keep their own styles. The no-JS stylesheet exposes both panels;
 normal inactive panels retain `hidden` and stay out of keyboard navigation.
-Server components replace generated source links with every payload file's full
-`files[].content` and `target`, including multi-file libraries. Shiki runs on the server.
-Each source block controls `expanded` (initial false) and `onExpandedChange`, defaults to 16 lines,
-and uses CodeBlock's existing footer/expand button, numbering, scrolling and complete-file copy.
-Ordinary Usage/example fences stay fully expanded. Hidden blocks defer first measurement until
-visible; initial SSR folds are CSS-reserved and no-JS retains readable complete source.
+Server components replace the `[Source files: <id>](…)` marker with the whole installation closure —
+the item's own files first, then the shared registry dependencies in dependency order — reading
+`files[].content` and `files[].target` from each payload. Shiki runs on the server. A single file is
+one source block; two or more become file tabs in one block, the tab label is the target without its
+`@components/cadence/` prefix, and the header's copy button follows the selected tab. Each block
+controls `expanded` (initial false) and `onExpandedChange`, defaults to 16 lines, and uses CodeBlock's
+existing footer/expand button, numbering, scrolling and complete-file copy. Ordinary Usage/example
+fences stay fully expanded. Hidden blocks defer first measurement until visible; initial SSR folds are
+CSS-reserved and no-JS retains readable complete source.
 
 Every component page requires Command/Manual; there is no separate source disclosure or legacy
 rendering path. Build/check parse the Markdown boundaries and require a real, nonempty install
