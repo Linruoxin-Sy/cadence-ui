@@ -39,7 +39,6 @@ import {
 export interface CadenceMotion {
   /** Resolve a recipe into a Motion transition. */
   transition: (recipe: Recipe, options?: MotionOptions) => Transition;
-  distance: MotionTokenValues["distance"];
   spring: MotionTokenValues["spring"];
   /** Internal committed scope data; not a component migration or an executor. */
   scope: MotionScopeSnapshot;
@@ -52,7 +51,6 @@ const CadenceContext = createContext<CadenceMotion | null>(null);
 function createMotion(scope = defaultMotionScope, inheritedScope = scope): CadenceMotion {
   return {
     transition: (recipe, options) => transitionFor(recipe, options, scope),
-    distance: scope.tokens.distance,
     spring: scope.tokens.spring,
     scope,
     inheritedScope,

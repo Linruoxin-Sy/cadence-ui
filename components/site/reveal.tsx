@@ -1,8 +1,11 @@
 "use client";
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { distance, duration, ease, scale } from "@/registry/cadence/lib/motion";
+import { duration, ease, scale } from "@/registry/cadence/lib/motion";
 import { useCadenceMotion } from "@/registry/cadence/lib/provider";
+
+/** Site reveal travel in px: three Tailwind steps (`translate-x-3`, 0.75rem). */
+const REVEAL_TRAVEL = 12;
 
 /** First paint stays visible. A row revealed after scrolling gets one token-backed entrance. */
 export function Reveal({ children, className }: { children: ReactNode; className?: string }) {
@@ -35,7 +38,7 @@ export function Reveal({ children, className }: { children: ReactNode; className
       data-site-reveal
       style={{
         opacity: show ? 1 : 0,
-        transform: show ? "none" : `translateX(${distance.md}px) scale(${scale.in})`,
+        transform: show ? "none" : `translateX(${REVEAL_TRAVEL}px) scale(${scale.in})`,
         filter: show ? "none" : "blur(2px)",
         transition: show
           ? `${["opacity", "transform", "filter"]

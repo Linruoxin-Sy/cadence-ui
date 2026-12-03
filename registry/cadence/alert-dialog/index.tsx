@@ -301,7 +301,7 @@ function AlertDialogContentSurface({
           "data-slot": "alert-dialog-content",
           "data-size": size,
           className: cn(
-            "group/alert-dialog-content fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg border bg-background p-6 shadow-lg outline-none data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-lg",
+            "group/alert-dialog-content fixed inset-0 z-50 m-auto grid h-fit w-full max-w-[calc(100%-2rem)] gap-4 rounded-lg border bg-background p-6 shadow-lg outline-none data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-lg",
             elementProps.className,
           ),
           style: { ...paint.style, ...clockVariables(cm), ...elementProps.style },

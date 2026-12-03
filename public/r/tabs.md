@@ -127,11 +127,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
     --motion-source-duration-base: 0.22s;
     --motion-source-duration-slow: 0.32s;
     --motion-source-duration-page: 0.45s;
-    --motion-distance-xs: 4px;
-    --motion-distance-sm: 8px;
-    --motion-distance-md: 12px;
-    --motion-distance-lg: 24px;
-    --motion-distance-xl: 48px;
     --motion-scale-in: 0.96;
     --motion-scale-pop: 1.02;
     --motion-scale-press: 0.97;
@@ -167,11 +162,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
     --motion-source-duration-base: var(--cadence-inherited-motion-source-duration-base, inherit);
     --motion-source-duration-slow: var(--cadence-inherited-motion-source-duration-slow, inherit);
     --motion-source-duration-page: var(--cadence-inherited-motion-source-duration-page, inherit);
-    --motion-distance-xs: var(--cadence-inherited-motion-distance-xs, inherit);
-    --motion-distance-sm: var(--cadence-inherited-motion-distance-sm, inherit);
-    --motion-distance-md: var(--cadence-inherited-motion-distance-md, inherit);
-    --motion-distance-lg: var(--cadence-inherited-motion-distance-lg, inherit);
-    --motion-distance-xl: var(--cadence-inherited-motion-distance-xl, inherit);
     --motion-scale-in: var(--cadence-inherited-motion-scale-in, inherit);
     --motion-scale-pop: var(--cadence-inherited-motion-scale-pop, inherit);
     --motion-scale-press: var(--cadence-inherited-motion-scale-press, inherit);
@@ -230,7 +220,7 @@ subtree's tokens. Each list retains one decorative selection indicator. The
 list moves a safe line indicator; filled markers place immediately to preserve
 label contrast. A zero duration places markers immediately. A newly active
 panel can fade and, where existing root padding provides a safe
-paint corridor, travel by distance.xs. Known content changes can resize the same panel and intrinsic
+paint corridor, travel by 4 px. Known content changes can resize the same panel and intrinsic
 list; plain strings replace changed runs and direct numbers roll changed places. Preserve merged children and refs
 when supplying a custom trigger render.
 
@@ -611,7 +601,7 @@ Authored intensity is **medium**: Selection projection and directional content p
 | Phase | Properties | Token | Interruptible |
 | --- | --- | --- | --- |
 | Selection | One persistent line marker transform; filled/unsafe paths place immediately | `layout.shared/selection`, layout.selection | Current geometry and velocity |
-| Panel activation | Incoming opacity and travel only inside an existing safe corridor | `data.transition/directional-content`, content.switch, distance.xs | Latest accepted panel |
+| Panel activation | Incoming opacity and travel only inside an existing safe corridor | `data.transition/directional-content`, content.switch, 4 px offset | Latest accepted panel |
 | Same-panel / intrinsic list content revision | Clamped owned height / width; native content lays out at destination width | `geometry.resize/measured`, geometry.compact | Latest committed content |
 | Retained trigger reflow | Trigger position and attached marker use the same list-local projection | `layout.move/one-shot`, layout.compact, target layout.move/position | Latest target; no intermediate queue |
 | Track / marker / trigger state paint | Disjoint explicit background, foreground, border and scoped shadow properties | `state.color/css-transition`, state.color | Focus/invalid owner settles its entire paint |

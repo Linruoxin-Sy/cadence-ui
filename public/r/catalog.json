@@ -4578,7 +4578,7 @@
           {
             "relationship": "default",
             "owner": "navigation-menu",
-            "reason": "The positioned popup owns one opacity and distance.xs approach on the shared surface; Base UI still owns mounting, placement, focus and unmount completion."
+            "reason": "The positioned popup owns one opacity and 4 px approach on the shared surface; Base UI still owns mounting, placement, focus and unmount completion."
           }
         ],
         "exit.fade/one-shot": [

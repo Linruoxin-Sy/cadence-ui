@@ -39,10 +39,12 @@ Ownership and semantics are not optional, even while visual polish is.
 
 - **One writer per property.** CSS, Motion and an engine never drive the same property on one node.
   A size has one owner per axis; placement, scroll and hit geometry stay with the primitive.
-- **Tokens only.** No literal duration, easing tuple, distance, scale or spring outside
-  `registry/cadence/lib/motion.ts`. Motion parts use `cm.transition()`, `cm.distance`, `cm.spring`;
-  CSS-only popups use token-backed `duration-*` and `ease-cadence-*`; continuous loops use the
-  framework's `animate-*` utilities.
+- **Tokens are time and feel only.** No literal duration, easing tuple, scale or spring outside
+  `registry/cadence/lib/motion.ts`. Motion parts use `cm.transition()` and `cm.spring`; CSS-only
+  popups use token-backed `duration-*` and `ease-cadence-*`; continuous loops use the framework's
+  `animate-*` utilities. Travel amplitude is deliberately not a token: the surface that moves writes
+  its own offset, a Tailwind translate step where CSS drives it and a named constant beside an
+  imperative writer otherwise.
 - **One clock, no mode.** There is no motion mode and no playback speed: every animated part reads
   `useCadenceMotion()` and resolves its recipe at the authored timing. Do not add a per-instance mode,
   a `data-motion` attribute or a scale factor back in.

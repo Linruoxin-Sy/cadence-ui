@@ -85,7 +85,7 @@ function PopoverTrigger({ ...props }: PopoverPrimitive.Trigger.Props) {
 
 /**
  * Motion contract: the anchored panel is its own visual layer. It fades in with a
- * `distance.xs` approach from the side Base UI resolved, and fades out without
+ * `4 px` approach from the side Base UI resolved, and fades out without
  * moving the anchor. The positioner keeps its coordinates, so collision flips and
  * anchor moves stay native and immediate.
  */

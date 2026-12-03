@@ -8,6 +8,13 @@ export interface ViewportRevealOptions extends RevealObservationOptions {
   replay?: "once" | "repeat";
   stagger?: "none" | "cycle";
 }
+
+/**
+ * How far a revealed element rises into place, in px: three Tailwind steps
+ * (`translate-y-3`, 0.75rem). The transform is written imperatively, so the class
+ * would be overwritten by the first frame.
+ */
+const REVEAL_TRAVEL = 12;
 type State = "visible" | "pending" | "entering";
 type Declaration = { value: string; priority: string; applied: string; appliedPriority: string };
 type Target = {
@@ -193,7 +200,8 @@ export function createViewportReveal(options: ViewportRevealOptions = {}) {
     write(target, "--cadence-reveal-delay", "0s");
     write(target, "opacity", "0");
     const parameters = target.cm.parameters(revealBinding);
-    write(target, "transform", `translateY(${parameters.kind === "visual" ? parameters.distance : 0}px)`);
+    const rises = parameters.kind === "visual" && Number(parameters.spatial.duration) > 0;
+    write(target, "transform", `translateY(${rises ? REVEAL_TRAVEL : 0}px)`);
     write(target, "pointer-events", "none");
     for (const listener of target.listeners) listener();
   };

@@ -596,7 +596,7 @@ The panel approaches from the side Base UI resolved, at the invocation point rat
 control: `createAnchoredPresence` writes `opacity` and one short `transform` on the popup only,
 while the positioner keeps its own coordinates and `--transform-origin`. `sideOffset` and
 `alignOffset` are never interpolated, and a collision flip settles the panel on its new side
-instead of travelling through the old one. The approach reads the `distance.xs` token, so no
+instead of travelling through the old one. The approach reads the panel's own 4 px offset, so no
 distance literal is written here. Each mounted branch — the root menu and every submenu — is its
 own controller instance with its own registered slot, so a submenu never reuses the parent's
 measured box or presence envelope.

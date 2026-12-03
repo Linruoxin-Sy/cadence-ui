@@ -37,8 +37,14 @@ export const spring = {
   sizePanel: { type: "spring", visualDuration: 0.36, bounce: 0 },
 } as const;
 
-export const distance = { xs: 4, sm: 8, md: 12, lg: 24, xl: 48 } as const;
+/**
+ * Travel amplitude is not a token. How far a surface moves depends on the surface,
+ * so each owner writes its own offset at the element (a Tailwind translate step where
+ * CSS drives it, a named constant in the module that owns the transform otherwise).
+ * Only time and feel are shared, which is what makes them safe to retune globally.
+ */
 export const scale = { in: 0.96, pop: 1.02, press: 0.97 } as const;
+
 export const rotation = { halfTurn: 180 } as const;
 /** Embla attraction units, calibrated against the data.transition duration (not ms). */
 export const carouselClock = { unitsPerSecond: 100 } as const;
@@ -235,7 +241,6 @@ type TweenParameters = {
   kind: "visual" | "color" | "scroll" | "data";
   duration: keyof typeof duration;
   ease: keyof typeof ease;
-  distance?: keyof typeof distance;
   scale?: keyof typeof scale;
   exit?: true;
 };
@@ -264,7 +269,6 @@ export const viewportReveal = {
   kind: "visual",
   duration: "base",
   ease: "out",
-  distance: "md",
 } as const satisfies ParameterDefinition;
 export const presenceSurface = {
   id: "presence.surface",
@@ -280,7 +284,6 @@ export const presencePopup = {
   kind: "visual",
   duration: "base",
   ease: "out",
-  distance: "xs",
   scale: "in",
 } as const satisfies ParameterDefinition;
 export const presenceTooltip = {
@@ -296,7 +299,6 @@ export const presenceMenu = {
   kind: "visual",
   duration: "fast",
   ease: "out",
-  distance: "xs",
 } as const satisfies ParameterDefinition;
 export const presenceSheet = {
   id: "presence.sheet",
@@ -405,7 +407,6 @@ export const contentSwitch = {
   kind: "visual",
   duration: "base",
   ease: "out",
-  distance: "xs",
 } as const satisfies ParameterDefinition;
 export const contentMonth = {
   id: "content.month",
@@ -413,7 +414,6 @@ export const contentMonth = {
   kind: "visual",
   duration: "base",
   ease: "out",
-  distance: "sm",
 } as const satisfies ParameterDefinition;
 export const dataUpdate = {
   id: "data.update",
@@ -525,7 +525,6 @@ export interface MotionParameterTokens {
   duration?: Partial<Record<keyof typeof duration, number>>;
   ease?: Partial<Record<keyof typeof ease, readonly [number, number, number, number]>>;
   spring?: Partial<Record<keyof typeof spring, { visualDuration: number; bounce: number }>>;
-  distance?: Partial<Record<keyof typeof distance, number>>;
   scale?: Partial<Record<keyof typeof scale, number>>;
   rotation?: Partial<Record<keyof typeof rotation, number>>;
   stagger?: Partial<Record<keyof typeof stagger, number>>;
@@ -535,7 +534,6 @@ export interface MotionTokenValues {
   duration: Record<keyof typeof duration, number>;
   ease: Record<keyof typeof ease, readonly [number, number, number, number]>;
   spring: Record<keyof typeof spring, { type: "spring"; visualDuration: number; bounce: number }>;
-  distance: Record<keyof typeof distance, number>;
   scale: Record<keyof typeof scale, number>;
   rotation: Record<keyof typeof rotation, number>;
   stagger: Record<keyof typeof stagger, number>;
@@ -557,7 +555,7 @@ const kebab = (name: string) => name.replace(/[A-Z]/g, (char) => `-${char.toLowe
 /** Shared CSS naming/serialization metadata; contains no component bindings or executors. */
 export function motionTokenEntries(): MotionTokenEntry[] {
   const numeric = (
-    group: "duration" | "distance" | "scale" | "rotation" | "stagger",
+    group: "duration" | "scale" | "rotation" | "stagger",
     values: Record<string, number>,
     unit: MotionTokenEntry["unit"],
   ) =>
@@ -570,7 +568,6 @@ export function motionTokenEntries(): MotionTokenEntry[] {
     }));
   return [
     ...numeric("duration", duration, "s"),
-    ...numeric("distance", distance, "px"),
     ...numeric("scale", scale, "number"),
     ...numeric("rotation", rotation, "deg"),
     ...numeric("stagger", stagger, "s"),
@@ -607,7 +604,6 @@ export function defaultMotionTokens(): MotionTokenValues {
     duration: { ...duration },
     ease: { ...ease },
     spring: { ...spring },
-    distance: { ...distance },
     scale: { ...scale },
     rotation: { ...rotation },
     stagger: { ...stagger },
@@ -635,7 +631,7 @@ export interface MotionParameterOptions {
 }
 
 export type ResolvedMotionParameters =
-  | { kind: "visual"; opacity: Transition; spatial: Transition; distance: number; scale: number }
+  | { kind: "visual"; opacity: Transition; spatial: Transition; scale: number }
   | { kind: "color" | "scroll" | "layout" | "geometry" | "reel" | "progress"; transition: Transition }
   | { kind: "press"; transition: Transition; scale: number }
   | { kind: "indicator"; opacity: Transition; spatial: Transition; scale: number; rotation: number }
@@ -739,7 +735,7 @@ export function resolveMotionParameters(
           ease: parameterEase(tokens?.ease?.[preset.ease] ?? ease[preset.ease]),
         };
       }
-      return { kind: "visual", opacity: tween(preset.duration, preset.ease), spatial: zero(), distance: 0, scale: 1 };
+      return { kind: "visual", opacity: tween(preset.duration, preset.ease), spatial: zero(), scale: 1 };
     }
     case "visual": {
       const opacityOnly = form.endsWith("/opacity") || form.includes("/opacity-");
@@ -748,13 +744,6 @@ export function resolveMotionParameters(
         kind: "visual",
         opacity: tween(preset.duration, preset.ease, exit),
         spatial: opacityOnly ? zero() : tween(preset.duration, preset.ease, exit),
-        distance:
-          !opacityOnly && preset.distance
-            ? nonNegative(
-                tokens?.distance?.[preset.distance] ?? distance[preset.distance],
-                `distance.${preset.distance}`,
-              )
-            : 0,
         scale: !opacityOnly && preset.scale ? tokenScale(preset.scale) : 1,
       };
     }

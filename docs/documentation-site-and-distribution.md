@@ -422,7 +422,7 @@ The entrance follows the shared **visible-first** reveal policy of
 | State                                                 | What the reader sees                                                      |
 | ----------------------------------------------------- | ------------------------------------------------------------------------- |
 | SSR HTML, no JS, print, hydration, first commit       | final content; no inline `opacity` / `clip-path` / `filter` / `transform` |
-| A later eligible client insertion (route change)      | one entrance: fade from 0 with `distance.lg` travel on the `reveal` clock |
+| A later eligible client insertion (route change)      | one entrance: fade from 0 with a 24 px rise on the `reveal` clock         |
 | Focus, text selection or a competing mutation         | settled immediately — the entrance never conceals the interaction         |
 | Zero clock / hidden document / print / forced colours | the resting state at once                                                 |
 
@@ -433,7 +433,7 @@ runs, which is also why a fragment scroll needs no entrance trigger (§2.2).
 
 Only a _later_ insertion may enter: the component plays once, on the committed frame that follows a client
 insertion, and never on hydration or the first client commit. The entrance is one opacity channel plus
-`distance.lg` travel on the `reveal` recipe (`duration.base`, `ease.out`); there is no clip wipe and no blur.
+a 24 px rise on the `reveal` recipe (`duration.base`, `ease.out`); there is no clip wipe and no blur.
 A host that contains focus or a text selection, a zero clock, a hidden document, or a
 class/style/attribute mutation all settle it before or instead of painting it.
 An entrance is consumed once: restoring an already-presented document must not re-hide or replay it.

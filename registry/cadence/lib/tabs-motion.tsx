@@ -28,6 +28,12 @@ import { nativeTextContext } from "./text-layout";
 import { useNumberPresentation } from "./use-number-presentation";
 import { useTextPresentation } from "./use-text-presentation";
 
+/**
+ * Panel travel in px: one Tailwind step (`translate-x-1`, 0.25rem). A panel only slides
+ * when the strip already proves room for it along the activation axis.
+ */
+const PANEL_TRAVEL = 4;
+
 function createScope(transaction = createMotionTransaction()) {
   return {
     transaction,
@@ -544,7 +550,7 @@ export function TabsPanelSurface({
     if (revision) {
       let available = visible && (parent?.available() ?? true) && (changed || Boolean(scope?.presented));
       if (cached.current?.revision === revision) {
-        paint.commit(revision, [cached.current.participant], cm, false, available);
+        paint.commit(revision, [cached.current.participant], cm, PANEL_TRAVEL, false, available);
         return;
       }
       const direction = /left|up/.test(state.tabActivationDirection)
@@ -570,12 +576,12 @@ export function TabsPanelSurface({
       )
         available = false;
       if (available && panel && root && direction && root.getAttribute("data-slot") === "tabs") {
-        participant.travel = paint.canTravel(root, node, participant.axis ?? "x", direction, cm.distance.xs);
+        participant.travel = paint.canTravel(root, node, participant.axis ?? "x", direction, PANEL_TRAVEL);
       }
       // Arbitrary panels without an existing paint corridor keep native size
       // and incoming opacity. No duplicate tree or forced viewport is made.
       cached.current = { revision, participant };
-      paint.commit(revision, [participant], cm, false, available);
+      paint.commit(revision, [participant], cm, PANEL_TRAVEL, false, available);
     }
   });
   useLayoutEffect(() => {

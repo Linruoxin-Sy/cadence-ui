@@ -101,11 +101,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
     --motion-source-duration-base: 0.22s;
     --motion-source-duration-slow: 0.32s;
     --motion-source-duration-page: 0.45s;
-    --motion-distance-xs: 4px;
-    --motion-distance-sm: 8px;
-    --motion-distance-md: 12px;
-    --motion-distance-lg: 24px;
-    --motion-distance-xl: 48px;
     --motion-scale-in: 0.96;
     --motion-scale-pop: 1.02;
     --motion-scale-press: 0.97;
@@ -141,11 +136,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
     --motion-source-duration-base: var(--cadence-inherited-motion-source-duration-base, inherit);
     --motion-source-duration-slow: var(--cadence-inherited-motion-source-duration-slow, inherit);
     --motion-source-duration-page: var(--cadence-inherited-motion-source-duration-page, inherit);
-    --motion-distance-xs: var(--cadence-inherited-motion-distance-xs, inherit);
-    --motion-distance-sm: var(--cadence-inherited-motion-distance-sm, inherit);
-    --motion-distance-md: var(--cadence-inherited-motion-distance-md, inherit);
-    --motion-distance-lg: var(--cadence-inherited-motion-distance-lg, inherit);
-    --motion-distance-xl: var(--cadence-inherited-motion-distance-xl, inherit);
     --motion-scale-in: var(--cadence-inherited-motion-scale-in, inherit);
     --motion-scale-pop: var(--cadence-inherited-motion-scale-pop, inherit);
     --motion-scale-press: var(--cadence-inherited-motion-scale-press, inherit);
@@ -261,7 +251,7 @@ Authored intensity is **medium**: An explicitly composed offscreen host enters w
 
 | Phase | Properties | Recipe / tokens | Interruptible |
 | ----- | ---------- | --------------- | ------------- |
-| Explicit offscreen entrance | opacity, transform on registered Reveal host | `reveal/viewport` / `duration.base`, `ease.out`, `distance.md` | yes |
+| Explicit offscreen entrance | opacity, transform on registered Reveal host | `reveal/viewport` / `duration.base`, `ease.out`, 12 px rise at the owner | yes |
 | Unobservable target / zero clock | Visible native endpoint, no observer, delay or hidden state | — | immediate |
 
 The viewport form is implemented by the installed shared controller, not a mount-time Motion initial state.

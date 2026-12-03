@@ -124,11 +124,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
     --motion-source-duration-base: 0.22s;
     --motion-source-duration-slow: 0.32s;
     --motion-source-duration-page: 0.45s;
-    --motion-distance-xs: 4px;
-    --motion-distance-sm: 8px;
-    --motion-distance-md: 12px;
-    --motion-distance-lg: 24px;
-    --motion-distance-xl: 48px;
     --motion-scale-in: 0.96;
     --motion-scale-pop: 1.02;
     --motion-scale-press: 0.97;
@@ -164,11 +159,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
     --motion-source-duration-base: var(--cadence-inherited-motion-source-duration-base, inherit);
     --motion-source-duration-slow: var(--cadence-inherited-motion-source-duration-slow, inherit);
     --motion-source-duration-page: var(--cadence-inherited-motion-source-duration-page, inherit);
-    --motion-distance-xs: var(--cadence-inherited-motion-distance-xs, inherit);
-    --motion-distance-sm: var(--cadence-inherited-motion-distance-sm, inherit);
-    --motion-distance-md: var(--cadence-inherited-motion-distance-md, inherit);
-    --motion-distance-lg: var(--cadence-inherited-motion-distance-lg, inherit);
-    --motion-distance-xl: var(--cadence-inherited-motion-distance-xl, inherit);
     --motion-scale-in: var(--cadence-inherited-motion-scale-in, inherit);
     --motion-scale-pop: var(--cadence-inherited-motion-scale-pop, inherit);
     --motion-scale-press: var(--cadence-inherited-motion-scale-press, inherit);
@@ -994,7 +984,7 @@ Authored intensity is **medium**: Month navigation shifts the bounded month grid
 
 | Phase | Properties | Recipe / form | Interruptible |
 | --- | --- | --- | --- |
-| Month changes | opacity and signed horizontal transform on the actual grid | `data.transition/month-grid`, distance.sm | Yes; latest month replaces the target, without remounting the month tree. |
+| Month changes | opacity and signed horizontal transform on the actual grid | `data.transition/month-grid`, 8 px offset | Yes; latest month replaces the target, without remounting the month tree. |
 | Week-row count changes | clamped block size of the month shell | `geometry.resize/measured` | Yes; the next committed month retargets from the displayed height. |
 | Day and navigation state | background-color and color of the real button | `state.color/css-transition` | Yes; focus, an invalid owner or a caller palette settles that owner's whole paint. |
 | Caption revisions | opacity of changed graphemes on the retained label | `text.change/changed-runs` | Yes; retained runs stay put and the newest label wins. |

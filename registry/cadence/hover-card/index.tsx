@@ -160,7 +160,7 @@ function HoverCardTrigger({ ref, ...props }: PreviewCardPrimitive.Trigger.Props)
 
 /**
  * Motion contract: a preview is a coherent anchored surface, not a second page.
- * The panel fades in with a `distance.xs` approach from the side Base UI resolved
+ * The panel fades in with a 4 px approach from the side Base UI resolved
  * and fades out without moving its anchor; the positioner keeps its coordinates,
  * so collision flips and anchor moves stay native and immediate. A changed preview
  * re-measures its natural width and height once and animates only the shell, and a

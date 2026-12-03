@@ -87,7 +87,7 @@ file first instead of hiding the exception in a component file.
 
 ### 2.1 One authored source, one runtime clock
 
-There is no runtime intensity multiplier and no mode. Durations, distances, easings and springs have
+There is no runtime intensity multiplier and no mode. Durations, easings and springs have
 one authored source in `registry/cadence/lib/motion.ts`, and every action resolves at that authored
 timing. A component that cannot perform an action commits its semantic target immediately instead of
 inventing a quieter variant.
@@ -127,12 +127,18 @@ export const spring = {
   travel: { type: "spring", visualDuration: 0.3, bounce: 0 },
   smooth: { type: "spring", visualDuration: 0.4, bounce: 0 },
   morph: { type: "spring", visualDuration: 0.42, bounce: 0 },
+  sizeCompact: { type: "spring", visualDuration: 0.28, bounce: 0 },
+  sizePanel: { type: "spring", visualDuration: 0.36, bounce: 0 },
 } as const;
 
-export const distance = { xs: 4, sm: 8, md: 12, lg: 24, xl: 48 } as const;
 export const scale = { in: 0.96, pop: 1.02, press: 0.97 } as const;
-export const stagger = { char: 0.012, word: 0.035, item: 0.05 } as const;
+export const rotation = { halfTurn: 180 } as const;
+export const stagger = { char: 0.012, word: 0.035, item: 0.05, reveal: 0.055 } as const;
 ```
+
+There is no `distance` token. How far a surface travels is a property of that surface, not of the
+system: it is written at the element that moves, as a Tailwind translate step where CSS drives the
+transform and as a named constant beside an imperative writer otherwise.
 
 Springs are authored as `visualDuration` + `bounce`, which is time-defined: velocity is discarded on
 interruption. Recipes that must be retargeted mid-flight declare `continuity: "velocity"` and
@@ -178,11 +184,6 @@ change argued in [§3](#3-recipe-catalogue), not a component-local bounce or a l
     --motion-source-duration-base: 0.22s;
     --motion-source-duration-slow: 0.32s;
     --motion-source-duration-page: 0.45s;
-    --motion-distance-xs: 4px;
-    --motion-distance-sm: 8px;
-    --motion-distance-md: 12px;
-    --motion-distance-lg: 24px;
-    --motion-distance-xl: 48px;
     --motion-scale-in: 0.96;
     --motion-scale-pop: 1.02;
     --motion-scale-press: 0.97;
@@ -218,11 +219,6 @@ change argued in [§3](#3-recipe-catalogue), not a component-local bounce or a l
     --motion-source-duration-base: var(--cadence-inherited-motion-source-duration-base, inherit);
     --motion-source-duration-slow: var(--cadence-inherited-motion-source-duration-slow, inherit);
     --motion-source-duration-page: var(--cadence-inherited-motion-source-duration-page, inherit);
-    --motion-distance-xs: var(--cadence-inherited-motion-distance-xs, inherit);
-    --motion-distance-sm: var(--cadence-inherited-motion-distance-sm, inherit);
-    --motion-distance-md: var(--cadence-inherited-motion-distance-md, inherit);
-    --motion-distance-lg: var(--cadence-inherited-motion-distance-lg, inherit);
-    --motion-distance-xl: var(--cadence-inherited-motion-distance-xl, inherit);
     --motion-scale-in: var(--cadence-inherited-motion-scale-in, inherit);
     --motion-scale-pop: var(--cadence-inherited-motion-scale-pop, inherit);
     --motion-scale-press: var(--cadence-inherited-motion-scale-press, inherit);
@@ -278,30 +274,30 @@ or its documented CSS/engine adapter. Recipe identifiers are stable and shared b
 and documentation; a name is not proof that a renderer exists, so declarations and implementation
 ship together.
 
-| Recipe            | Purpose                                                                           | Key parameters                   | Immediate fallback                          |
-| ----------------- | --------------------------------------------------------------------------------- | -------------------------------- | ------------------------------------------- |
-| `reveal`          | Viewport entrance with explicit replay policy                                     | `distance`, `delay`              | Visible immediately; no entrance            |
-| `enter.pop`       | Popovers and cards appearing                                                      | `origin`, `scale`                | Semantic target immediately                 |
-| `exit.fade`       | Element disappearing                                                              | `duration`                       | Removal completes immediately               |
-| `exit.shrink`     | Closing a popover                                                                 | `scale`                          | Removal completes immediately               |
-| `popup.anchored`  | Base UI popups                                                                    | `side`, `align`                  | Placement corrects immediately, no approach |
-| `layout.move`     | List/grid reordering                                                              | `spring`                         | Final position immediately                  |
-| `layout.shared`   | Shared elements (tab indicator, card expansion)                                   | `layoutId` / measured targets    | Final placement immediately                 |
-| `list.stagger`    | Items appearing one by one                                                        | `stagger`, `delayChildren`       | Items visible at once                       |
-| `gesture.drag`    | Drag / swipe to dismiss                                                           | `axis`, `threshold`, `velocity`  | Direct manipulation retained, no settling   |
-| `scroll.progress` | Reading progress, parallax                                                        | `offset`                         | Current value immediately                   |
-| `scroll.navigate` | Navigate to a document section after an explicit link activation                  | measured destination             | Destination immediately                     |
-| `scroll.story`    | Scroll-narrative timeline                                                         | `trigger`, `scrub`               | End state directly                          |
-| `text.reveal`     | Headline reveals word by word / line by line                                      | `by`, `stagger`                  | Whole block immediately                     |
-| `text.change`     | Changed-only native display text                                                  | `locale`, `granularity`          | Exact native text immediately               |
-| `text.split`      | Character by character (GSAP)                                                     | `type`                           | Shown as a whole                            |
-| `number.roll`     | Explicit independently committed numeric changes                                  | `locales`, `format`, `direction` | Exact current value immediately             |
-| `data.transition` | Data surfaces changing state in place                                             | `loop`, `form`                   | Static loop, engine geometry immediate      |
-| `state.morph`     | A control's own state changing in place (check tick, radio dot, switch thumb)     | `axis`, `scale`                  | Final indicator immediately                 |
-| `state.color`     | Explicit surface/foreground colour feedback                                       | scoped properties, fast tween    | Focus and invalid paint commit immediately  |
-| `geometry.resize` | A control's measured width/height following its content                           | `axis`, `min`                    | Final size immediately                      |
-| `handoff`         | A value flying from a source that unmounts to a destination that mounts elsewhere | `origin`                         | Destination state immediately               |
-| `feedback.press`  | Press feedback                                                                    | `scale`                          | Colour change only                          |
+| Recipe            | Purpose                                                                           | Key parameters                      | Immediate fallback                          |
+| ----------------- | --------------------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------- |
+| `reveal`          | Viewport entrance with explicit replay policy                                     | `delay` (the owner writes the rise) | Visible immediately; no entrance            |
+| `enter.pop`       | Popovers and cards appearing                                                      | `origin`, `scale`                   | Semantic target immediately                 |
+| `exit.fade`       | Element disappearing                                                              | `duration`                          | Removal completes immediately               |
+| `exit.shrink`     | Closing a popover                                                                 | `scale`                             | Removal completes immediately               |
+| `popup.anchored`  | Base UI popups                                                                    | `side`, `align`                     | Placement corrects immediately, no approach |
+| `layout.move`     | List/grid reordering                                                              | `spring`                            | Final position immediately                  |
+| `layout.shared`   | Shared elements (tab indicator, card expansion)                                   | `layoutId` / measured targets       | Final placement immediately                 |
+| `list.stagger`    | Items appearing one by one                                                        | `stagger`, `delayChildren`          | Items visible at once                       |
+| `gesture.drag`    | Drag / swipe to dismiss                                                           | `axis`, `threshold`, `velocity`     | Direct manipulation retained, no settling   |
+| `scroll.progress` | Reading progress, parallax                                                        | `offset`                            | Current value immediately                   |
+| `scroll.navigate` | Navigate to a document section after an explicit link activation                  | measured destination                | Destination immediately                     |
+| `scroll.story`    | Scroll-narrative timeline                                                         | `trigger`, `scrub`                  | End state directly                          |
+| `text.reveal`     | Headline reveals word by word / line by line                                      | `by`, `stagger`                     | Whole block immediately                     |
+| `text.change`     | Changed-only native display text                                                  | `locale`, `granularity`             | Exact native text immediately               |
+| `text.split`      | Character by character (GSAP)                                                     | `type`                              | Shown as a whole                            |
+| `number.roll`     | Explicit independently committed numeric changes                                  | `locales`, `format`, `direction`    | Exact current value immediately             |
+| `data.transition` | Data surfaces changing state in place                                             | `loop`, `form`                      | Static loop, engine geometry immediate      |
+| `state.morph`     | A control's own state changing in place (check tick, radio dot, switch thumb)     | `axis`, `scale`                     | Final indicator immediately                 |
+| `state.color`     | Explicit surface/foreground colour feedback                                       | scoped properties, fast tween       | Focus and invalid paint commit immediately  |
+| `geometry.resize` | A control's measured width/height following its content                           | `axis`, `min`                       | Final size immediately                      |
+| `handoff`         | A value flying from a source that unmounts to a destination that mounts elsewhere | `origin`                            | Destination state immediately               |
+| `feedback.press`  | Press feedback                                                                    | `scale`                             | Colour change only                          |
 
 ### 3.1 What is not a recipe
 
@@ -391,7 +387,6 @@ export type Recipe =
 
 export function useCadenceMotion(): {
   transition(recipe: Recipe, options?: { delay?: number; duration?: number }): Transition;
-  distance: typeof distance;
   spring: typeof spring;
   scope: MotionScopeSnapshot;
   parameters(binding: MotionParameterBinding, options?: MotionParameterOptions): ResolvedMotionParameters;
@@ -513,7 +508,8 @@ Send back without discussion:
 - A generic effect applied to a family because they share a category.
 - Motion that does not name a cause, an owner or an interruption outcome.
 - Two writers on one property, or a wrapper that changes native semantics.
-- A duration, easing or distance literal outside the shared token source.
+- A duration, easing, scale or spring literal outside the shared token source.
+- A travel offset read from a central table instead of written by the surface that moves.
 - An entrance that delays focus, validation, error text or native editing.
 - A loop that keeps running while hidden, or a reel that animates a value nobody can read.
 - A copied constant or a duplicated table instead of a link to its owning document.

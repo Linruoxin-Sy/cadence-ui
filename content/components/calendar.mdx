@@ -805,7 +805,7 @@ Authored intensity is **medium**: Month navigation shifts the bounded month grid
 
 | Phase | Properties | Recipe / form | Interruptible |
 | --- | --- | --- | --- |
-| Month changes | opacity and signed horizontal transform on the actual grid | `data.transition/month-grid`, distance.sm | Yes; latest month replaces the target, without remounting the month tree. |
+| Month changes | opacity and signed horizontal transform on the actual grid | `data.transition/month-grid`, 8 px offset | Yes; latest month replaces the target, without remounting the month tree. |
 | Week-row count changes | clamped block size of the month shell | `geometry.resize/measured` | Yes; the next committed month retargets from the displayed height. |
 | Day and navigation state | background-color and color of the real button | `state.color/css-transition` | Yes; focus, an invalid owner or a caller palette settles that owner's whole paint. |
 | Caption revisions | opacity of changed graphemes on the retained label | `text.change/changed-runs` | Yes; retained runs stay put and the newest label wins. |

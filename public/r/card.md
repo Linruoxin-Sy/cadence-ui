@@ -16,8 +16,9 @@
 npx shadcn@latest add @cadence/card
 ```
 
-Usage, Action in the header, Content-sized and Section boundaries also render
-[Button](/components/button). Install it when copying those compositions:
+Usage and Content-sized render [Button](/components/button); Action in the header and Section
+boundaries style their links with its `buttonVariants` export. Install it when copying those
+compositions:
 
 ```install
 npx shadcn@latest add @cadence/button
@@ -133,11 +134,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
     --motion-source-duration-base: 0.22s;
     --motion-source-duration-slow: 0.32s;
     --motion-source-duration-page: 0.45s;
-    --motion-distance-xs: 4px;
-    --motion-distance-sm: 8px;
-    --motion-distance-md: 12px;
-    --motion-distance-lg: 24px;
-    --motion-distance-xl: 48px;
     --motion-scale-in: 0.96;
     --motion-scale-pop: 1.02;
     --motion-scale-press: 0.97;
@@ -173,11 +169,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
     --motion-source-duration-base: var(--cadence-inherited-motion-source-duration-base, inherit);
     --motion-source-duration-slow: var(--cadence-inherited-motion-source-duration-slow, inherit);
     --motion-source-duration-page: var(--cadence-inherited-motion-source-duration-page, inherit);
-    --motion-distance-xs: var(--cadence-inherited-motion-distance-xs, inherit);
-    --motion-distance-sm: var(--cadence-inherited-motion-distance-sm, inherit);
-    --motion-distance-md: var(--cadence-inherited-motion-distance-md, inherit);
-    --motion-distance-lg: var(--cadence-inherited-motion-distance-lg, inherit);
-    --motion-distance-xl: var(--cadence-inherited-motion-distance-xl, inherit);
     --motion-scale-in: var(--cadence-inherited-motion-scale-in, inherit);
     --motion-scale-pop: var(--cadence-inherited-motion-scale-pop, inherit);
     --motion-scale-press: var(--cadence-inherited-motion-scale-press, inherit);
@@ -307,7 +298,7 @@ export function ChangingCard() {
 
 ## Action in the header
 
-`CardHeader` uses two columns when `CardAction` is present. Keep the action a real link or button; the card surface itself is not a keyboard control.
+`CardHeader` uses two columns when `CardAction` is present. Keep the action a real link or button; the card surface itself is not a keyboard control. A navigation action stays an anchor styled with `buttonVariants`: rendering it through Button's `render` would give the link button semantics.
 
 <ComponentExample name="header-action" />
 
@@ -315,9 +306,8 @@ export function ChangingCard() {
 "use client";
 
 import { useRef, useState } from "react";
-import { Badge } from "@/components/cadence/badge";
-import { Button } from "@/components/cadence/button";
-import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/cadence/card";
+import { buttonVariants } from "@/components/cadence/button";
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/cadence/card";
 
 export function CardHeaderAction() {
   return (
@@ -325,7 +315,7 @@ export function CardHeaderAction() {
       <CardHeader>
         <CardTitle>Workspace setup</CardTitle>
         <CardDescription>Connect your first project.</CardDescription>
-        <CardAction><Button size="sm" variant="outline" render={<a href="/docs/installation" />}>Setup</Button></CardAction>
+        <CardAction><a className={buttonVariants({ variant: "outline", size: "sm" })} href="/docs/installation">Setup</a></CardAction>
       </CardHeader>
       <CardContent>Install a component to get started.</CardContent>
     </Card>
@@ -407,8 +397,7 @@ Add `border-b` to the header and `border-t` to the footer. The parts already adj
 "use client";
 
 import { useRef, useState } from "react";
-import { Badge } from "@/components/cadence/badge";
-import { Button } from "@/components/cadence/button";
+import { buttonVariants } from "@/components/cadence/button";
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/cadence/card";
 
 export function CardBoundaries() {
@@ -416,7 +405,7 @@ export function CardBoundaries() {
     <Card className="w-full max-w-sm">
       <CardHeader className="border-b"><CardTitle>Release notes</CardTitle><CardDescription>Review the latest changes.</CardDescription></CardHeader>
       <CardContent>Components, fixes and documentation updates.</CardContent>
-      <CardFooter className="border-t"><Button variant="outline" render={<a href="/docs/changelog" />}>Read changelog</Button></CardFooter>
+      <CardFooter className="border-t"><a className={buttonVariants({ variant: "outline" })} href="/docs/changelog">Read changelog</a></CardFooter>
     </Card>
   );
 }
