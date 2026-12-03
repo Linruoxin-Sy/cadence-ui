@@ -97,6 +97,8 @@ export function createContentTransition(transaction = createMotionTransaction())
       revision: MotionRevision,
       paints: readonly ContentPaint[],
       cm: CadenceMotion,
+      /** The owner's own offset in px; the resolver no longer supplies one. */
+      travel: number,
       month = false,
       available = true,
     ) {
@@ -152,7 +154,7 @@ export function createContentTransition(transaction = createMotionTransaction())
                 []),
           ),
         );
-        const travel =
+        const travelling =
           paint.travel &&
           !["transform", "translate", "rotate", "scale"].some((property) => native.has(property)) &&
           css.transform === "none" &&
@@ -161,8 +163,8 @@ export function createContentTransition(transaction = createMotionTransaction())
           css.scale === "none";
         const opacity = Number(css.opacity);
         const fade = node.style.opacity === "" && !native.has("opacity");
-        const start = sampled.get(node) ?? { opacity: 0, offset: paint.direction * parameters.distance };
-        const properties = [...(fade ? ["opacity"] : []), ...(travel ? ["transform"] : [])];
+        const start = sampled.get(node) ?? { opacity: 0, offset: paint.direction * travel };
+        const properties = [...(fade ? ["opacity"] : []), ...(travelling ? ["transform"] : [])];
         if (!properties.length) {
           registration.dispose();
           continue;

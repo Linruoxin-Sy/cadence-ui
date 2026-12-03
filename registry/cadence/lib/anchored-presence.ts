@@ -14,6 +14,13 @@ export type AnchoredPresenceCommit = {
 };
 
 /**
+ * How far an anchored surface approaches from its anchor side, in px. One Tailwind
+ * step (`translate-x-1` / `translate-y-1`, 0.25rem). The sign comes from the resolved
+ * side at commit time, so the offset cannot be a static class on the surface.
+ */
+const APPROACH = 4;
+
+/**
  * The panel approaches from the anchor side of its resting box: it starts on the
  * edge that touches the trigger and arrives at its placed position. Four cases,
  * expressed as a unit direction on the visual layer only.
@@ -125,7 +132,7 @@ export function createAnchoredPresence(node: HTMLElement, menuPreset = false) {
       const immediate = blocked || clock.opacity.duration === 0;
       // A default open may focus a child or the popup itself. Never delay that.
       if (input.open && (immediate || node.contains(node.ownerDocument.activeElement))) return;
-      const travel = input.open && !immediate && enter.distance > 0 ? approachDirection(node) : null;
+      const travel = input.open && !immediate && Number(enter.spatial.duration) > 0 ? approachDirection(node) : null;
       const spatial = travel && css.transform === "none" && css.translate === "none" && css.scale === "none";
       if (callerOwnsPaint(node, css, handles)) return;
       const revision = transaction.revision("presence", input.open, node);
@@ -156,9 +163,7 @@ export function createAnchoredPresence(node: HTMLElement, menuPreset = false) {
             [
               {
                 transform:
-                  travel[0] === 0
-                    ? `translateY(${travel[1] * enter.distance}px)`
-                    : `translateX(${travel[0] * enter.distance}px)`,
+                  travel[0] === 0 ? `translateY(${travel[1] * APPROACH}px)` : `translateX(${travel[0] * APPROACH}px)`,
               },
               { transform: "none" },
             ],

@@ -123,11 +123,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
     --motion-source-duration-base: 0.22s;
     --motion-source-duration-slow: 0.32s;
     --motion-source-duration-page: 0.45s;
-    --motion-distance-xs: 4px;
-    --motion-distance-sm: 8px;
-    --motion-distance-md: 12px;
-    --motion-distance-lg: 24px;
-    --motion-distance-xl: 48px;
     --motion-scale-in: 0.96;
     --motion-scale-pop: 1.02;
     --motion-scale-press: 0.97;
@@ -163,11 +158,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
     --motion-source-duration-base: var(--cadence-inherited-motion-source-duration-base, inherit);
     --motion-source-duration-slow: var(--cadence-inherited-motion-source-duration-slow, inherit);
     --motion-source-duration-page: var(--cadence-inherited-motion-source-duration-page, inherit);
-    --motion-distance-xs: var(--cadence-inherited-motion-distance-xs, inherit);
-    --motion-distance-sm: var(--cadence-inherited-motion-distance-sm, inherit);
-    --motion-distance-md: var(--cadence-inherited-motion-distance-md, inherit);
-    --motion-distance-lg: var(--cadence-inherited-motion-distance-lg, inherit);
-    --motion-distance-xl: var(--cadence-inherited-motion-distance-xl, inherit);
     --motion-scale-in: var(--cadence-inherited-motion-scale-in, inherit);
     --motion-scale-pop: var(--cadence-inherited-motion-scale-pop, inherit);
     --motion-scale-press: var(--cadence-inherited-motion-scale-press, inherit);
@@ -221,7 +211,7 @@ including helpers not imported by Hover Card directly. The provider files and
 `CadenceProvider` wrapper.
 
 Complete the base theme setup linked above and ensure Tailwind scans the
-copied files. Include the Cadence easing and motion-distance tokens used by the
+copied files. Include the Cadence easing tokens used by the
 panel. No additional item-specific CSS or external asset is required.
 The card fades in with a short approach from its resolved side and
 transitions its measured size, colour and primitive content display at the
@@ -501,7 +491,7 @@ Each portal surface resolves its own token clock. A nested provider inherits wha
 
 The panel approaches from the side Base UI resolved instead of sliding across the positioner's coordinates:
 `sideOffset` and `alignOffset` stay geometry, the positioner keeps its own coordinates, and a collision flip settles
-the panel on its new side rather than animating through the old one. The approach reads the `distance.xs` token, so
+the panel on its new side rather than animating through the old one. The approach reads the panel's own 4 px offset, so
 no distance literal is written here. Unlike `popover`, a hover card is entered by intent rather than by an explicit
 click, so the approach is a short arrival at the edge the positioner already lined up and it never delays the
 trigger's own hover/focus behaviour: Base UI keeps portal, delay, traversal, dismissal and completion ownership.

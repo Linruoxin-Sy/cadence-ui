@@ -138,10 +138,11 @@ These apply to every contract; a local file may add stricter rules, never weaker
 ## 4. Parameter review
 
 A contract may select a reviewed preset and supply measured targets or semantic direction. It may not
-supply new literal durations, easing tuples, distances, scales or physical constants, and it may
-narrow a preset's optional properties but never widen them. Rhythm may differ between components;
-ownership, interruption, readability and native behaviour may not. The preset catalogue owns the
-values and the override order.
+supply new literal durations, easing tuples, scales or physical constants, and it may narrow a
+preset's optional properties but never widen them. Travel amplitude is not a token: the contract states
+how far its surface moves and the surface writes that offset itself. Rhythm may differ between
+components; ownership, interruption, readability and native behaviour may not. The preset catalogue
+owns the values and the override order.
 
 ## 5. Catalogue
 

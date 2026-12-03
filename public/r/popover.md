@@ -124,11 +124,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
     --motion-source-duration-base: 0.22s;
     --motion-source-duration-slow: 0.32s;
     --motion-source-duration-page: 0.45s;
-    --motion-distance-xs: 4px;
-    --motion-distance-sm: 8px;
-    --motion-distance-md: 12px;
-    --motion-distance-lg: 24px;
-    --motion-distance-xl: 48px;
     --motion-scale-in: 0.96;
     --motion-scale-pop: 1.02;
     --motion-scale-press: 0.97;
@@ -164,11 +159,6 @@ Merge the CSS from [cadence-theme](https://cadence.dev/r/cadence-theme.json) int
     --motion-source-duration-base: var(--cadence-inherited-motion-source-duration-base, inherit);
     --motion-source-duration-slow: var(--cadence-inherited-motion-source-duration-slow, inherit);
     --motion-source-duration-page: var(--cadence-inherited-motion-source-duration-page, inherit);
-    --motion-distance-xs: var(--cadence-inherited-motion-distance-xs, inherit);
-    --motion-distance-sm: var(--cadence-inherited-motion-distance-sm, inherit);
-    --motion-distance-md: var(--cadence-inherited-motion-distance-md, inherit);
-    --motion-distance-lg: var(--cadence-inherited-motion-distance-lg, inherit);
-    --motion-distance-xl: var(--cadence-inherited-motion-distance-xl, inherit);
     --motion-scale-in: var(--cadence-inherited-motion-scale-in, inherit);
     --motion-scale-pop: var(--cadence-inherited-motion-scale-pop, inherit);
     --motion-scale-press: var(--cadence-inherited-motion-scale-press, inherit);
@@ -222,7 +212,7 @@ The provider files and `motion` package are required imports even when you
 omit the optional provider wrapper.
 
 Complete the base theme setup linked above and ensure Tailwind scans the
-copied files. Include the Cadence easing, motion-scale and motion-distance
+copied files. Include the Cadence easing and motion-scale
 tokens used by the panel. No additional item-specific CSS or external asset is required.
 The panel fades in with a short approach from its resolved side and
 transitions its measured size, colour and title/description display at the
@@ -727,7 +717,7 @@ Each portal surface keeps the token scope it was opened in, and a nested provide
 The panel approaches from the side Base UI resolved instead of sliding across the positioner's coordinates:
 `sideOffset` and `alignOffset` stay geometry, the positioner keeps its own transform and `--transform-origin`, and a
 collision flip settles the panel on its new side rather than animating through the old one. The approach reads the
-`distance.xs` token, so no distance literal is written here. Base UI keeps portal, focus, dismissal and completion
+a 4 px offset of its own, so the travel never comes from a shared table. Base UI keeps portal, focus, dismissal and completion
 ownership; focus, activation or selection inside an entering panel settles that panel immediately, and closing it
 leaves independent updates on its external trigger intact.
 

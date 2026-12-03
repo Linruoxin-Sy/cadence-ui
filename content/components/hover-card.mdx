@@ -35,7 +35,7 @@ including helpers not imported by Hover Card directly. The provider files and
 `CadenceProvider` wrapper.
 
 Complete the base theme setup linked above and ensure Tailwind scans the
-copied files. Include the Cadence easing and motion-distance tokens used by the
+copied files. Include the Cadence easing tokens used by the
 panel. No additional item-specific CSS or external asset is required.
 The card fades in with a short approach from its resolved side and
 transitions its measured size, colour and primitive content display at the
@@ -315,7 +315,7 @@ Each portal surface resolves its own token clock. A nested provider inherits wha
 
 The panel approaches from the side Base UI resolved instead of sliding across the positioner's coordinates:
 `sideOffset` and `alignOffset` stay geometry, the positioner keeps its own coordinates, and a collision flip settles
-the panel on its new side rather than animating through the old one. The approach reads the `distance.xs` token, so
+the panel on its new side rather than animating through the old one. The approach reads the panel's own 4 px offset, so
 no distance literal is written here. Unlike `popover`, a hover card is entered by intent rather than by an explicit
 click, so the approach is a short arrival at the edge the positioner already lined up and it never delays the
 trigger's own hover/focus behaviour: Base UI keeps portal, delay, traversal, dismissal and completion ownership.

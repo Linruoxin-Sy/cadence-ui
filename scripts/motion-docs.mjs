@@ -62,7 +62,9 @@ function tableRecipes(markdown, heading, catalogue, label, guide = false) {
       const codes = [...cell.matchAll(/`([^`]+)`/g)].map((match) => match[1]);
       const found = codes
         .map((code) => code.split("/")[0])
-        .filter((code) => !/^(duration|ease|spring|distance)\./.test(code) && /^[a-z][a-z.]*$/.test(code));
+        .filter(
+          (code) => !/^(duration|ease|spring|scale|rotation|stagger)\./.test(code) && /^[a-z][a-z.]*$/.test(code),
+        );
       if (!guide)
         for (const code of codes) {
           const [recipe, form, extra] = code.split("/");

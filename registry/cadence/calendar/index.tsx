@@ -318,8 +318,13 @@ type CalendarScope = {
   months: Set<object>;
 };
 const CalendarScopeContext = React.createContext<CalendarScope | null>(null);
+/**
+ * Month-grid travel in px: two Tailwind steps (`translate-x-2`, 0.5rem). The grid slides
+ * on the axis the resolved month moves, so the sign lives at this call site.
+ */
+const MONTH_TRAVEL = 8;
 const gridClock = (cm: CadenceMotion) =>
-  JSON.stringify([cm.parameters(bindMotionParameters(contentMonth, "data.transition/month-grid")), cm.distance.sm]);
+  JSON.stringify(cm.parameters(bindMotionParameters(contentMonth, "data.transition/month-grid")));
 const paintClock = (cm: CadenceMotion) => {
   const parameters = cm.parameters(bindMotionParameters(contentMonth, "data.transition/month-grid"));
   return parameters.kind === "visual" && parameters.opacity.duration !== 0;
@@ -456,13 +461,20 @@ function CalendarMonthGrid({ style, ...props }: MonthGridProps) {
       changed && paintClock(cm) && !scope.callerAnimated && Boolean(host?.isConnected) && scope.available(true);
     const rtl = scope.element && getComputedStyle(scope.element).direction === "rtl";
     const sign = direction * (rtl ? -1 : 1);
-    const distance = cm.distance.sm;
+    const distance = MONTH_TRAVEL;
     // Existing root padding supplies a bounded paint corridor; no scroll or
     // clipping policy is added and no date control is duplicated.
     const travel = Boolean(available && scope.element && paint.canTravel(scope.element, node, "x", sign, distance));
     cached.current = [{ host: node, direction: sign, travel }];
     if (changed && !available) paint.cancel();
-    paint.commit(scope.transaction.revision("content", `${month}/${clock}`, node), cached.current, cm, true, available);
+    paint.commit(
+      scope.transaction.revision("content", `${month}/${clock}`, node),
+      cached.current,
+      cm,
+      MONTH_TRAVEL,
+      true,
+      available,
+    );
   });
   React.useLayoutEffect(() => {
     if (!scope) return;

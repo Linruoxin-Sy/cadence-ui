@@ -34,6 +34,11 @@ import { useNumberPresentation } from "../lib/use-number-presentation";
 import { useTextPresentation } from "../lib/use-text-presentation";
 
 const committed = typeof window === "undefined" ? useEffect : useLayoutEffect;
+/**
+ * Shared-panel travel in px: one Tailwind step (`translate-x-1`, 0.25rem) at this
+ * trigger. Only the entering content moves; the shell follows the measured destination.
+ */
+const PANEL_TRAVEL = 4;
 
 /**
  * A retained panel needs a surface that outlives the popup. Base UI's Portal drops
@@ -533,11 +538,12 @@ function NavigationMenuPositioner({
     const travel =
       direction !== 0 &&
       Boolean(popup) &&
-      paint.canTravel(popup as HTMLElement, viewport.node, axis, direction, cm.distance.xs);
+      paint.canTravel(popup as HTMLElement, viewport.node, axis, direction, PANEL_TRAVEL);
     paint.commit(
       transaction.revision("content", `${contentKey}|${axis}|${direction}`, node),
       [{ host: viewport.node, direction, axis, travel }],
       cm,
+      PANEL_TRAVEL,
       false,
       state.open && !state.starting,
     );

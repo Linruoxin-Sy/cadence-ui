@@ -18,6 +18,12 @@ import { createMotionTransaction, type MotionLease } from "./motion-transaction"
 import type { CadenceMotion } from "./provider";
 
 const committed = typeof window === "undefined" ? useEffect : useLayoutEffect;
+/**
+ * Page-level entrance travel in px. Six Tailwind steps (`translate-y-6`, 1.5rem), which
+ * is the largest offset this wrapper will ever need; a surface that wants a different
+ * distance writes its own.
+ */
+const ENTRANCE_TRAVEL = 24;
 const subscribe = () => () => {};
 export function createPresentationScope(node?: RefObject<HTMLElement | SVGElement | null>) {
   return {
@@ -130,7 +136,7 @@ export function usePresenceEntrance(
       const end: Keyframe = { opacity: css.opacity };
       const start: Keyframe = { opacity: from ?? 0 };
       if (travel) {
-        Object.assign(start, { transform: `translateY(${current.distance.lg}px)` });
+        Object.assign(start, { transform: `translateY(${ENTRANCE_TRAVEL}px)` });
         Object.assign(end, { transform: css.transform });
       }
       let handle: Animation | null = null;
