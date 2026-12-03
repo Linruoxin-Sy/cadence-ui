@@ -139,6 +139,27 @@ interruption. Recipes that must be retargeted mid-flight declare `continuity: "v
 `transitionFor()` restates the token as `stiffness`/`damping`/`mass`. A recipe that
 needs continuity is argued for in the §3 table, never switched on in a component.
 
+#### Choosing a spring
+
+A component chooses a spring by what the element reports, not by which property it animates. These
+three rules decide it, so a reviewer can reject a choice by citing one instead of arguing taste.
+
+1. **Anything that reports state settles without overshoot.** A thumb, a disclosure height, a panel
+   width, a progress fill and a changed value all land on their target. `snappy`, `travel`, `smooth`,
+   `morph`, `sizeCompact` and `sizePanel` carry `bounce: 0`, and a spring written for a state reporter
+   keeps it: an overshoot displays a state that is briefly not true.
+2. **Feedback takes the shortest spring that stays legible.** `press` answers a press, `snappy`
+   answers a compact indicator or a selection thumb, and `morph` carries one shared highlight between
+   positions. A longer spring on the same cause reads as lag; a shorter one finishes before it is
+   understood.
+3. **Visible bounce belongs to `press` alone.** It is the only token with a non-zero bounce, and it
+   writes the component's chosen feedback layer — never the hit target, never the geometry a popup is
+   positioned against. Where scaling the press would move either, the press takes colour feedback
+   instead.
+
+These rules constrain a selection; they never add one. A recipe with no fitting spring is a recipe
+change argued in [§3](#3-recipe-catalogue), not a component-local bounce or a literal duration.
+
 ### 2.3 CSS-side exposure
 
 ```css
