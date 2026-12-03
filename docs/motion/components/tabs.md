@@ -62,6 +62,21 @@ Use the [shared contract](../README.md) and [preset definitions](../presets.md).
 | Indicator theme/variant paint changes / persistent list marker   | Eligible scoped surface/border colour on its separate decorative region; no second trigger active fill.                                                      | `tabs.indicator.colour` → `state.color` → `state.color/surface`                                                                       |
 | List variant/theme paint changes / TabsList track                | Eligible scoped track background/border colour under the actual-region gate below; shape and orientation changes use final native layout.                    | `tabs.list.colour` → `state.color` → `state.color/surface`                                                                            |
 
+## Timeline
+
+Changing the active value owns three tracks. They share one start on purpose.
+
+| start   | track   | target                     | from → to                                              | preset → recipe                   | interrupt |
+| ------- | ------- | -------------------------- | ------------------------------------------------------ | --------------------------------- | --------- |
+| `0`     | lead    | `indicator` place + extent | current → selected trigger's box                       | `morph` → `layout.selection`      | retarget  |
+| `0–220` | support | `panel` paint              | opacity 0 → 1, 4 px → 0 along the activation direction | `—` → `content.switch`            | retarget  |
+| `0`     | support | `panel` block size         | current → natural                                      | `responsive` → `geometry.compact` | retarget  |
+
+The shared start is the decision, not an omission: the marker is the cause and the panel is its
+consequence, so a delayed panel would read as a second, unrelated selection. Direction is carried by the
+4 px offset and the marker's path, never by timing. No track waits for another, and no trigger staggers
+against its neighbours — a stagger here would look like a queue of selections.
+
 The marker's surface/border paint belongs to `indicator.colour`, anchored to its actual TabsList
 host. The distinct list track belongs to `list.colour`; it does not add a selected-item fill. Trigger foreground/hover/disabled paint belongs to `trigger.colour`; neither writes the other's
 active fill. A list variant change commits its final shape/layout immediately and rebases the marker,

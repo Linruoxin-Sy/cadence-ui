@@ -122,7 +122,7 @@ export const ease = {
 } as const;
 
 export const spring = {
-  press: { type: "spring", visualDuration: 0.24, bounce: 0.12 },
+  press: { type: "spring", visualDuration: 0.24, bounce: 0 },
   snappy: { type: "spring", visualDuration: 0.26, bounce: 0 },
   travel: { type: "spring", visualDuration: 0.3, bounce: 0 },
   smooth: { type: "spring", visualDuration: 0.4, bounce: 0 },
@@ -151,17 +151,19 @@ A component chooses a spring by what the element reports, not by which property 
 three rules decide it, so a reviewer can reject a choice by citing one instead of arguing taste.
 
 1. **Anything that reports state settles without overshoot.** A thumb, a disclosure height, a panel
-   width, a progress fill and a changed value all land on their target. `snappy`, `travel`, `smooth`,
-   `morph`, `sizeCompact` and `sizePanel` carry `bounce: 0`, and a spring written for a state reporter
-   keeps it: an overshoot displays a state that is briefly not true.
+   width, a progress fill and a changed value all land on their target. Every spring token carries
+   `bounce: 0`, and a spring written for a state reporter keeps it: an overshoot displays a state that
+   is briefly not true.
 2. **Feedback takes the shortest spring that stays legible.** `press` answers a press, `snappy`
    answers a compact indicator or a selection thumb, and `morph` carries one shared highlight between
    positions. A longer spring on the same cause reads as lag; a shorter one finishes before it is
    understood.
-3. **Visible bounce belongs to `press` alone.** It is the only token with a non-zero bounce, and it
-   writes the component's chosen feedback layer — never the hit target, never the geometry a popup is
-   positioned against. Where scaling the press would move either, the press takes colour feedback
-   instead.
+3. **No routine motion overshoots.** No token carries a non-zero bounce, so the choice is never "which
+   spring bounces"; a visible rebound belongs to a celebration or a physical toy, which is not a
+   catalogue capability and would take its own reviewed recipe. `press` carried 0.12 until it was
+   removed: at 3 % scale the rebound is not legible enough to justify the anchored-popup exception it
+   forced. Where scaling the press would move the hit target or the geometry a popup is positioned
+   against, the press takes colour feedback instead.
 
 These rules constrain a selection; they never add one. A recipe with no fitting spring is a recipe
 change argued in [§3](#3-recipe-catalogue), not a component-local bounce or a literal duration.
@@ -193,7 +195,7 @@ change argued in [§3](#3-recipe-catalogue), not a component-local bounce or a l
     --motion-stagger-item: 0.05s;
     --motion-stagger-reveal: 0.055s;
     --motion-spring-press-duration: 0.24s;
-    --motion-spring-press-bounce: 0.12;
+    --motion-spring-press-bounce: 0;
     --motion-spring-snappy-duration: 0.26s;
     --motion-spring-snappy-bounce: 0;
     --motion-spring-travel-duration: 0.3s;

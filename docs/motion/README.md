@@ -47,7 +47,8 @@ The current source and manifest establish the public surface.
 2. **Capability ownership:** all six baseline capabilities assessed individually, with cause,
    responsible part and relationship. Split a row when different parts differ.
 3. **Choreography:** per action, its trigger/owner, the behaviour at the authored timing and a binding
-   to a named preset and recipe/form.
+   to a named preset and recipe/form. An action with three or more tracks also gets a row in the
+   `## Timeline` section that follows (§2.3).
 4. **Interruption and lifecycle:** rapid revisions, reversal and reopen, close/unmount, direct input,
    a zero clock and token changes, and the engine's cancellation responsibility.
 5. **Geometry and performance:** animated axes, measured natural content, constraints, text reflow
@@ -105,6 +106,52 @@ Do not turn every built-in label into composed behaviour. Known owned plain stri
 direct numeric display values use the shared helpers by default. Mixed JSX, rich content, links,
 render callbacks and external labels keep their structure and opt into explicit composition.
 Numeric-looking strings, dates, code, identifiers and OTP characters are not counters.
+
+## 2.3 Timeline
+
+A choreography row names who owns a property and which preset drives it. It does not say when. Where an
+action has three or more tracks, the contract carries a `## Timeline` section immediately after
+Choreography, and that section is the only place in the file where a structural number may appear. It is
+a separate section rather than a second table inside Choreography, because the checker requires exactly
+one action table there and because the ordering question deserves its own reading.
+
+| Column      | Content                                                                         |
+| ----------- | ------------------------------------------------------------------------------- |
+| `start`     | offset from the action's clock in ms; `0` unless deliberately staggered         |
+| `track`     | `lead`, `support`, `engine` or `loop`                                           |
+| `target`    | `element.property`, using the part names from the contract block                |
+| `from → to` | endpoints; a share of the element's own size for travel, never a guessed px sum |
+| `preset`    | `name → preset` for a spring track, `— → preset` for a tween track              |
+| `interrupt` | `reverse`, `retarget`, `settle`, `restart` or `ignore`                          |
+
+A track is one preset assignment, not one property: a preset that has an exit and an entry phase is still
+one track. An action with one or two tracks is fully described by its choreography row. From three tracks
+upward the action carries a table, because only then can the row no longer say which track finishes first.
+
+The row kind is read from how `start` is written, because the columns cannot mean the same thing for
+every engine. A table that pretends a spring has an end time is worse than prose, because it looks
+checkable.
+
+- **tween** — `0–160`: a real interval; a duration token owns both ends.
+- **spring** — a bare offset, `0`: no end follows, because `visualDuration` is a feel rather than a
+  deadline. The missing end is the signal, not an omission.
+- **engine** — `native`: the primitive owns the clock. The row declares the overlap and the exemption; it
+  does not author them.
+- **loop** — `period 1.2s`, only while visible and active.
+
+Four rules govern the table.
+
+- **Numbers have an owner.** A number is either a token reference, written as its preset name and never
+  expanded, or a structural number: a phase offset, a travel amplitude, a `transform-origin`. A bare
+  token value (`220`, `0.4`, a `cubic-bezier`) in a component file is a defect, not a detail.
+- **One lead per action.** Exactly one `lead` track. Every `support` track starts at an offset the lead
+  can justify and finishes inside the lead's window, or the row states why it cannot.
+- **Exit is shorter than entry.** The exit budget of a cause is strictly smaller than its entry budget.
+  The only exemption is a primitive clock that cannot be split, and the row must say `engine: symmetric`
+  and argue it.
+- **The column is not the contract.** `interrupt` names which reversal behaviour applies; the detailed
+  path, the owner and the measured axis stay in the sections below. A timeline adds time and never
+  restates them.
 
 ## 3. Common execution obligations
 

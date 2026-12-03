@@ -189,7 +189,7 @@
     --motion-stagger-item: 0.05s;
     --motion-stagger-reveal: 0.055s;
     --motion-spring-press-duration: 0.24s;
-    --motion-spring-press-bounce: 0.12;
+    --motion-spring-press-bounce: 0;
     --motion-spring-snappy-duration: 0.26s;
     --motion-spring-snappy-bounce: 0;
     --motion-spring-travel-duration: 0.3s;
