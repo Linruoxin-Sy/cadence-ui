@@ -384,7 +384,7 @@ Authored intensity is **medium**: Selection projection and directional content p
 
 | Phase | Properties | Token | Interruptible |
 | --- | --- | --- | --- |
-| Selection | One persistent line marker transform; filled/unsafe paths place immediately | `layout.shared/selection`, layout.selection | Current geometry and velocity |
+| Selection | One persistent marker transform follows the selected trigger box on both list variants; unsafe or coordinated paths place it immediately | `layout.shared/selection`, layout.selection | Current geometry and velocity |
 | Panel activation | Incoming opacity and travel only inside an existing safe corridor | `data.transition/directional-content`, content.switch, 4 px offset | Latest accepted panel |
 | Same-panel / intrinsic list content revision | Clamped owned height / width; native content lays out at destination width | `geometry.resize/measured`, geometry.compact | Latest committed content |
 | Retained trigger reflow | Trigger position and attached marker use the same list-local projection | `layout.move/one-shot`, layout.compact, target layout.move/position | Latest target; no intermediate queue |

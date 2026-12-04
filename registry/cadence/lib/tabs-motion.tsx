@@ -140,7 +140,15 @@ export function TabsListSurface({
   });
   const latest = useRef({ cm, markerCm, variant });
   const configuration = useRef("");
-  const connection = useRef<{ dispose(): void; flush(): void } | null>(null);
+  const connection = useRef<{
+    element: HTMLElement;
+    marker: HTMLElement;
+    dispose(): void;
+    flush(): void;
+  } | null>(null);
+  // The last painted marker box survives a connection replacement so the next
+  // selection FLIPs from where the reader saw it instead of jumping there.
+  const carried = useRef<SelectionBox | null>(null);
   const captured = useRef(false);
   const separated = supportsFlowRender(render);
   useLayoutEffect(() => {
@@ -150,15 +158,29 @@ export function TabsListSurface({
       configuration.current = shape;
       connection.current?.dispose();
       connection.current = null;
+      carried.current = null;
       if (marker.node.current)
         for (const property of ["left", "top", "width", "height"]) marker.node.current.style.removeProperty(property);
+    }
+    // A re-attached ref keeps the same element: only a different committed host
+    // needs a new controller. A null host is a detach in flight, resolved by the
+    // next attach or by the insertion cleanup on unmount.
+    if (
+      connection.current &&
+      node.current &&
+      marker.node.current &&
+      (connection.current.element !== node.current || connection.current.marker !== marker.node.current)
+    ) {
+      connection.current.dispose();
+      connection.current = null;
     }
     if (!connection.current && node.current && marker.node.current && scope) {
       const list = node.current;
       const markerNode = marker.node.current;
       const thickness =
         Number.parseFloat(getComputedStyle(markerNode)[state.orientation === "vertical" ? "width" : "height"]) || 0;
-      const projection = createSelectionProjection(marker.node, scope.transaction);
+      const projection = createSelectionProjection(marker.node, scope.transaction, carried.current);
+      carried.current = null;
       const layout = createTabsLayout(node, marker.node, scope.transaction, triggers);
       let alive = true;
       let observed: HTMLElement | null = null;
@@ -180,7 +202,6 @@ export function TabsListSurface({
         projection.invalidate();
         layout.invalidate();
         content = null;
-        list.removeAttribute("data-marker-ready");
       };
       const flush = (force = false) => {
         if (!alive || node.current !== list) return;
@@ -204,7 +225,7 @@ export function TabsListSurface({
         const clock = JSON.stringify([sizeClock, positionClock]);
         const policyChanged = clock !== lastPolicy;
         if (lastRevision === revision && content === nextContent && !force && clock === lastPolicy) {
-          projection.commit(revision, cachedBox, transition, false, { layout: shape === "line" });
+          projection.commit(revision, cachedBox, transition, false);
           return;
         }
         const selectionChanged = lastRevision !== revision;
@@ -312,9 +333,7 @@ export function TabsListSurface({
         crossOwned = coordinated && snapshot?.crossWidth !== undefined;
         if (coordinated || wasReflowing) projection.cancel();
         cachedBox = box;
-        projection.commit(revision, box, transition, !safe || coordinated || wasReflowing, {
-          layout: shape === "line",
-        });
+        projection.commit(revision, box, transition, !safe || coordinated || wasReflowing);
         layout.commit(sizeRevision, snapshot, sizeClock, positionClock, !coordinated, origin);
         mutations.takeRecords();
         if (alive && node.current === list) list.toggleAttribute("data-marker-ready", Boolean(box));
@@ -388,9 +407,12 @@ export function TabsListSurface({
       list.ownerDocument.fonts?.addEventListener("loadingdone", invalidate);
       scope.lists.add(flush);
       connection.current = {
+        element: list,
+        marker: markerNode,
         flush,
         dispose() {
           alive = false;
+          carried.current = projection.sample() ?? carried.current;
           scope.lists.delete(flush);
           projection.dispose();
           layout.dispose();
@@ -419,11 +441,6 @@ export function TabsListSurface({
       list.addEventListener("pointerdown", capture);
       view?.addEventListener("pointerup", releaseCapture);
       view?.addEventListener("pointercancel", releaseCapture);
-      node.invalidate = () => {
-        const old = connection.current;
-        connection.current = null;
-        old?.dispose();
-      };
     }
     connection.current?.flush();
   });
