@@ -381,15 +381,15 @@ collection. This controlled example vetoes outside/focus dismissal so its update
 can change a still-visible popup; Escape and item selection keep their native close paths.
 Base UI keeps focus, placement and scrolling. When focus is inside the
 popup or aligned-item sizing owns its height, that axis settles immediately.
-Change seats composes `AnimatedNumber`; a numeric option value or label is an identity.
+Change seats rewrites the numeric option label; a numeric option value or label is an identity.
 Remove and insert the control to see its independent trigger entrance.
 
 <ComponentExample name="changing-selection" />
 
-This example also needs `Button` and `AnimatedNumber`:
+This example also needs `Button`:
 
 ```install
-npx shadcn@latest add @cadence/button @cadence/animated-number
+npx shadcn@latest add @cadence/button
 ```
 
 The explicit font settings below demonstrate the actual-font proof path. Connected
@@ -400,7 +400,6 @@ an effect. Use a client module for the state and callbacks.
 ```tsx
 import { useState } from "react";
 import { Button } from "@/components/cadence/button";
-import { AnimatedNumber } from "@/components/cadence/animated-number";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/cadence/select";
 
 export function ChangingSelection() {
@@ -411,7 +410,7 @@ export function ChangingSelection() {
   const [open, setOpen] = useState(false);
   const [visible, setVisible] = useState(true);
   const plans = [{value:"a",label:ready?"Plan A ready":"Plan AAA"},{value:"b",label:ready?"Plan B ready":"Plan BBB"}];
-  const items = [...plans, {value:"seats",label:<span>Seats <AnimatedNumber value={quantity} /></span>}, ...(expanded ? ["c","d","e"].map(key=>({value:key,label:`Extra plan ${key.toUpperCase()}`})) : [])];
+  const items = [...plans, {value:"seats",label:<span>Seats {quantity}</span>}, ...(expanded ? ["c","d","e"].map(key=>({value:key,label:`Extra plan ${key.toUpperCase()}`})) : [])];
   const typography = {fontFamily:'"Courier New", monospace', fontFeatureSettings:"normal"};
   return <div className="flex flex-col items-center gap-4">
     <div className="flex flex-wrap items-center justify-center gap-3">
@@ -423,7 +422,7 @@ export function ChangingSelection() {
         <SelectContent alignItemWithTrigger={false} style={typography}>
           <SelectGroup><SelectLabel>{ready?"Plans available":"Plans pending"}</SelectLabel>
             {plans.map(item=><SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}
-            <SelectItem value="seats"><span>Seats <AnimatedNumber value={quantity} /></span></SelectItem>
+            <SelectItem value="seats"><span>Seats {quantity}</span></SelectItem>
             {expanded && ["c","d","e"].map(key=><SelectItem key={key} value={key}>Extra plan {key.toUpperCase()}</SelectItem>)}
           </SelectGroup>
         </SelectContent>
@@ -493,7 +492,7 @@ The selection presentation owner chooses one eligible contiguous run flight or l
 diff. Multiple changed runs, a retained island, missing/offscreen source, multiple
 values, a rich render callback or an uncertain shaping/range mapping never borrow an
 origin. An unsafe local diff displays the exact native label immediately. Numeric
-option keys and labels remain identities; an explicit `AnimatedNumber` has its own contract.
+option keys and labels remain identities and change as plain native text.
 
 A request is not acceptance. Capture is scoped to the actual Select, trigger host and
 matching accepted native event. Rejected requests retire their source. Base UI exposes

@@ -356,8 +356,6 @@ try {
           await tab.keyboard.press("Escape");
         },
       },
-      { id: "animated-text", steps: null },
-      { id: "reveal", steps: null },
       { id: "data-table", steps: null },
     ];
     const frameScript = () => {

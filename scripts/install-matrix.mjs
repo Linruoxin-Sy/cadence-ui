@@ -137,7 +137,6 @@ const fileSet = (files = []) =>
   stableJson([...files].map(fileKey).sort((left, right) => (left < right ? -1 : left > right ? 1 : 0)));
 
 const isComponent = (item) => item.type === "registry:ui" || item.type === "registry:block";
-const PRIMITIVES = ["animated-number", "animated-text", "reveal", "reveal-group"];
 
 /** One row per registry item: which distribution checks hold, and what failed. */
 export async function checkInstallMatrix(root, registry, { readText } = {}) {
@@ -288,7 +287,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     generatedAt: new Date().toISOString(),
     registryItems: registry.items.length,
     components: rows.filter((row) => row.component).length,
-    primitives: PRIMITIVES.filter((id) => rows.some((row) => row.id === id)),
     plans: rows.filter((row) => row.planFiles !== undefined).length,
     withoutMeta: rows.filter((row) => !registry.items.find((item) => item.name === row.id).meta).map((row) => row.id),
     failed: rows.filter((row) => row.failures.length).length,
@@ -305,7 +303,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     process.exit(1);
   }
   console.log(
-    `Install matrix OK: ${report.registryItems} items (${report.components} components incl. ${report.primitives.length} primitives), ${report.plans} install plans, ${report.withoutMeta.length} support items without meta, 0 undeclared dependencies.`,
+    `Install matrix OK: ${report.registryItems} items (${report.components} components), ${report.plans} install plans, ${report.withoutMeta.length} support items without meta, 0 undeclared dependencies.`,
   );
   if (process.env.INSTALL_MATRIX_TABLE) console.log(`\n${table(rows)}`);
 }

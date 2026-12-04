@@ -69,7 +69,7 @@ focus, typeahead and unmount. This contract inherits the [common contract](../RE
 | Surface colour  | Default: the popup shell owns its background, border and scoped shadow; Item, CheckboxItem, RadioItem and SubTrigger own pointer-highlight, checked, disabled and destructive surfaces; Separator owns its rule.                                                                                                                                            | default: `context-menu.item.colour`, `context-menu.surface.colour`, `context-menu.separator.colour`  |
 | Text colour     | Default: the four row parts own their own foreground, while Label and Shortcut own theirs. Keyboard highlight is immediate because it is a navigation state, not a paint request.                                                                                                                                                                           | default: `context-menu.item.colour`, `context-menu.surface.colour`, `context-menu.foreground.colour` |
 | Changed text    | Default for a plain owned item, group-label or shortcut string: changed graphemes only. Rich item and label content keeps its explicit composed owners instead of being split.                                                                                                                                                                              | default: `context-menu.label.change`; composed: `@rich`                                              |
-| Changed numbers | Composed: an explicit quantity child may roll its own count under its own contract; action keys, shortcuts and numeric-looking labels are identities rather than inferred counters.                                                                                                                                                                         | composed: `@quantity`                                                                                |
+| Changed numbers | not applicable: action keys, shortcuts and numeric-looking labels are identities, not counters, and the menu supplies no numeric display slot.                                                                                                                                                                                                              | not-applicable: `@quantity`                                                                          |
 
 `item.colour` is the sole surface/foreground controller on Item, CheckboxItem, RadioItem and SubTrigger, merging
 pointer, checked, disabled, destructive and theme targets. Keyboard highlight is immediate. `surface.colour` owns
@@ -103,7 +103,7 @@ native focus. A caller palette this surface cannot verify settles immediately.
 Both the root menu and every submenu use the same `ContextMenuContent` export and the same
 `content.enter`/`content.exit`/`content.resize` actions: each mounted branch is its own controller instance with its
 own committed slot, so the invocation-point panel and the row-anchored panel never share a measured box or a presence
-envelope. Composed quantities are not an action of this component; an explicit child display owns them (`@quantity`).
+envelope. Numbers are not an action of this component: numeric-looking labels stay native identity text.
 
 ## Interruption and lifecycle
 

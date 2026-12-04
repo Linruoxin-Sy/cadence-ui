@@ -35,7 +35,7 @@ const ids = registry.items
   .map((item) => item.name);
 const docs = (await readdir(path.join(root, "content/docs"))).filter((file) => file.endsWith(".mdx"));
 const expectedRoutes = ids.length + 2 + docs.length;
-const interactiveIds = ["accordion", "tabs", "select", "dialog", "animated-text", "reveal", "data-table"];
+const interactiveIds = ["accordion", "tabs", "select", "dialog", "data-table"];
 
 /** @typedef {{metric: string, status: "pass"|"fail"|"unmeasured"|"reported", actual: number|string|null, reference: number|string|null, detail: string}} Verdict */
 

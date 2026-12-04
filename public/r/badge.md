@@ -152,8 +152,8 @@ export function Status() {
 ```
 
 The controls use the separately installed `@cadence/button` item. Consumers own status, quantity,
-request state, formatting and stable keys. Rich JSX stays intact: compose `AnimatedText` or
-`AnimatedNumber` explicitly for a known rich-content display slot. Keep application announcements
+request state, formatting and stable keys. Rich JSX stays intact and is left to its own
+owner. Keep application announcements
 on a suitable surrounding live region; decorative motion does not add an implicit live region.
 
 ## Independent presence

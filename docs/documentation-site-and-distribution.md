@@ -205,8 +205,9 @@ stay truthful to what actually ships. Action rows describe the authored behaviou
 cancellation. Do not embed internal design files in registry payloads or treat their
 preset and binding names as recipe declarations.
 
-Standalone `AnimatedText`, `AnimatedNumber`, `Reveal` and `RevealGroup` are installable with their
-documented API subsets. Shared `state.color` support does not imply adoption across the catalogue.
+There are no standalone text, number or reveal primitives to install: changed-text and numeric
+presentation live inside the components that own their native host. Shared `state.color` support does
+not imply adoption across the catalogue.
 Update the public motion guide and each affected component's API, capability claims and examples only
 together with the corresponding source, registry dependencies and rebuilt payloads. A component that
 does not implement a behaviour describes what it does instead of what the design allows.

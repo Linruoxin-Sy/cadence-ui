@@ -1,7 +1,6 @@
 "use client";
 
 import { useId, useState } from "react";
-import { AnimatedNumber } from "@/registry/cadence/animated-number";
 import { Button } from "@/registry/cadence/button";
 import {
   Select,
@@ -255,11 +254,7 @@ function ChangingSelection() {
     ...plans,
     {
       value: "seats",
-      label: (
-        <span>
-          Seats <AnimatedNumber value={quantity} />
-        </span>
-      ),
+      label: <span>Seats {quantity}</span>,
     },
     ...(expanded ? ["c", "d", "e"].map((key) => ({ value: key, label: `Extra plan ${key.toUpperCase()}` })) : []),
   ];
@@ -291,9 +286,7 @@ function ChangingSelection() {
                   </SelectItem>
                 ))}
                 <SelectItem value="seats">
-                  <span>
-                    Seats <AnimatedNumber value={quantity} />
-                  </span>
+                  <span>Seats {quantity}</span>
                 </SelectItem>
                 {expanded &&
                   ["c", "d", "e"].map((key) => (

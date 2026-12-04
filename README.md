@@ -53,8 +53,6 @@ in its [motion contract](docs/motion/README.md).
 
 | Component                             | Motion                                                              |
 | ------------------------------------- | ------------------------------------------------------------------- |
-| `animated-number` — quantities        | `number.roll`                                                       |
-| `animated-text` — changed text        | `text.change`                                                       |
 | `button` — action trigger             | [7 recipes](content/components/button.mdx#motion-contract)          |
 | `badge` — status label                | [6 recipes](content/components/badge.mdx#motion-contract)           |
 | `kbd` — key or shortcut hint          | [6 recipes](content/components/kbd.mdx#motion-contract)             |

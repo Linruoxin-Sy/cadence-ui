@@ -656,8 +656,8 @@ before merging; caller utilities and styles win. Native `render`, events, refs a
 by the primitive.
 
 A plain item, group-label or shortcut string is diffed into changed runs; a rich item or label child (links, mixed
-JSX, render callbacks) keeps its own content and is never split by the menu. An explicit `AnimatedNumber` child may
-roll its own count; the menu never infers a quantity from a numeric-looking command name or shortcut.
+JSX, render callbacks) keeps its own content and is never split by the menu. A numeric child is plain native
+text; the menu never infers a quantity from a numeric-looking command name or shortcut.
 
 ## Keyboard interactions
 
