@@ -143,7 +143,7 @@ Four rules govern the table.
 
 - **Numbers have an owner.** A number is either a token reference, written as its preset name and never
   expanded, or a structural number: a phase offset, a travel amplitude, a `transform-origin`. A bare
-  token value (`220`, `0.4`, a `cubic-bezier`) in a component file is a defect, not a detail.
+  token value (`300`, `0.4`, a `cubic-bezier`) in a component file is a defect, not a detail.
 - **One lead per action.** Exactly one `lead` track. Every `support` track starts at an offset the lead
   can justify and finishes inside the lead's window, or the row states why it cannot.
 - **Exit is shorter than entry.** The exit budget of a cause is strictly smaller than its entry budget.

@@ -152,7 +152,7 @@ export function createAnchoredPresence(node: HTMLElement, menuPreset = false) {
           {
             duration: motionMilliseconds(immediate ? 0 : Number(clock.opacity.duration)),
             delay: motionMilliseconds(immediate ? 0 : Number(clock.opacity.delay ?? 0)),
-            easing: `cubic-bezier(${input.cm.scope.tokens.ease[input.open ? "out" : "in"].join(",")})`,
+            easing: `cubic-bezier(${input.cm.scope.tokens.ease.outQuint.join(",")})`,
             fill: "both",
           },
         ),
@@ -170,7 +170,7 @@ export function createAnchoredPresence(node: HTMLElement, menuPreset = false) {
             {
               duration: motionMilliseconds(Number(enter.spatial.duration)),
               delay: motionMilliseconds(Number(enter.spatial.delay ?? 0)),
-              easing: `cubic-bezier(${input.cm.scope.tokens.ease.out.join(",")})`,
+              easing: `cubic-bezier(${input.cm.scope.tokens.ease.outQuint.join(",")})`,
               fill: "both",
             },
           ),

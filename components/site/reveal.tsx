@@ -42,7 +42,7 @@ export function Reveal({ children, className }: { children: ReactNode; className
         filter: show ? "none" : "blur(2px)",
         transition: show
           ? `${["opacity", "transform", "filter"]
-              .map((property) => `${property} ${seconds}s cubic-bezier(${ease.out.join(",")})`)
+              .map((property) => `${property} ${seconds}s cubic-bezier(${ease.outQuint.join(",")})`)
               .join(", ")}`
           : "none",
       }}

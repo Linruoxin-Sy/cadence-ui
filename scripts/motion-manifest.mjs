@@ -239,14 +239,14 @@ function detectImplementedForm(source, recipe, form) {
     const transition =
       source.includes("transition-[height]") &&
       source.includes("--motion-duration-slow") &&
-      source.includes("ease-cadence-out");
+      source.includes("ease-out-quint");
     return states && measured && transition ? "css-transition" : null;
   }
 
   if (form === "css-transition" && CSS_POPUP_RECIPES.has(recipe)) {
     const hasPopupState = /data-(?:\[(?:starting|ending)-style\]|(?:starting|ending)-style)/.test(source);
     const hasTransition = /\b(?:transition-|duration-\()/.test(source);
-    const usesCadenceToken = /duration-\(--motion-|ease-cadence-|--motion-duration-/.test(source);
+    const usesCadenceToken = /duration-\(--motion-|ease-out-quint|--motion-duration-/.test(source);
     if (hasPopupState && hasTransition && usesCadenceToken) return "css-transition";
   }
 

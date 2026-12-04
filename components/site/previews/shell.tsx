@@ -46,7 +46,7 @@ export function PreviewStack({ className, children }: { className?: string; chil
       data-preview-stack
       style={popupStyle(cm, undefined) as CSSProperties}
       className={cn(
-        "flex w-full flex-col items-center gap-5 ease-cadence-out duration-(--motion-duration-base)",
+        "flex w-full flex-col items-center gap-5 ease-out-quint duration-(--motion-duration-base)",
         "transition-[translate,opacity] starting:opacity-0 starting:translate-y-1",
         className,
       )}

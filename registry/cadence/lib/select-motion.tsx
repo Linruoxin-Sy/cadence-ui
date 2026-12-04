@@ -366,7 +366,7 @@ export function createSelectPopup(node: HTMLElement) {
           ],
           {
             duration: motionMilliseconds(immediate ? 0 : Number(clocks.opacity.duration)),
-            easing: `cubic-bezier(${input.cm.scope.tokens.ease[input.open ? "out" : "in"].join(",")})`,
+            easing: `cubic-bezier(${input.cm.scope.tokens.ease.outQuint.join(",")})`,
             fill: "both",
           },
         ),
@@ -375,7 +375,7 @@ export function createSelectPopup(node: HTMLElement) {
         handles.push(
           node.animate([{ transform: `scale(${enter.scale})` }, { transform: "none" }], {
             duration: motionMilliseconds(Number(enter.spatial.duration)),
-            easing: `cubic-bezier(${input.cm.scope.tokens.ease.out.join(",")})`,
+            easing: `cubic-bezier(${input.cm.scope.tokens.ease.outQuint.join(",")})`,
             fill: "both",
           }),
         );

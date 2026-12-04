@@ -426,7 +426,7 @@ revision rolls. Text and digits keep their exact identity: the amount keeps its
 
 | Phase | Properties | Token | Interruptible |
 | --- | --- | --- | --- |
-| A genuinely inserted payment row appears | row opacity only, no travel | `data.transition/one-shot` / `duration.base`, `ease.out` | yes, the same row host retargets |
+| A genuinely inserted payment row appears | row opacity only, no travel | `data.transition/one-shot` / `duration.base`, `ease.outQuint` | yes, the same row host retargets |
 | Surviving rows after a sort, filter, visibility or data revision | one local `transform` per surviving row | `layout.move/one-shot` / `spring.layoutCompact` | yes, a newer commit retargets surviving rows and drops obsolete ones |
 | Committed shrink of the bounded frame | measured frame `height` | `geometry.resize/measured` / `spring.sizeCompact` | yes, the latest destination wins |
 | Owned status and email strings | changed graphemes only, opacity | `text.change/changed-runs` / `duration.instant` out, `duration.fast` in | yes, the newest diff replaces the old target |

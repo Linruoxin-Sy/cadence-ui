@@ -145,7 +145,7 @@ export function usePresenceEntrance(
       lease = next;
       handle = node.animate([start, end], {
         duration: motionMilliseconds(Number(clock.duration)),
-        easing: `cubic-bezier(${current.scope.tokens.ease.out.join(",")})`,
+        easing: `cubic-bezier(${current.scope.tokens.ease.outQuint.join(",")})`,
       });
       _animation = handle;
       void handle.finished.then(

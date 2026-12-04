@@ -383,7 +383,7 @@ export function useStateColor<T extends MotionElement>(
           "transition-property": property,
           "transition-duration": `${seconds}s`,
           "transition-delay": "0s",
-          "transition-timing-function": `cubic-bezier(${cm.scope.tokens.ease.out.join(",")})`,
+          "transition-timing-function": `cubic-bezier(${cm.scope.tokens.ease.outQuint.join(",")})`,
         },
         "transition",
         old,

@@ -89,7 +89,7 @@ export function CadenceProvider({ children, className }: CadenceProviderProps) {
       <MotionConfig
         transition={{
           duration: scope.tokens.duration.base,
-          ease: scope.tokens.ease.out,
+          ease: scope.tokens.ease.outQuint,
         }}
       >
         <div

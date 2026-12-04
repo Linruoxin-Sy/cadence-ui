@@ -28,7 +28,7 @@ Tune authored durations through source variables:
 :root {
   --motion-source-duration-instant: 100ms;
   --motion-source-duration-fast: 160ms;
-  --motion-source-duration-base: 220ms;
+  --motion-source-duration-base: 300ms;
   --motion-source-duration-slow: 320ms;
 }
 ```
@@ -40,7 +40,8 @@ to tune a theme while keeping inheritance. A zero duration still settles immedia
 transport preserve local class/style overrides; keep the generated
 theme and provider source updated together.
 
-Easing accepts cubic-bezier curves and standard CSS easing keywords. Spring duration/bounce,
+Easing is the single `--ease-out-quint` cubic-bezier; CSS keyword curves (`linear`, `ease`,
+`ease-in`, `ease-out`, `ease-in-out`) are not accepted and fail token resolution. Spring duration/bounce,
 distance, scale, rotation and stagger inputs are available in the shared parameter layer. Selecting
 a size or text/number parameter does not install the corresponding controller or migrate a component.
 

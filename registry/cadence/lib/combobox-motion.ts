@@ -103,7 +103,7 @@ export function createComboboxPopup(node: HTMLElement) {
           ],
           {
             duration: motionMilliseconds(immediate ? 0 : Number(clocks.opacity.duration)),
-            easing: `cubic-bezier(${input.cm.scope.tokens.ease[input.open ? "out" : "in"].join(",")})`,
+            easing: `cubic-bezier(${input.cm.scope.tokens.ease.outQuint.join(",")})`,
             fill: "both",
           },
         ),
@@ -116,7 +116,7 @@ export function createComboboxPopup(node: HTMLElement) {
               : [{ transform: "none" }, { transform: `scale(${enter.scale})` }],
             {
               duration: motionMilliseconds(immediate ? 0 : Number(enter.spatial.duration)),
-              easing: `cubic-bezier(${input.cm.scope.tokens.ease[input.open ? "out" : "in"].join(",")})`,
+              easing: `cubic-bezier(${input.cm.scope.tokens.ease.outQuint.join(",")})`,
               fill: "both",
             },
           ),
