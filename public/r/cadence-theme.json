@@ -21,7 +21,7 @@
       ":root": {
         "--motion-source-duration-instant": "0.1s",
         "--motion-source-duration-fast": "0.16s",
-        "--motion-source-duration-base": "0.22s",
+        "--motion-source-duration-base": "0.3s",
         "--motion-source-duration-slow": "0.32s",
         "--motion-source-duration-page": "0.45s",
         "--motion-scale-in": "0.96",
@@ -66,9 +66,6 @@
         "--motion-stagger-char": "var(--cadence-inherited-motion-stagger-char, inherit)",
         "--motion-stagger-word": "var(--cadence-inherited-motion-stagger-word, inherit)",
         "--motion-stagger-item": "var(--cadence-inherited-motion-stagger-item, inherit)",
-        "--ease-cadence-out": "var(--cadence-inherited-ease-cadence-out, inherit)",
-        "--ease-cadence-in-out": "var(--cadence-inherited-ease-cadence-in-out, inherit)",
-        "--ease-cadence-in": "var(--cadence-inherited-ease-cadence-in, inherit)",
         "--motion-spring-press-duration": "var(--cadence-inherited-motion-spring-press-duration, inherit)",
         "--motion-spring-press-bounce": "var(--cadence-inherited-motion-spring-press-bounce, inherit)",
         "--motion-spring-snappy-duration": "var(--cadence-inherited-motion-spring-snappy-duration, inherit)",
@@ -83,13 +80,14 @@
         "--motion-spring-size-compact-bounce": "var(--cadence-inherited-motion-spring-size-compact-bounce, inherit)",
         "--motion-spring-size-panel-duration": "var(--cadence-inherited-motion-spring-size-panel-duration, inherit)",
         "--motion-spring-size-panel-bounce": "var(--cadence-inherited-motion-spring-size-panel-bounce, inherit)",
-        "--motion-stagger-reveal": "var(--cadence-inherited-motion-stagger-reveal, inherit)"
+        "--motion-stagger-reveal": "var(--cadence-inherited-motion-stagger-reveal, inherit)",
+        "--ease-out-quint": "var(--cadence-inherited-ease-out-quint, inherit)"
       }
     },
     "@theme static": {
-      "--ease-cadence-out": "cubic-bezier(0.22, 1, 0.36, 1)",
-      "--ease-cadence-in-out": "cubic-bezier(0.65, 0, 0.35, 1)",
-      "--ease-cadence-in": "cubic-bezier(0.7, 0, 0.84, 0)"
+      "--ease-out-quint": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "--default-transition-duration": "300ms",
+      "--default-transition-timing-function": "var(--ease-out-quint)"
     }
   },
   "categories": [

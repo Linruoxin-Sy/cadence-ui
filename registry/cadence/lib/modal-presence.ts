@@ -162,7 +162,7 @@ export function createModalPresence(
     const owned = lease;
     const opacity = input.open ? Number.parseFloat(css.opacity) : 0;
     const start = fromOpacity ?? (input.open ? 0 : Number.parseFloat(css.opacity) || 1);
-    const ease = `cubic-bezier(${input.cm.scope.tokens.ease[input.open ? "out" : "in"].join(",")})`;
+    const ease = `cubic-bezier(${input.cm.scope.tokens.ease.outQuint.join(",")})`;
     handles = [
       node.animate([{ opacity: start }, { opacity }], {
         duration: motionMilliseconds(Number(clock.opacity.duration)),
@@ -195,7 +195,7 @@ export function createModalPresence(
       handles.push(
         node.animate([{ transform: `scale(${clock.scale})` }, { transform: "none" }], {
           duration: motionMilliseconds(Number(clock.spatial.duration)),
-          easing: `cubic-bezier(${input.cm.scope.tokens.ease.out.join(",")})`,
+          easing: `cubic-bezier(${input.cm.scope.tokens.ease.outQuint.join(",")})`,
           fill: "both",
         }),
       );

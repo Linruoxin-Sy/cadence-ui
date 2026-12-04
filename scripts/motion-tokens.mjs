@@ -18,7 +18,7 @@
  */
 
 /** Variables the ecosystem actually reads. Colours and radii are shadcn's. */
-const MOTION_TOKEN = /^--(motion-|ease-cadence-)/;
+const MOTION_TOKEN = /^--(motion-|ease-|default-transition-)/;
 
 /** Selector → scope. Anything else that declares a motion token is an unknown scope. */
 const SCOPE_SELECTORS = new Map([

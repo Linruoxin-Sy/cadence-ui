@@ -601,7 +601,7 @@ export function createTextPresentation(
               {
                 duration: motionMilliseconds(Number(transition.duration)),
                 delay: motionMilliseconds(entering && options.characterStagger ? step * index : 0),
-                easing: `cubic-bezier(${cm.scope.tokens.ease[entering ? "out" : "in"].join(",")})`,
+                easing: `cubic-bezier(${cm.scope.tokens.ease.outQuint.join(",")})`,
                 fill: "both",
               },
             );

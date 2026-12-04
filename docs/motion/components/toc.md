@@ -58,7 +58,7 @@ Each link and the separate rail/indicator paint region follow the [shared owner 
 ### Document navigation
 
 Explicit unmodified link activation still owns document navigation through the installed
-`scroll.navigate` recipe (`scroll.navigate/one-shot`, `duration.page` + `ease.inOut`): measure the
+`scroll.navigate` recipe (`scroll.navigate/one-shot`, `duration.page` + `ease.outQuint`): measure the
 destination once, clamp it to the real scroll host's range, and write native offsets from one tween.
 It is implemented on the same `toc#Toc` surface, but it is deliberately not declared as a source-bound target
 action: the

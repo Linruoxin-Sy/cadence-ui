@@ -354,7 +354,7 @@ an animation nobody sees.
 
 The one thing the frame does animate is not geometry. `previews/shell.tsx` gives every specimen a
 `@starting-style` landing — 4px up plus a fade, on the `--motion-duration-base` clock with
-`ease-cadence-out` — so a preview arrives instead of appearing, and nothing in layout moves: the height is
+`ease-out-quint` — so a preview arrives instead of appearing, and nothing in layout moves: the height is
 still the measured one, applied at once. `@starting-style` rather than Motion is the whole point: the preview
 usually arrives either as a node inserted during parse or as a route change, and by the time JavaScript could
 run the element is already painted at its final state, so a JS entrance would first have to snap it back to
@@ -439,7 +439,7 @@ runs, which is also why a fragment scroll needs no entrance trigger (§2.2).
 
 Only a _later_ insertion may enter: the component plays once, on the committed frame that follows a client
 insertion, and never on hydration or the first client commit. The entrance is one opacity channel plus
-a 24 px rise on the `reveal` recipe (`duration.base`, `ease.out`); there is no clip wipe and no blur.
+a 24 px rise on the `reveal` recipe (`duration.base`, `ease.outQuint`); there is no clip wipe and no blur.
 A host that contains focus or a text selection, a zero clock, a hidden document, or a
 class/style/attribute mutation all settle it before or instead of painting it.
 An entrance is consumed once: restoring an already-presented document must not re-hide or replay it.

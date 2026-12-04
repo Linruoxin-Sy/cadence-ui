@@ -7,25 +7,20 @@ import type { Transition } from "motion/react";
 export const duration = {
   instant: 0.1,
   fast: 0.16,
-  base: 0.22,
+  base: 0.3,
   slow: 0.32,
   page: 0.45,
 } as const;
 
+/**
+ * The only authored curve. Every transition and animation — entrance, exit,
+ * movement, colour — reads this token, so nothing falls back to a CSS keyword
+ * (`linear`, `ease`, `ease-in`, `ease-out`, `ease-in-out`). It is emitted as
+ * `--ease-out-quint`, which also generates the `ease-out-quint` utility.
+ */
 export const ease = {
-  out: [0.22, 1, 0.36, 1],
-  inOut: [0.65, 0, 0.35, 1],
-  in: [0.7, 0, 0.84, 0],
+  outQuint: [0.22, 1, 0.36, 1],
 } as const;
-
-/** CSS keyword equivalents, not additional authored purpose presets. */
-export const cssEasing: Record<string, readonly [number, number, number, number]> = {
-  linear: [0, 0, 1, 1],
-  ease: [0.25, 0.1, 0.25, 1],
-  "ease-in": [0.42, 0, 1, 1],
-  "ease-out": [0, 0, 0.58, 1],
-  "ease-in-out": [0.42, 0, 0.58, 1],
-};
 
 export const spring = {
   press: { type: "spring", visualDuration: 0.24, bounce: 0 },
@@ -162,25 +157,25 @@ type RecipeSpec =
     };
 
 const recipes: Record<Recipe, RecipeSpec> = {
-  reveal: { kind: "tween", duration: "base", ease: "out" },
+  reveal: { kind: "tween", duration: "base", ease: "outQuint" },
   "enter.pop": { kind: "spring", spring: "snappy" },
-  "exit.fade": { kind: "tween", duration: "fast", ease: "in" },
-  "exit.shrink": { kind: "tween", duration: "fast", ease: "in" },
+  "exit.fade": { kind: "tween", duration: "fast", ease: "outQuint" },
+  "exit.shrink": { kind: "tween", duration: "fast", ease: "outQuint" },
   "popup.anchored": { kind: "spring", spring: "smooth" },
   "layout.move": { kind: "spring", spring: "smooth", continuity: "velocity" },
   "layout.shared": { kind: "spring", spring: "morph", continuity: "velocity" },
-  "list.stagger": { kind: "tween", duration: "base", ease: "out" },
+  "list.stagger": { kind: "tween", duration: "base", ease: "outQuint" },
   "gesture.drag": { kind: "spring", spring: "snappy" },
   "scroll.progress": { kind: "spring", spring: "smooth" },
-  "scroll.navigate": { kind: "tween", duration: "page", ease: "inOut" },
-  "scroll.story": { kind: "tween", duration: "slow", ease: "out" },
-  "text.reveal": { kind: "tween", duration: "slow", ease: "out" },
-  "text.change": { kind: "tween", duration: "fast", ease: "out" },
-  "text.split": { kind: "tween", duration: "slow", ease: "out" },
+  "scroll.navigate": { kind: "tween", duration: "page", ease: "outQuint" },
+  "scroll.story": { kind: "tween", duration: "slow", ease: "outQuint" },
+  "text.reveal": { kind: "tween", duration: "slow", ease: "outQuint" },
+  "text.change": { kind: "tween", duration: "fast", ease: "outQuint" },
+  "text.split": { kind: "tween", duration: "slow", ease: "outQuint" },
   "number.roll": { kind: "spring", spring: "smooth", continuity: "velocity" },
-  "data.transition": { kind: "tween", duration: "base", ease: "out" },
+  "data.transition": { kind: "tween", duration: "base", ease: "outQuint" },
   "state.morph": { kind: "spring", spring: "morph" },
-  "state.color": { kind: "tween", duration: "fast", ease: "out" },
+  "state.color": { kind: "tween", duration: "fast", ease: "outQuint" },
   "geometry.resize": { kind: "spring", spring: "morph", continuity: "velocity" },
   handoff: { kind: "spring", spring: "travel", continuity: "velocity" },
   "feedback.press": { kind: "spring", spring: "press" },
@@ -261,21 +256,21 @@ export const presenceInline = {
   forms: ["data.transition/opacity"],
   kind: "visual",
   duration: "fast",
-  ease: "out",
+  ease: "outQuint",
 } as const satisfies ParameterDefinition;
 export const viewportReveal = {
   id: "viewport.reveal",
   forms: ["reveal/viewport"],
   kind: "visual",
   duration: "base",
-  ease: "out",
+  ease: "outQuint",
 } as const satisfies ParameterDefinition;
 export const presenceSurface = {
   id: "presence.surface",
   forms: ["enter.pop/surface", "enter.pop/opacity"],
   kind: "visual",
   duration: "base",
-  ease: "out",
+  ease: "outQuint",
   scale: "in",
 } as const satisfies ParameterDefinition;
 export const presencePopup = {
@@ -283,7 +278,7 @@ export const presencePopup = {
   forms: ["popup.anchored/presence"],
   kind: "visual",
   duration: "base",
-  ease: "out",
+  ease: "outQuint",
   scale: "in",
 } as const satisfies ParameterDefinition;
 export const presenceTooltip = {
@@ -291,28 +286,28 @@ export const presenceTooltip = {
   forms: ["popup.anchored/opacity-enter", "popup.anchored/opacity-exit"],
   kind: "visual",
   duration: "instant",
-  ease: "out",
+  ease: "outQuint",
 } as const satisfies ParameterDefinition;
 export const presenceMenu = {
   id: "presence.menu",
   forms: ["popup.anchored/presence"],
   kind: "visual",
   duration: "fast",
-  ease: "out",
+  ease: "outQuint",
 } as const satisfies ParameterDefinition;
 export const presenceSheet = {
   id: "presence.sheet",
   forms: ["popup.anchored/edge"],
   kind: "visual",
   duration: "slow",
-  ease: "out",
+  ease: "outQuint",
 } as const satisfies ParameterDefinition;
 export const presenceExit = {
   id: "presence.exit",
   forms: ["exit.fade/opacity", "popup.anchored/ending"],
   kind: "visual",
   duration: "fast",
-  ease: "in",
+  ease: "outQuint",
   exit: true,
 } as const satisfies ParameterDefinition;
 export const presenceSheetExit = {
@@ -320,7 +315,7 @@ export const presenceSheetExit = {
   forms: ["popup.anchored/edge-exit", "exit.fade/opacity"],
   kind: "visual",
   duration: "base",
-  ease: "in",
+  ease: "outQuint",
   exit: true,
 } as const satisfies ParameterDefinition;
 export const stateColor = {
@@ -328,7 +323,7 @@ export const stateColor = {
   forms: ["state.color/surface", "state.color/foreground", "state.color/surface-foreground"],
   kind: "color",
   duration: "fast",
-  ease: "out",
+  ease: "outQuint",
 } as const satisfies ParameterDefinition;
 export const feedbackPress = {
   id: "feedback.press",
@@ -406,21 +401,21 @@ export const contentSwitch = {
   forms: ["data.transition/directional-content"],
   kind: "visual",
   duration: "base",
-  ease: "out",
+  ease: "outQuint",
 } as const satisfies ParameterDefinition;
 export const contentMonth = {
   id: "content.month",
   forms: ["data.transition/month-grid"],
   kind: "visual",
   duration: "base",
-  ease: "out",
+  ease: "outQuint",
 } as const satisfies ParameterDefinition;
 export const dataUpdate = {
   id: "data.update",
   forms: ["data.transition/opacity", "data.transition/embla", "data.transition/recharts"],
   kind: "data",
   duration: "base",
-  ease: "out",
+  ease: "outQuint",
 } as const satisfies ParameterDefinition;
 export const dataProgress = {
   id: "data.progress",
@@ -444,7 +439,7 @@ export const scrollNavigate = {
   forms: ["scroll.navigate/scroll"],
   kind: "scroll",
   duration: "page",
-  ease: "inOut",
+  ease: "outQuint",
 } as const satisfies ParameterDefinition;
 export const engineNative = {
   id: "engine.native",
@@ -572,7 +567,7 @@ export function motionTokenEntries(): MotionTokenEntry[] {
     ...numeric("rotation", rotation, "deg"),
     ...numeric("stagger", stagger, "s"),
     ...Object.entries(ease).map(([key, value]) => ({
-      name: `--ease-cadence-${kebab(key)}`,
+      name: `--ease-${kebab(key)}`,
       group: "ease" as const,
       key,
       value,
@@ -748,7 +743,12 @@ export function resolveMotionParameters(
       };
     }
     case "text":
-      return { kind: "text", enter: tween("fast", "out"), exit: tween("instant", "in", true), stagger: "none" };
+      return {
+        kind: "text",
+        enter: tween("fast", "outQuint"),
+        exit: tween("instant", "outQuint", true),
+        stagger: "none",
+      };
     case "press":
       return { kind: "press", transition: physics(preset.spring, false), scale: tokenScale("press") };
     case "indicator":

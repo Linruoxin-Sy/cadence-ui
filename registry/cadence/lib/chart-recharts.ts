@@ -28,7 +28,7 @@ export type ChartController = (
  * the effective duration and curve that the same controller observes. */
 export function chartClock(cm: CadenceMotion) {
   const clock = cm.transition("data.transition");
-  const curve = cm.scope.tokens.ease.out;
+  const curve = cm.scope.tokens.ease.outQuint;
   return { duration: clock.duration ?? 0, easing: cubicBezier(...curve) };
 }
 

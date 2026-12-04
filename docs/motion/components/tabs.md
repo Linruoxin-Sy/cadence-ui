@@ -69,7 +69,7 @@ Changing the active value owns three tracks. They share one start on purpose.
 | start   | track   | target                     | from → to                                              | preset → recipe                   | interrupt |
 | ------- | ------- | -------------------------- | ------------------------------------------------------ | --------------------------------- | --------- |
 | `0`     | lead    | `indicator` place + extent | current → selected trigger's box                       | `morph` → `layout.selection`      | retarget  |
-| `0–220` | support | `panel` paint              | opacity 0 → 1, 4 px → 0 along the activation direction | `—` → `content.switch`            | retarget  |
+| `0–300` | support | `panel` paint              | opacity 0 → 1, 4 px → 0 along the activation direction | `—` → `content.switch`            | retarget  |
 | `0`     | support | `panel` block size         | current → natural                                      | `responsive` → `geometry.compact` | retarget  |
 
 Both variants animate the marker on the same `layout.selection` spring, so the lead row above applies to

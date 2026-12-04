@@ -66,7 +66,7 @@ export function disclosurePanelClasses(base = "h-(--accordion-panel-height)") {
   return cn(
     base,
     "overflow-hidden data-[starting-style]:h-0 data-[ending-style]:h-0",
-    "transition-[height] duration-(--motion-duration-slow) ease-cadence-out",
+    "transition-[height] duration-(--motion-duration-slow) ease-out-quint",
   );
 }
 
@@ -82,7 +82,7 @@ export function disclosurePanelClasses(base = "h-(--accordion-panel-height)") {
 export function drawerSwipeClasses() {
   return cn(
     "[translate:0px_var(--drawer-snap-point-offset,0px)]",
-    "transition-[transform,translate] duration-(--motion-duration-slow) ease-cadence-out",
+    "transition-[transform,translate] duration-(--motion-duration-slow) ease-out-quint",
   );
 }
 
@@ -97,7 +97,7 @@ export function drawerSwipeClasses() {
 export function toastSwipeClasses() {
   return cn(
     "[transform:translate(var(--toast-swipe-movement-x,0px),var(--toast-swipe-movement-y,0px))]",
-    "transition-transform duration-(--motion-duration-base) ease-cadence-out",
+    "transition-transform duration-(--motion-duration-base) ease-out-quint",
   );
 }
 

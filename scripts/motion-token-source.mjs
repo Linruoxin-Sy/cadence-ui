@@ -31,9 +31,14 @@ export async function loadMotionSource(root = process.cwd()) {
 /** Existing effective CSS compatibility surface, derived rather than authored here. */
 export function authoredCssTokens(source) {
   const entries = source.motionTokenEntries();
-  const theme = Object.fromEntries(
-    entries.filter((entry) => entry.group === "ease").map((entry) => [entry.name, source.motionTokenCss(entry)]),
-  );
+  const easing = entries.filter((entry) => entry.group === "ease");
+  const theme = {
+    ...Object.fromEntries(easing.map((entry) => [entry.name, source.motionTokenCss(entry)])),
+    // The CSS default clock for every transition and animation that does not set its own. Derived from
+    // the authored `duration.base` and the single easing token so there is no second source of truth.
+    "--default-transition-duration": `${source.duration.base * 1000}ms`,
+    "--default-transition-timing-function": `var(${easing[0].name})`,
+  };
   const inputs = Object.fromEntries(
     entries.filter((entry) => entry.group !== "ease").map((entry) => [entry.name, source.motionTokenCss(entry)]),
   );
@@ -68,7 +73,7 @@ export function renderMotionCss(tokens) {
 }
 
 // Theme loop clocks are owned by the theme, not this recipe-token generator.
-const motionToken = /^--(motion-|ease-cadence-)/;
+const motionToken = /^--(motion-|ease-|default-transition-)/;
 const mergeMotion = (existing = {}, expected) => {
   const result = { ...existing };
   for (const key of Object.keys(result)) if (motionToken.test(key) && expected[key] === undefined) delete result[key];

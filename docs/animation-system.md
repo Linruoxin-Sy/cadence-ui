@@ -110,15 +110,19 @@ restricts a capability, and neither is a runtime map.
 export const duration = {
   instant: 0.1, // state changes, presses
   fast: 0.16, // small element exit
-  base: 0.22, // default
+  base: 0.3, // default: 300 ms
   slow: 0.32, // panels, drawers
   page: 0.45, // full page / large blocks
 } as const;
 
+/**
+ * The only authored curve. Every transition and animation reads it, so no CSS
+ * keyword (`linear`, `ease`, `ease-in`, `ease-out`, `ease-in-out`) is ever used.
+ * It is emitted as `--ease-out-quint`, which also generates the `ease-out-quint`
+ * utility and is installed as `--default-transition-timing-function`.
+ */
 export const ease = {
-  out: [0.22, 1, 0.36, 1], // enter: fast start, slow settle
-  inOut: [0.65, 0, 0.35, 1], // movement within the screen
-  in: [0.7, 0, 0.84, 0], // exit
+  outQuint: [0.22, 1, 0.36, 1], // fast start, long settle
 } as const;
 
 export const spring = {
@@ -173,9 +177,9 @@ change argued in [§3](#3-recipe-catalogue), not a component-local bounce or a l
 ```css
 /* Generated from registry/cadence/lib/motion.ts; pnpm motion:tokens. */
 @theme static {
-  --ease-cadence-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-cadence-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --ease-cadence-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 300ms;
+  --default-transition-timing-function: var(--ease-out-quint);
 }
 
 @layer base {
@@ -183,7 +187,7 @@ change argued in [§3](#3-recipe-catalogue), not a component-local bounce or a l
     --motion-source-version: 1;
     --motion-source-duration-instant: 0.1s;
     --motion-source-duration-fast: 0.16s;
-    --motion-source-duration-base: 0.22s;
+    --motion-source-duration-base: 0.3s;
     --motion-source-duration-slow: 0.32s;
     --motion-source-duration-page: 0.45s;
     --motion-scale-in: 0.96;
@@ -229,9 +233,7 @@ change argued in [§3](#3-recipe-catalogue), not a component-local bounce or a l
     --motion-stagger-word: var(--cadence-inherited-motion-stagger-word, inherit);
     --motion-stagger-item: var(--cadence-inherited-motion-stagger-item, inherit);
     --motion-stagger-reveal: var(--cadence-inherited-motion-stagger-reveal, inherit);
-    --ease-cadence-out: var(--cadence-inherited-ease-cadence-out, inherit);
-    --ease-cadence-in-out: var(--cadence-inherited-ease-cadence-in-out, inherit);
-    --ease-cadence-in: var(--cadence-inherited-ease-cadence-in, inherit);
+    --ease-out-quint: var(--cadence-inherited-ease-out-quint, inherit);
     --motion-spring-press-duration: var(--cadence-inherited-motion-spring-press-duration, inherit);
     --motion-spring-press-bounce: var(--cadence-inherited-motion-spring-press-bounce, inherit);
     --motion-spring-snappy-duration: var(--cadence-inherited-motion-spring-snappy-duration, inherit);
@@ -253,9 +255,12 @@ change argued in [§3](#3-recipe-catalogue), not a component-local bounce or a l
 The block is derived from `lib/motion.ts` by `pnpm motion:tokens` and automatically before registry
 builds. `app/globals.css`, the `cadence-theme` registry item and this fence are generated outputs;
 `registry:check` compares their `scope → variable → value` maps against the authored module, so even
-coordinated drift fails. `--ease-*` generates the `ease-cadence-out` utility; durations stay CSS
-variables, read by a CSS-only popup as `duration-(--motion-duration-base)`, so a static popup uses the
-same clock as a scripted one without a JS branch. Authored inputs, local/provider/portal capture and
+coordinated drift fails. `--ease-out-quint` is the only curve: it generates the `ease-out-quint`
+utility, is installed as `--default-transition-timing-function`, and `--default-transition-duration`
+is the authored `duration.base` (300 ms), so every Tailwind `transition-*`/`duration-*` and every
+CSS-only popup falls back to the same clock. Durations stay CSS variables, read by a CSS-only popup as
+`duration-(--motion-duration-base)`, so a static popup uses the same clock as a scripted one without a
+JS branch. Authored inputs, local/provider/portal capture and
 override precedence are defined in [the preset contract](motion/presets.md#2-single-parameter-source).
 
 ---

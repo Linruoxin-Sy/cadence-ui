@@ -65,7 +65,7 @@ function DisclosureChevron({ open }: { open: boolean }) {
       className="inline-flex shrink-0 text-muted-foreground/70 transition-colors group-hover/row:text-foreground"
       style={{
         transform: open ? "rotate(180deg)" : "rotate(0deg)",
-        transition: `transform ${duration.base}s cubic-bezier(${ease.out.join(",")})`,
+        transition: `transform ${duration.base}s cubic-bezier(${ease.outQuint.join(",")})`,
       }}
     >
       <ChevronDown className="size-3.5" strokeWidth={2.25} />
@@ -148,7 +148,7 @@ function Disclosure({ id, open, children }: { id: string; open: boolean; childre
       style={{
         height: open ? "var(--site-panel-height, auto)" : 0,
         opacity: open ? 1 : 0,
-        transition: `height ${duration.slow}s cubic-bezier(${ease.out.join(",")}), opacity ${opacityTime}s cubic-bezier(${ease.out.join(",")})`,
+        transition: `height ${duration.slow}s cubic-bezier(${ease.outQuint.join(",")}), opacity ${opacityTime}s cubic-bezier(${ease.outQuint.join(",")})`,
       }}
       className="overflow-hidden"
     >
@@ -306,7 +306,7 @@ export function Sidebar({ groups, guides }: SidebarProps) {
           <span
             aria-hidden="true"
             className="text-muted-foreground group-open:rotate-180"
-            style={{ transition: `rotate ${duration.base}s cubic-bezier(${ease.out.join(",")})` }}
+            style={{ transition: `rotate ${duration.base}s cubic-bezier(${ease.outQuint.join(",")})` }}
           >
             ▾
           </span>

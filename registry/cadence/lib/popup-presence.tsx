@@ -9,7 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { cssDurationFor, cssEasing } from "./motion";
+import { cssDurationFor } from "./motion";
 import { createPresentationScope, MotionPresentation } from "./motion-presence";
 import { createMotionTransaction } from "./motion-transaction";
 import type { CadenceMotion } from "./provider";
@@ -112,7 +112,7 @@ export function usePopupPresence(
       // changing live styles or interrupting a native transition.
       canonical.transitionDuration = `${cssDurationFor(clock, timing.current.scope)}s`;
       const expected = canonical.transitionDuration;
-      canonical.transitionTimingFunction = `cubic-bezier(${timing.current.scope.tokens.ease.out.join(",")})`;
+      canonical.transitionTimingFunction = `cubic-bezier(${timing.current.scope.tokens.ease.outQuint.join(",")})`;
       const expectedCurve = canonical.transitionTimingFunction;
       return family.every(
         (property, index) =>
@@ -120,9 +120,8 @@ export function usePopupPresence(
           (properties.includes(property) &&
             durations[index % durations.length] === expected &&
             (() => {
-              const curve = curves[index % curves.length] ?? "ease";
-              const keyword = cssEasing[curve];
-              canonical.transitionTimingFunction = keyword ? `cubic-bezier(${keyword.join(",")})` : curve;
+              const curve = curves[index % curves.length] ?? "";
+              canonical.transitionTimingFunction = curve;
               return canonical.transitionTimingFunction === expectedCurve;
             })() &&
             (delays[index % delays.length] ?? 0) === 0),

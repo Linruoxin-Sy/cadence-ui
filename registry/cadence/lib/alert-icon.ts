@@ -227,7 +227,7 @@ export function createAlertIcon(node: HTMLElement, root: HTMLElement) {
       const timing = {
         duration: motionMilliseconds(Number(parameters.opacity.duration)),
         delay: motionMilliseconds(Number(parameters.opacity.delay ?? 0)),
-        easing: `cubic-bezier(${input.cm.scope.tokens.ease.out.join(",")})`,
+        easing: `cubic-bezier(${input.cm.scope.tokens.ease.outQuint.join(",")})`,
         fill: "both" as const,
       };
       const generation = ++epoch;

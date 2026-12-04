@@ -4,7 +4,6 @@ import type { CSSProperties, RefObject } from "react";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { currentBatch, type StyleBatch, subscribeNodes, withBatch } from "./invalidation";
 import {
-  cssEasing,
   defaultMotionTokens,
   type EffectiveMotionDurations,
   effectiveMotionTokenName,
@@ -177,7 +176,7 @@ export function readMotionTokenScope(
       if (!raw) throw new RangeError(`Missing or invalid motion token: ${entry.name}`);
       if (entry.group === "ease") {
         const match = raw.match(/^cubic-bezier\(\s*([^)]*)\)$/i);
-        const values = match?.[1]?.split(",").map(Number) ?? cssEasing[raw.toLowerCase()];
+        const values = match?.[1]?.split(",").map(Number);
         if (
           values?.length !== 4 ||
           !values.every(Number.isFinite) ||
@@ -229,7 +228,7 @@ function tokenStyle(text: string | null) {
   return (text ?? "")
     .split(";")
     .filter((declaration) =>
-      /^\s*(?:--(?:motion-|ease-cadence-)[a-z0-9-]*|font(?:-[a-z-]+)?|line-height|writing-mode)\s*:/.test(declaration),
+      /^\s*(?:--(?:motion-|ease-)[a-z0-9-]*|font(?:-[a-z-]+)?|line-height|writing-mode)\s*:/.test(declaration),
     )
     .join(";");
 }

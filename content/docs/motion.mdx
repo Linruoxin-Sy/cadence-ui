@@ -14,18 +14,16 @@ description: The tokens and recipes every Cadence component follows.
 
 ## Tokens
 
-Durations are seconds, easings are cubic-bezier tuples, springs use Motion's spring options.
+Durations are seconds, easing is one cubic-bezier tuple, springs use Motion's spring options.
 
 | Token | Value | Used for |
 | --- | --- | --- |
 | `duration.instant` | 0.1 | Press, toggle |
 | `duration.fast` | 0.16 | Small exits |
-| `duration.base` | 0.22 | Default |
+| `duration.base` | 0.3 | Default: every transition and animation without its own clock |
 | `duration.slow` | 0.32 | Panels, drawers, text |
 | `duration.page` | 0.45 | Full-page reveals |
-| `ease.out` | `[0.22, 1, 0.36, 1]` | Entrances |
-| `ease.inOut` | `[0.65, 0, 0.35, 1]` | Movement on screen |
-| `ease.in` | `[0.7, 0, 0.84, 0]` | Exits |
+| `ease.outQuint` | `[0.22, 1, 0.36, 1]` | Every transition and animation: entrances, exits, movement, colour |
 | `spring.press` | visualDuration 0.24, bounce 0.12 | Press feedback |
 | `spring.snappy` | visualDuration 0.26, bounce 0 | Popovers, small panels |
 | `spring.travel` | visualDuration 0.3, bounce 0 | Value handoffs, travel between two anchors |
@@ -59,23 +57,23 @@ writing durations inline.
 
 | Recipe | Used by | Character |
 | --- | --- | --- |
-| `reveal` | sections, tab panels | 0.22s ease-out |
+| `reveal` | sections, tab panels | 0.3s ease-out-quint |
 | `enter.pop` | popovers | snappy spring |
-| `exit.fade` | backdrops, dismissed layers | 0.16s ease-in |
-| `exit.shrink` | closing panels | 0.16s ease-in |
+| `exit.fade` | backdrops, dismissed layers | 0.16s ease-out-quint |
+| `exit.shrink` | closing panels | 0.16s ease-out-quint |
 | `popup.anchored` | dialog panel | smooth spring |
 | `layout.move` | reorder, list shifts | smooth spring, physics (velocity kept) |
 | `layout.shared` | tab indicator | morph spring, physics (velocity kept) |
-| `list.stagger` | staggered lists | 0.22s + stagger |
+| `list.stagger` | staggered lists | 0.3s + stagger |
 | `gesture.drag` | carousel, sheet | snappy spring |
 | `scroll.progress` | scroll bar | smooth spring |
-| `scroll.navigate` | Toc section links | 0.45s ease-in-out; immediate for a zero clock |
+| `scroll.navigate` | Toc section links | 0.45s ease-out-quint; immediate for a zero clock |
 | `scroll.story` | scroll narratives (optional GSAP) | 0.32s |
 | `text.reveal` | per-word reveals | 0.32s |
 | `text.change` | input-otp characters | Changed-only opacity; immediate exact native text when proof is unavailable |
 | `text.split` | per-character reveals (optional GSAP) | 0.32s |
 | `number.roll` | numeric display slots | Bounded two-cell reels, smooth physics; an unprovable value settles immediately |
-| `data.transition` | skeletons, loading surfaces, input-otp group entrance | opacity loop (CSS), 0.22s when one-shot |
+| `data.transition` | skeletons, loading surfaces, input-otp group entrance | opacity loop (CSS), 0.3s when one-shot |
 | `state.morph` | checkbox, radio, switch | morph spring |
 | `state.color` | Scoped background, foreground, border and SVG colour feedback | Explicit CSS properties; focus and invalid paint commit immediately |
 | `geometry.resize` | accordion, button width, select trigger | morph spring, physics, clamped |

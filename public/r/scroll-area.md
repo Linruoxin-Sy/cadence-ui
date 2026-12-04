@@ -369,7 +369,7 @@ Authored intensity is **subtle**: Track opacity, scoped thumb and focus colour, 
 | Recipe | Action |
 | --- | --- |
 | `data.transition/one-shot` | The track the primitive inserts when overflow appears fades in from its current paint. Removal is the primitive's own unmount, not a retained exit. |
-| `state.color/css-transition` | The thumb's declared background and the viewport's declared foreground/focus paint, `duration.fast`/`ease.out`; focus within the viewport settles the whole paint immediately. |
+| `state.color/css-transition` | The thumb's declared background and the viewport's declared foreground/focus paint, `duration.fast`/`ease.outQuint`; focus within the viewport settles the whole paint immediately. |
 | `text.change/changed-runs` | Changed runs of a direct plain string child only; unchanged graphemes keep their identity and rich children keep their tree. |
 | `number.roll/reels` | Changed places of a direct numeric child, compact reels; scroll offsets, extents and identifiers are never counters. |
 

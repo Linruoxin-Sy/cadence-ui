@@ -92,7 +92,7 @@ export function createSurfacePresence(node: PresenceHost) {
       {
         duration: motionMilliseconds(immediate ? 0 : Number(clock.duration)),
         delay: motionMilliseconds(immediate ? 0 : Number(clock.delay ?? 0)),
-        easing: `cubic-bezier(${input.cm.scope.tokens.ease[input.present ? "out" : "in"].join(",")})`,
+        easing: `cubic-bezier(${input.cm.scope.tokens.ease.outQuint.join(",")})`,
         fill: "both",
       },
     );
@@ -129,7 +129,7 @@ export function createSurfacePresence(node: PresenceHost) {
       style.animation,
       /(?:^|,)\s*(?:all|opacity)\s*(?:,|$)/.test(style.transitionProperty) ? style.transition : "",
       Array.from(style)
-        .filter((name) => name.startsWith("--") && !/^--(?:cadence-|motion-|ease-cadence)/.test(name))
+        .filter((name) => name.startsWith("--") && !/^--(?:cadence-|motion-|ease-)/.test(name))
         .map((name) => [name, style.getPropertyValue(name)]),
     ]);
   };

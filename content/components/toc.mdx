@@ -259,11 +259,11 @@ heading's scroll margin and the host's scroll padding; movement stays within the
 | Phase | Properties | Token | Interruptible |
 | --- | --- | --- | --- |
 | Active entry changes | Indicator transform | `layout.shared/selection` / `spring.smooth` | Yes; the same indicator retargets from its current box. |
-| Later inserted navigation | Surface opacity | `data.transition/one-shot` / `duration.fast` / `ease.out` | Yes; a passive reading change never replays it. |
+| Later inserted navigation | Surface opacity | `data.transition/one-shot` / `duration.fast` / `ease.outQuint` | Yes; a passive reading change never replays it. |
 | Known entries or label revision | List block size | `geometry.resize/measured` / `sizeCompact` | Yes; a newer revision replaces the pending destination. |
 | Link state or entry label | Link foreground, changed runs | `state.color/css-transition` / `text.change/changed-runs` | Yes; only changed graphemes are replaced. |
 | Rail and indicator paint | Indicator background | `state.color/css-transition` / `duration.fast` | Yes; independent of the selected endpoint geometry. |
-| Section link activation | Native scroll offset | `duration.page` / `ease.inOut` (explicit section navigation) | Yes; another link retargets from the current position. |
+| Section link activation | Native scroll offset | `duration.page` / `ease.outQuint` (explicit section navigation) | Yes; another link retargets from the current position. |
 | Initial measurement / restored selection | Instant placement, no entrance | — | — |
 
 A zero clock also places the indicator immediately. Restoring the clock keeps the

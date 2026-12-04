@@ -766,7 +766,7 @@ Authored intensity is **medium**: Recharts interpolates the plotted geometry; Ca
 | Series data update | SVG data geometry written by Recharts | Recharts animation controller | Recharts retargets from its series state |
 
 The initial chart and its first tooltip/legend paint present final content without an entrance. Geometry
-uses duration.base / ease.out at the authored timing. Annotation opacity uses the same
+uses duration.base / ease.outQuint at the authored timing. Annotation opacity uses the same
 local tokens. An action that cannot measure its target commits the final data immediately.
 Static SVG coordinate transforms are retained. This is not a DOM layout animation. A
 clock change does not remount the chart.

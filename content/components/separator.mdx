@@ -162,7 +162,7 @@ Authored intensity is **subtle**: A single rule fades for independent presence a
 | `data.transition/one-shot`   | Independent entry and orientation replacement share rule opacity.                                                                                          |
 | `exit.fade/one-shot`         | Retained removal on the same opacity owner; re-entry reverses current paint.                                                                               |
 | `geometry.resize/measured`   | Definite length on the current axis, spring.sizeCompact; old axis releases before orientation replacement. A coordinating parent consumes descendant axes. |
-| `state.color/css-transition` | Scoped background-color, duration.fast and ease.out; current theme/context wins.                                                                           |
+| `state.color/css-transition` | Scoped background-color, duration.fast and ease.outQuint; current theme/context wins.                                                                           |
 
 One real rule keeps its DOM identity through orientation changes. Parent appearance is consumed once;
 there are no text, number, hover, press or rotation effects. Passive reflow, unknown sizes, conflicting

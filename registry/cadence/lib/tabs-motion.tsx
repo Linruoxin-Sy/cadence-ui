@@ -363,7 +363,7 @@ export function TabsListSurface({
         const withoutClock = (style: string) =>
           style
             .replace(
-              /--(?:(?:motion-|ease-cadence-)[\w-]+|cadence-(?:inherited-[\w-]+|time-scale|recipe-enabled))\s*:[^;]*;?/g,
+              /--(?:(?:motion-|ease-)[\w-]+|cadence-(?:inherited-[\w-]+|time-scale|recipe-enabled))\s*:[^;]*;?/g,
               "",
             )
             .replace(/transition(?:-[\w-]+)?\s*:[^;]*;?/g, "")
