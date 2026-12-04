@@ -73,15 +73,21 @@ Changing the active value owns three tracks. They share one start on purpose.
 | `0`     | support | `panel` block size         | current → natural                                      | `responsive` → `geometry.compact` | retarget  |
 
 Both variants animate the marker on the same `layout.selection` spring, so the lead row above applies to
-them without qualification. They reach the screen by different routes: the filled pill keeps its box and
-rides a transform, while the underline writes its own box each frame, because a 2 px bar pushed back by a
-scale reads as appearing at the destination and shrinking rather than travelling there.
+them without qualification. They also share one projection: the marker writes its destination box, inverts
+the painted first box into a single translate-and-scale transform, and plays that transform to identity
+(FLIP) on one progress clock. The underline therefore crosses the list with the filled pill's curve, and
+both edges of either shape read the same position rather than four independent ones.
 
 Three cases still place it immediately, and each is a proof failure rather than a timing choice: an
 unprovable transform chain around the list (`!safe`), a coordinated strip reflow that already owns the same
 geometry, and a marker commit arriving while that reflow is running. The underline variant adds a fourth,
 its own colour preflight. When placement is immediate the two panel tracks still run, so the selection
 reads as instant rather than as absent motion.
+
+The native selected fill (default) and underline (line) are the no-JS/SSR fallback, not a second
+decoration. Once the marker has been measured the fallback is withdrawn for good, including across passive
+reflows: invalidation keeps the marker at its last painted box instead of handing the selection back to the
+static bar, so a switch never paints a bar at the destination while another one travels to it.
 
 The shared start is the decision, not an omission: the marker is the cause and the panel is its
 consequence, so a delayed panel would read as a second, unrelated selection. Direction is carried by the
