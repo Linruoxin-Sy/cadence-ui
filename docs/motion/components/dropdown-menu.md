@@ -73,7 +73,7 @@ recipe IDs or public APIs.
 | Surface colour  | Default: content owns its popup background, border and scoped shadow; Item, CheckboxItem, RadioItem and SubTrigger own pointer-highlight, checked, disabled and destructive surfaces; Separator owns its rule.                                                                                               | default: `dropdown-menu.item.colour`, `dropdown-menu.surface.colour`, `dropdown-menu.separator.colour`  |
 | Text colour     | Default: the four row parts own their own foreground, while Label and Shortcut own theirs. Keyboard focus indication is immediate.                                                                                                                                                                           | default: `dropdown-menu.item.colour`, `dropdown-menu.surface.colour`, `dropdown-menu.foreground.colour` |
 | Changed text    | Default for a plain owned item, group-label or shortcut string: changed graphemes only. Rich item and label content keeps its explicit composed owners instead of being split.                                                                                                                               | default: `dropdown-menu.label.change`; composed: `@rich`                                                |
-| Changed numbers | Composed: an explicit `AnimatedNumber` child may roll its count under its own contract; command names, shortcuts and radio values remain identities rather than inferred numbers.                                                                                                                            | composed: `@quantity`                                                                                   |
+| Changed numbers | not applicable: command names, shortcuts and radio values remain identities, not inferred numbers, and the menu supplies no numeric display slot.                                                                                                                                                            | not-applicable: `@quantity`                                                                             |
 
 `item.colour` is the sole surface/foreground controller on Item, CheckboxItem, RadioItem and SubTrigger, merging
 pointer, checked, disabled, destructive and theme targets. Keyboard highlight is immediate. `surface.colour` owns
@@ -104,7 +104,7 @@ opacity-only fallback for an invalidated placement or an interaction that requir
 Both the root menu and every submenu use the same `DropdownMenuContent` export and the same
 `content.enter`/`content.exit`/`content.resize` actions: each mounted branch is its own controller instance with its
 own committed slot, so no second implementation or duplicate binding is introduced. Composed quantities are not an
-action of this component; an explicit child display owns them (`@quantity`).
+action of this component: numeric-looking labels stay native identity text.
 
 ## Interruption and lifecycle
 

@@ -279,8 +279,8 @@ export function DisabledGroups() {
 Change a label, size or item order independently, or use Change together to revise
 selection and layout in one commit. Clear removes the plate; restoration starts
 at the current item. Multiple selection keeps local decorations attached to their
-own items. Numeric-looking option labels remain identities. An explicitly composed
-[Animated Number](/components/animated-number) owns the Items quantity.
+own items. Numeric-looking option labels remain identities. The Items quantity is plain
+native text and counts as changing content.
 
 <ComponentExample name="changing-content" />
 
@@ -313,11 +313,10 @@ export function ChangingRange() {
 }
 ```
 
-This example also uses Button and Animated Number. Install them for the full live
-composition; their motion remains separately owned:
+This example also uses Button. Install it for the full live composition:
 
 ```install
-npx shadcn@latest add @cadence/button @cadence/animated-number
+npx shadcn@latest add @cadence/button
 ```
 
 ## When to use

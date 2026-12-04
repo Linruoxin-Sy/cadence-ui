@@ -30,14 +30,14 @@ Kbd updates a shortcut hint while preserving the identity of keys that remain in
 
 ## Capability ownership
 
-| Capability      | Coverage and owner                                                                                                                           | References                                                 |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| Appearance      | default: kbd or kbd-group for independent insertion; inherited inside a parent-owned hint entrance.                                          | default: `kbd.root.enter`, `kbd.key.enter`, `kbd.key.exit` |
-| Size            | default: each kbd owns changed label width and kbd-group owns membership reflow, with distinct property owners.                              | default: `kbd.key.resize`, `kbd.group.resize`              |
-| Surface colour  | default: kbd surface and border; inherited contextual targets, such as Tooltip colour, are transitioned by their declared owner.             | default: `kbd.key.colour`                                  |
-| Text colour     | default: kbd foreground unless a parent owns a shared inherited colour transition.                                                           | default: `kbd.key.colour`                                  |
-| Changed text    | default: direct key labels use changed-only replacement; composed for rich keycap content.                                                   | default: `kbd.label.replace`; composed: `@key`             |
-| Changed numbers | not applicable to shortcut key labels: numeric keys identify keys, not quantities; unrelated quantity content requires explicit composition. | not-applicable: `@root`, `@quantity`; composed: `@key`     |
+| Capability      | Coverage and owner                                                                                                                    | References                                                 |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Appearance      | default: kbd or kbd-group for independent insertion; inherited inside a parent-owned hint entrance.                                   | default: `kbd.root.enter`, `kbd.key.enter`, `kbd.key.exit` |
+| Size            | default: each kbd owns changed label width and kbd-group owns membership reflow, with distinct property owners.                       | default: `kbd.key.resize`, `kbd.group.resize`              |
+| Surface colour  | default: kbd surface and border; inherited contextual targets, such as Tooltip colour, are transitioned by their declared owner.      | default: `kbd.key.colour`                                  |
+| Text colour     | default: kbd foreground unless a parent owns a shared inherited colour transition.                                                    | default: `kbd.key.colour`                                  |
+| Changed text    | default: direct key labels use changed-only replacement; composed for rich keycap content.                                            | default: `kbd.label.replace`; composed: `@key`             |
+| Changed numbers | not applicable to shortcut key labels: numeric keys identify keys, not quantities, and the shortcut supplies no numeric display slot. | not-applicable: `@root`, `@quantity`; composed: `@key`     |
 
 ## Choreography
 

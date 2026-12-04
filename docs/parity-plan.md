@@ -25,9 +25,8 @@ Toc is a Cadence original, explicitly requested for document navigation. Its ori
 It has no fabricated upstream surface; the other 58 items keep their pinned shadcn parity
 requirements.
 
-AnimatedText, AnimatedNumber, Reveal and RevealGroup are additional standalone primitives with their
-own registry entries and their own documented API subsets. They use the same policy and presets as the
-catalogue; their existence does not make them part of the 59.
+There are no additional standalone primitives. Changed-text and numeric presentation are internal
+capabilities of the components that own them, and no component ships a viewport entrance.
 
 ## 3. Compatibility and ownership
 

@@ -169,7 +169,7 @@ Authored intensity is **medium**: Short key opacity and changed label runs accom
 | `text.change/changed-runs`   | Primitive key label; changed-runs opacity     | Changed runs only, no stagger               |
 | `state.color/css-transition` | Key background, foreground and border         | Scoped colour feedback                      |
 
-A live clock change cancels spatial writers; a zero duration cancels one-shot work without changing the shortcut. New revisions replace pending targets. Caller keys preserve surviving native key and Text identity. Group removal consumes child exits. Rich JSX keeps its own structure and can compose AnimatedText explicitly. A numeric shortcut such as 9 → 10 never becomes a counter.
+A live clock change cancels spatial writers; a zero duration cancels one-shot work without changing the shortcut. New revisions replace pending targets. Caller keys preserve surviving native key and Text identity. Group removal consumes child exits. Rich JSX keeps its own structure and is never split. A numeric shortcut such as 9 → 10 never becomes a counter.
 
 The group measures committed destination boxes rather than following animated key widths. Unsafe overlapping labels, clipping, unsupported coordinate maps and native focus/editing commit geometry immediately. Passive viewport/font reflow stays native. Tooltip retains popup placement and its own presence contract. Its intrinsic popup consumes the chord’s final allocation immediately; internal key widths/reflow can continue without a second popup size spring. Parent closure cancels the chord’s local envelope. Unknown palettes commit colour immediately.
 

@@ -72,9 +72,9 @@ writing durations inline.
 | `scroll.navigate` | Toc section links | 0.45s ease-in-out; immediate for a zero clock |
 | `scroll.story` | scroll narratives (optional GSAP) | 0.32s |
 | `text.reveal` | per-word reveals | 0.32s |
-| `text.change` | [Animated Text](/components/animated-text), input-otp characters | Changed-only opacity; immediate exact native text when proof is unavailable |
+| `text.change` | input-otp characters | Changed-only opacity; immediate exact native text when proof is unavailable |
 | `text.split` | per-character reveals (optional GSAP) | 0.32s |
-| `number.roll` | [Animated Number](/components/animated-number) | Bounded two-cell reels, smooth physics; an unprovable value settles immediately |
+| `number.roll` | numeric display slots | Bounded two-cell reels, smooth physics; an unprovable value settles immediately |
 | `data.transition` | skeletons, loading surfaces, input-otp group entrance | opacity loop (CSS), 0.22s when one-shot |
 | `state.morph` | checkbox, radio, switch | morph spring |
 | `state.color` | Scoped background, foreground, border and SVG colour feedback | Explicit CSS properties; focus and invalid paint commit immediately |
@@ -86,11 +86,9 @@ writing durations inline.
 
 The provider library includes shared CSS execution support for `state.color` and theme-clock
 spin/pulse status. Components adopt it individually; each component's Motion contract remains the
-source of its delivered behavior. [Animated Text](/components/animated-text) is installable for plain
-strings. [Animated Number](/components/animated-number) is installable for independently committed
-quantities, with raw defaults or explicit Intl formatting. [Reveal](/components/reveal) and
-[Reveal Group](/components/reveal-group) provide explicit viewport entrances as described below.
-Both display primitives retain exact native fallback when typography or layout correspondence is unproven.
+source of its delivered behavior. Changed text and numeric values are presentation capabilities
+inside the components that own them, not standalone primitives. Every display path retains exact
+native fallback when typography or layout correspondence is unproven.
 
 A colour owner names its background, foreground, individual borders or SVG fill/stroke. Focus and
 invalid indicators update immediately. Foreground/background animation requires a reviewed palette
@@ -108,41 +106,7 @@ Continuous owners use theme `--animate-*` clocks, independently of the recipe cl
 hidden or offscreen and resume without replaying missed work. Caller dimming remains static. Native
 intent delays, Toast lifetime, focus and direct input keep their timing.
 
-## Viewport entrances
-
-Install [Reveal](/components/reveal) for one explicit native host, or
-[Reveal Group](/components/reveal-group) for shared root/replay/trigger policy and optional bounded rhythm.
-Both are independent registry items; the group installs Reveal as a namespaced dependency.
-
-```install
-npx shadcn@latest add @cadence/reveal-group
-```
-
-```tsx
-import { Reveal } from "@/components/cadence/reveal";
-import { RevealGroup } from "@/components/cadence/reveal-group";
-
-export function Chapters() {
-  return <RevealGroup stagger="cycle"><Reveal render={<section />}>Native content</Reveal></RevealGroup>;
-}
-```
-
-Server HTML and first-screen hydration remain visible. Only successfully registered offscreen content
-arms. Default once/no-stagger and shared root-height
-insets avoid replaying consumed content. Root/policy changes consume mounted entrances immediately.
-Nested Reveal consumes only the same parent entrance; later independent child mounts remain eligible.
-Use separate hosts for child press/layout/geometry. Existing ordinary components and the site's earlier
-reveal path keep their own contracts; installing the primitive creates no implicit catalogue effect.
-
 ## Writing a component
-
-```tsx
-import { Reveal } from "@/components/cadence/reveal";
-
-export function Example() {
-  return <Reveal render={<section />}>Visible native content</Reveal>;
-}
-```
 
 Five rules for new components:
 
@@ -153,7 +117,7 @@ Five rules for new components:
    immediate fallback. Never use `transition: all`.
 3. Resolve the recipe; do not branch on a mode. A refused or unprovable action commits its semantic
    target immediately instead of inventing a quieter variant. Shared support does not certify an
-   unmigrated component; standalone primitives have explicit installs.
+   unmigrated component.
 4. Use `data-slot` on each part so consumers can target it with CSS.
 5. Add a Motion contract table to the component's docs.
 

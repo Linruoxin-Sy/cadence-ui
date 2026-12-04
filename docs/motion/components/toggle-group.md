@@ -45,7 +45,7 @@ A single-select group uses one shared selection surface; a multi-select group gi
 | Surface colour  | Default: shared selected surface in single mode; item surfaces independently in `multiple` mode. Root owns variant track colour.                                                      | default: `toggle-group.item.colour`, `toggle-group.root.colour`, `toggle-group.indicator.colour`, `toggle-group.local.colour` |
 | Text colour     | Default: item foreground follows selected/hover/disabled state.                                                                                                                       | default: `toggle-group.item.colour`                                                                                           |
 | Changed text    | Default for owned primitive item content: each `toggle-group-text` replaces only changed runs. Rich children are composed.                                                            | default: `toggle-group.content.change`; composed: `@rich`                                                                     |
-| Changed numbers | Composed: only explicit quantity children roll; item values and numeric-looking option names remain identifiers.                                                                      | composed: `@quantity`                                                                                                         |
+| Changed numbers | not applicable: item values and numeric-looking option names remain identifiers, and the group supplies no numeric display slot.                                                      | not-applicable: `@quantity`                                                                                                   |
 
 ## Choreography
 

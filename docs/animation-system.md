@@ -403,31 +403,28 @@ only the token changes its contract names.
 `MotionConfig` is not a promise to control caller-authored animations. `LazyMotion`/`m` is only an
 optimisation when required features, first paint and interactions survive.
 
-Standalone primitives use the same policy and ship as their own registry items:
+Changed text and numeric values are presentation capabilities inside the component that owns the
+native host, not standalone registry items. Neither adds a second writer: the owning component keeps
+its geometry, input and accessibility.
 
-| Primitive        | Scope                                                                            | Boundary                                                          |
-| ---------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `AnimatedText`   | Changed display text, stable retained graphemes, insert/delete, shaping fallback | Owns character transitions; the enclosing component owns geometry |
-| `AnimatedNumber` | Numeric value, locale formatting, stable digit places                            | Display only; native input, IME and caret handling stay native    |
-| `Reveal`         | One surface entering the viewport, once or repeat                                | Readable first screen, hydration and no-JS fallback               |
-| `RevealGroup`    | Group-owned reveal order with bounded stagger                                    | One owner per group; no nested duplicate entrances                |
+| Capability          | Scope                                                                            | Boundary                                                          |
+| ------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Text presentation   | Changed display text, stable retained graphemes, insert/delete, shaping fallback | Owns character transitions; the enclosing component owns geometry |
+| Number presentation | Numeric value, locale formatting, stable digit places                            | Display only; native input, IME and caret handling stay native    |
+
+There is no shipped viewport-entrance primitive. The documentation site keeps its own visible-first
+reveal path for site content; components expose no viewport entrance.
 
 ```tsx
 <CadenceProvider>
   <Button>{label}</Button>
-  <Badge>
-    Selected <AnimatedNumber value={count} /> items
-  </Badge>
-  <AnimatedText value={description} locale="en" />
-  <RevealGroup replay="repeat" stagger="cycle">
-    <Reveal render={<Card />}>Narrative content</Reveal>
-  </RevealGroup>
+  <Badge>{count}</Badge>
 </CadenceProvider>;
 ```
 
 Supported plain-string slots use the text capability internally; number-valued display slots use
-numeric semantics. Mixed JSX composes the relevant primitive explicitly, so links, refs, keys,
-selection and accessibility stay intact. Per-instance duration/easing/spring knobs are not part of the
+numeric semantics. Mixed JSX is left to its own owner, so links, refs, keys, selection and
+accessibility stay intact. Per-instance duration/easing/spring knobs are not part of the
 API; overrides go through shared tokens.
 
 ---

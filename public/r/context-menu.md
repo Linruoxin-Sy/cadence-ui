@@ -552,9 +552,9 @@ caller-owned selection. Base UI `className(state)` and
 `render`, events, refs and focus remain owned by the primitive.
 
 A plain item, group-label or shortcut string is diffed into changed runs; a rich item or label
-child (links, mixed JSX, render callbacks) keeps its own content and is never split by the menu. An
-explicit `AnimatedNumber` child may roll its own count; the menu never infers a quantity from a
-numeric-looking command name, shortcut or radio value.
+child (links, mixed JSX, render callbacks) keeps its own content and is never split by the menu. A numeric
+child is plain native text; the menu never infers a quantity from a numeric-looking command name,
+shortcut or radio value.
 
 ## Keyboard interactions
 

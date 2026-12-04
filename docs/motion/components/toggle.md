@@ -35,7 +35,7 @@ Momentary press and persistent selection are distinct: pressing compresses the c
 | Surface colour  | Default: root owns pressed, hover, disabled and variant background/border changes.                                                                                          | default: `toggle.root.colour`                     |
 | Text colour     | Default: root foreground is inherited by icon/plain label; explicit child component colours keep their own owner.                                                           | default: `toggle.root.colour`                     |
 | Changed text    | Default for owned primitive string/number option labels: retain unchanged graphemes and replace changed runs. Rich JSX uses composed ownership without recursive rewriting. | default: `toggle.label.change`; composed: `@rich` |
-| Changed numbers | Composed: explicit quantity children may use a numeric owner; a numeric-looking toggle label/value is an option identity by default.                                        | composed: `@quantity`                             |
+| Changed numbers | not applicable: a numeric-looking toggle label/value is an option identity by default and the toggle supplies no numeric display slot.                                      | not-applicable: `@quantity`                       |
 
 ## Choreography
 

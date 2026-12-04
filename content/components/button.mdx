@@ -182,8 +182,7 @@ export function Disabled() {
 
 Direct strings replace only changed text. A direct numeric child is an independent quantity and
 uses compact place-value reels; numeric-looking strings remain text. Rich children keep their
-existing structure: compose AnimatedText or AnimatedNumber explicitly for a known display slot.
-No loading or request state is added.
+existing structure and are never split. No loading or request state is added.
 
 The specimens below use plain monospace typography so the changed text and reels are visible.
 Advanced font features, unsafe shaping, active press transforms and native selection use exact
@@ -293,7 +292,7 @@ missed revisions.
 | Size | Default intrinsic dimensions and explicit size changes. Fixed/externally constrained axes, passive reflow, custom render geometry and unsafe measurements use immediate native layout. Growth that would crop the current label is immediate. |
 | Surface and text colour | One root owner; text and currentColor icons inherit. Focus-within and invalid state settle all owned paint immediately. Caller transition families retain their own authority. |
 | Changed text | Default direct string, with retained native text identity. Rich JSX remains caller composition. |
-| Changed numbers | Default direct numeric quantity, preserving its exact display. Strings are never parsed. Rich quantity/affix JSX uses explicit composition. |
+| Changed numbers | Default direct numeric quantity, preserving its exact display. Strings are never parsed. Numbers inside rich quantity/affix JSX stay native. |
 
 Only an ordinary plain label provides the independent internal press visual. Icon-only, rich children
 and custom render targets use colour feedback without inserting a wrapper around caller content or

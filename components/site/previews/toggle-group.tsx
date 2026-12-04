@@ -1,7 +1,6 @@
 "use client";
 import { AlignCenterIcon, AlignLeftIcon, AlignRightIcon, BoldIcon, ItalicIcon, UnderlineIcon } from "lucide-react";
 import { useState } from "react";
-import { AnimatedNumber } from "@/registry/cadence/animated-number";
 import { Button } from "@/registry/cadence/button";
 import { ToggleGroup, ToggleGroupItem } from "@/registry/cadence/toggle-group";
 import { PreviewStack } from "./shell";
@@ -206,7 +205,7 @@ export function ChangingGroup() {
         <ToggleGroupItem value="identity">2026</ToggleGroupItem>
         <ToggleGroupItem value="items">
           <span>Items</span>
-          <AnimatedNumber value={quantity} />
+          <span>{quantity}</span>
         </ToggleGroupItem>
       </ToggleGroup>
       <Button variant="outline" size="sm" onClick={() => setQuantity(quantity + 1)}>

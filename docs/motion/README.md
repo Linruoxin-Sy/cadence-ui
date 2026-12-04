@@ -104,7 +104,7 @@ choreography table; it does not substitute for evaluating the six.
 
 Do not turn every built-in label into composed behaviour. Known owned plain strings and supported
 direct numeric display values use the shared helpers by default. Mixed JSX, rich content, links,
-render callbacks and external labels keep their structure and opt into explicit composition.
+render callbacks and external labels keep their structure; numbers inside them stay native.
 Numeric-looking strings, dates, code, identifiers and OTP characters are not counters.
 
 ## 2.3 Timeline
@@ -195,7 +195,6 @@ owns the values and the override order.
 
 | Family                        | Individual contracts                                                                                                                                                                                                                                                                                     |
 | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Public motion primitives      | [Animated Text](components/animated-text.md), [Animated Number](components/animated-number.md), [Reveal](components/reveal.md), [Reveal Group](components/reveal-group.md)                                                                                                                               |
 | Actions and groups            | [Button](components/button.md), [Button Group](components/button-group.md), [Toggle](components/toggle.md), [Toggle Group](components/toggle-group.md)                                                                                                                                                   |
 | Inline structure              | [Badge](components/badge.md), [Kbd](components/kbd.md), [Label](components/label.md), [Separator](components/separator.md)                                                                                                                                                                               |
 | Editing and fields            | [Input](components/input.md), [Textarea](components/textarea.md), [Input OTP](components/input-otp.md), [Input Group](components/input-group.md), [Field](components/field.md)                                                                                                                           |
